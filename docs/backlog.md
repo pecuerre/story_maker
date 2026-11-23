@@ -212,14 +212,6 @@ The main opportunity is to make the next task easier to find and reduce competin
 losing the information writers need. Priorities are suggested, not commitments; evaluate each item on
 its own alongside the browser baseline follow-ups.
 
-83. **Reduce friction switching scope.**
-
-   The [navbar](../app/views/layouts/_navbar.html.erb) links to the current Universe and Story, while
-   changing them means returning to the Universe chooser or Universe page. Test whether frequent
-   switching warrants a clearly labelled, keyboard-accessible shortcut or whether the existing two-step
-   route is sufficient. Keep explicit Universe/Story context, access boundaries, and the rule that no
-   Story is selected implicitly; compare mobile and desktop.
-
 84. **Distinguish export scopes before download.**
 
    The Story's [Export page](../app/views/story_exports/show.html.erb) offers a scoped printable Story

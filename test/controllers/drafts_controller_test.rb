@@ -243,7 +243,10 @@ class DraftsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select ".draft-change .entity-description", text: /#{Regexp.escape(stories(:story_one).name)}/
-    refute_includes response.body, stories(:story_one).id.to_s
+    # The scope switcher's URLs carry the story's id, so the rule is asserted
+    # against the change row itself: the reader must not be asked to read a
+    # number as a name in what the draft says.
+    assert_no_match(/#{stories(:story_one).id}/, css_select(".draft-change").text)
   end
 
   test "a scene-scoped create names the scene it would be written under" do

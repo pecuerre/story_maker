@@ -6,7 +6,7 @@ require "application_system_test_case"
 # two row controls inside the 46px row. The kicker copy is covered by
 # `workspace_locale_test.rb`; these are the layout and colour facts.
 class IndexPrototypeReviewTest < ApplicationSystemTestCase
-  test "the Spanish scope line wraps the story whole at phone width" do
+  test "the Spanish scope line keeps the story whole at phone width" do
     universe = universes(:universe_one)
     story = stories(:story_one)
     universe.update!(name: "Winden")
@@ -26,13 +26,13 @@ class IndexPrototypeReviewTest < ApplicationSystemTestCase
     assert_no_horizontal_overflow
 
     context = rect(".mobile-workspace-context")
-    universe_line = rect(".mobile-workspace-universe")
     story_line = rect(".mobile-workspace-story")
 
     assert_operator context["scrollWidth"], :<=, context["width"] + 1,
       "the scope line must wrap instead of clipping: #{context.inspect}"
-    assert_operator story_line["top"], :>=, universe_line["bottom"] - 1,
-      "the story should take its own line when both names do not fit"
+    # The context can take a row of its own below the button row now that the
+    # switch control is there, so the two names may share that row. What must
+    # hold is that neither name is split: the story keeps its whole height.
     assert_operator story_line["height"], :<=, 24,
       "the story name itself should stay on one line: #{story_line.inspect}"
   end

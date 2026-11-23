@@ -70,6 +70,6 @@ class NavbarLayoutTest < ApplicationSystemTestCase
     assert_operator measurements["documentScroll"], :<=, measurements["documentClient"] + 1,
       "the page should not gain a horizontal scrollbar: #{measurements.inspect}"
     assert_operator measurements["lastItemRight"], :<=, measurements["searchLeft"] + 1,
-      "the scope links and the search should not overlap: #{measurements.inspect}"
+      "the scope switcher and the search should not overlap: #{measurements.inspect}"
   end
 end

@@ -250,6 +250,41 @@ summary:focus-visible {
   white-space: nowrap;
 }
 
+// One control states both scopes and opens the scope switcher. It is a button,
+// not a destination: the names keep the `navbar-context` truncation, and the
+// control gains a surface and a swap icon so it reads as something to open. The
+// focus ring is the bar's own near-white because the bar is dark in both themes.
+.navbar-scope-switcher {
+  padding-inline: .5rem;
+  border: 1px solid var(--um-search-field-border);
+  border-radius: var(--bs-border-radius-sm);
+  background: transparent;
+  color: var(--um-search-text);
+  font-family: inherit;
+  text-align: start;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--um-search-hover);
+    color: var(--um-search-text);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--um-search-text);
+    outline-offset: 2px;
+  }
+
+  .bi,
+  .navbar-scope-separator { color: var(--um-search-muted); }
+}
+
+// The switcher carries an icon and a surface the old pair of links did not, so
+// between `lg` and `xl` the names truncate at 8rem in the same 992px row the
+// built bar only just fits. At `xl` and above they keep the built 12rem maximum.
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .navbar-scope-switcher .navbar-context { max-width: 8rem; }
+}
+
 .navbar-account-label {
   max-width: 14rem;
   overflow: hidden;
@@ -719,6 +754,7 @@ $um-search-match: #ffc107;
 
 .mobile-workspace-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: .75rem;
   padding: .75rem 1rem 0;
@@ -728,21 +764,24 @@ $um-search-match: #ffc107;
 .mobile-workspace-actions {
   display: flex;
   flex-shrink: 0;
+  flex-wrap: wrap;
   align-items: center;
   gap: .5rem;
 }
 
-// The bar is the only place a phone states the current scope, so a translated
-// button pair must not leave the story name clipped — "Menú"/"Herramientas"
-// take enough room that Spanish used to ellipsize "Dark · Bethesda Dark" at
-// 390px. It wraps instead, and the separator stays glued to the story name so
-// the break falls between the universe and the story rather than after a dot.
+// The bar is the only place a phone states the current scope, so the translated
+// button row must not leave the story name clipped — "Menú", "Cambiar", and
+// "Herramientas" take enough room that Spanish used to ellipsize
+// "Dark · Bethesda Dark" at 390px. The context keeps a comfortable minimum width
+// and wraps below the buttons when the row does not fit, and the story stays
+// glued to its separator so the break falls between the universe and the story
+// rather than inside either name.
 .mobile-workspace-context {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   column-gap: .25rem;
-  min-width: 0;
+  min-width: 10rem;
   margin-left: auto;
   color: var(--bs-secondary-color);
   font-size: .875rem;
@@ -2671,6 +2710,143 @@ $um-search-match: #ffc107;
 
 .modal-dialog-scrollable form .modal-body {
   min-height: 0;
+}
+
+// The scope switcher's two lists. The dialog is a Bootstrap modal so the focus
+// trap, Escape, and the backdrop are the library's; this only paints the two
+// columns, the current row, and the story descriptions. Below `lg` the Bootstrap
+// `modal-fullscreen-lg-down` class makes the same content a sheet, so the columns
+// stack and the divider turns horizontal.
+.scope-switcher-intro {
+  margin: .25rem 0 0;
+  color: var(--bs-secondary-color);
+  font-size: .8125rem;
+}
+
+.scope-switcher .modal-body {
+  padding: 0;
+}
+
+.scope-switcher-body {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+
+.scope-switcher-group {
+  min-width: 0;
+  padding: 1rem 1.25rem;
+}
+
+.scope-switcher-group + .scope-switcher-group {
+  border-inline-start: 1px solid var(--bs-border-color);
+}
+
+.scope-switcher-group h3 {
+  margin: 0 0 .25rem;
+  font-family: var(--bs-headings-font-family);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.scope-switcher-group > p {
+  margin: 0 0 .75rem;
+  color: var(--bs-secondary-color);
+  font-size: .8125rem;
+}
+
+.scope-switcher-list {
+  display: flex;
+  flex-direction: column;
+  gap: .125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scope-switcher-item {
+  display: flex;
+  align-items: flex-start;
+  gap: .5rem;
+  min-height: 2.75rem;
+  padding: .5rem .625rem;
+  border: 1px solid transparent;
+  border-radius: var(--bs-border-radius-sm);
+  color: var(--bs-body-color);
+  text-decoration: none;
+}
+
+.scope-switcher-item:hover {
+  background: var(--bs-tertiary-bg);
+  color: var(--bs-body-color);
+  text-decoration: none;
+}
+
+.scope-switcher-item.is-current {
+  border-color: var(--bs-primary);
+  background: var(--bs-primary-bg-subtle);
+  color: var(--bs-primary-text-emphasis);
+  font-weight: 600;
+}
+
+.scope-switcher-check {
+  flex: 0 0 1rem;
+  color: var(--bs-primary);
+}
+
+.scope-switcher-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.scope-switcher-name {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.scope-switcher-description {
+  display: -webkit-box;
+  margin-top: .125rem;
+  overflow: hidden;
+  color: var(--bs-secondary-color);
+  font-size: .75rem;
+  font-weight: 400;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.scope-switcher-meta {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem;
+  margin-inline-start: auto;
+}
+
+.scope-switcher-empty {
+  color: var(--bs-secondary-color);
+  font-size: .8125rem;
+}
+
+.scope-switcher-footer-link {
+  color: var(--bs-link-color);
+  font-size: .875rem;
+}
+
+.scope-switcher-footer-link + .scope-switcher-footer-link {
+  margin-inline-start: .75rem;
+}
+
+@media (max-width: 991.98px) {
+  .scope-switcher-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .scope-switcher-group + .scope-switcher-group {
+    border-block-start: 1px solid var(--bs-border-color);
+    border-inline-start: 0;
+  }
 }
 
 .photo-preview {

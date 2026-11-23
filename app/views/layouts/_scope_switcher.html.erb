@@ -1,0 +1,99 @@
+<%# One dialog, opened from the top bar's scope switcher and, below `lg`, from
+    the workspace bar's Switch button. It is rendered here rather than inside the
+    navbar so the two triggers share one dialog, and it is rendered only when a
+    universe is current because there is no scope to switch outside one.
+
+    The universe list is the reader's access boundary rather than a second
+    visibility rule: `Universe.visible_to` is the same scope the chooser uses, so
+    a guest sees public universes and a private one appears only for an owner or
+    member. A universe row opens that universe's page; it never selects a story,
+    because a story is chosen explicitly (the current story is only marked, never
+    implied). The footer keeps the full chooser and story list one click away. %>
+<div class="modal fade scope-switcher" id="scope-switcher" tabindex="-1"
+  aria-labelledby="scope-switcher-title" aria-hidden="true"
+  data-controller="scope-switcher">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable modal-fullscreen-lg-down">
+    <div class="modal-content">
+      <div class="modal-header align-items-start">
+        <div>
+          <h2 class="modal-title fs-5" id="scope-switcher-title"><%= t("layouts.scope_switcher.title") %></h2>
+          <p class="scope-switcher-intro"><%= t("layouts.scope_switcher.intro") %></p>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"
+          aria-label="<%= t("shared.form.close") %>"></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="scope-switcher-body">
+          <section class="scope-switcher-group" aria-labelledby="scope-switcher-universes-title">
+            <h3 id="scope-switcher-universes-title"><%= t("layouts.scope_switcher.universes") %></h3>
+            <p><%= t("layouts.scope_switcher.universes_hint") %></p>
+            <ul class="scope-switcher-list">
+              <% scope_switcher_universes.each do |universe| %>
+                <% current = universe == Current.universe %>
+                <li>
+                  <%= link_to universe_path(universe),
+                    class: "scope-switcher-item#{' is-current' if current}",
+                    aria: { current: ("true" if current) },
+                    data: (current ? { scope_switcher_target: "current" } : {}) do %>
+                    <span class="scope-switcher-check" aria-hidden="true"><%= "✓" if current %></span>
+                    <span class="scope-switcher-name"><%= universe.name %></span>
+                    <span class="scope-switcher-meta">
+                      <% if universe.private? %>
+                        <span class="badge text-bg-warning-subtle text-warning-emphasis"><%= t("universes.visibility.private") %></span>
+                      <% end %>
+                      <% if current %>
+                        <span class="badge text-bg-primary"><%= t("universes.show.current_badge") %></span>
+                      <% end %>
+                    </span>
+                  <% end %>
+                </li>
+              <% end %>
+            </ul>
+          </section>
+
+          <section class="scope-switcher-group" aria-labelledby="scope-switcher-stories-title">
+            <h3 id="scope-switcher-stories-title"><%= t("layouts.scope_switcher.stories_in", universe: Current.universe.name) %></h3>
+            <p>
+              <%= Current.story.present? ? t("layouts.scope_switcher.stories_current") : t("layouts.scope_switcher.stories_none") %>
+            </p>
+            <% if nav_stories.any? %>
+              <ul class="scope-switcher-list">
+                <% nav_stories.each do |story| %>
+                  <% current = story == Current.story %>
+                  <li>
+                    <%= link_to universe_story_path(universe_slug: Current.universe.slug, id: story),
+                      class: "scope-switcher-item#{' is-current' if current}",
+                      aria: { current: ("true" if current) } do %>
+                      <span class="scope-switcher-check" aria-hidden="true"><%= "✓" if current %></span>
+                      <span class="scope-switcher-copy">
+                        <span class="scope-switcher-name"><%= story.name %></span>
+                        <% if story.description.present? %>
+                          <span class="scope-switcher-description"><%= story.description %></span>
+                        <% end %>
+                      </span>
+                      <% if current %>
+                        <span class="scope-switcher-meta">
+                          <span class="badge text-bg-primary"><%= t("universes.show.current_badge") %></span>
+                        </span>
+                      <% end %>
+                    <% end %>
+                  </li>
+                <% end %>
+              </ul>
+            <% else %>
+              <p class="scope-switcher-empty"><%= t("layouts.scope_switcher.stories_empty") %></p>
+            <% end %>
+          </section>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <%= link_to t("layouts.scope_switcher.all_universes"), universes_path, class: "scope-switcher-footer-link" %>
+        <%= link_to t("sidebar.all_stories"),
+          universe_stories_path(universe_slug: Current.universe.slug), class: "scope-switcher-footer-link" %>
+        <button type="button" class="btn btn-secondary ms-auto" data-bs-dismiss="modal"><%= t("shared.form.cancel") %></button>
+      </div>
+    </div>
+  </div>
+</div>

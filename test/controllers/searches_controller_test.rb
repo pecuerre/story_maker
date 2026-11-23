@@ -212,6 +212,8 @@ class SearchesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "story_id = #{@story.id}", search_backend.searches.last[:filter]
     # ...and the page is still the character list, with no story chosen.
     assert_select "aside.workspace-sidebar a.sidebar-link.active", count: 0
+    assert_select "nav button.navbar-scope-switcher", text: /#{@universe.name}/
+    assert_select "nav button.navbar-scope-switcher", text: /#{@story.name}/, count: 0
     assert_select "nav .navbar-nav .nav-item", 1
   end
 

@@ -104,9 +104,10 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
 
     get universe_url(universe)
     assert_response :success
-    # Password reset also clears the remembered story, so the top bar states the
+    # Password reset also clears the remembered story, so the switcher states the
     # universe only.
-    assert_select "nav .navbar-nav a.nav-link[href=?]", universe_path(universe)
+    assert_select "nav button.navbar-scope-switcher", text: /#{universe.name}/
+    assert_select "nav button.navbar-scope-switcher", text: /#{story.name}/, count: 0
     assert_select "nav .navbar-nav .nav-item", 1
   end
 

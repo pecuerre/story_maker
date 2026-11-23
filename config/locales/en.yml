@@ -52,6 +52,18 @@ en:
     scope:
       universe: "Universe:"
       story: "Story:"
+      switch: "Switch universe or story"
+      switch_short: "Switch"
+    scope_switcher:
+      title: "Switch universe or story"
+      intro: "Only the universes you may open are listed. Choosing a story is always explicit."
+      universes: "Universes"
+      universes_hint: "Each opens that universe's page."
+      stories_in: "Stories in %{universe}"
+      stories_current: "The story you are working on is marked Current."
+      stories_none: "No story is current. Opening one selects it explicitly."
+      stories_empty: "This universe has no stories yet."
+      all_universes: "All universes"
     # The two access notices contain markup — a `strong` and a link — so they
     # are `_html` keys and are rendered with the `html_safe` helper.
     read_only_notice_html: "You have %{emphasis} access to this universe."

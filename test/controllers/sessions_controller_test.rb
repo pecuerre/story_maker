@@ -210,9 +210,10 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     get universe_url(universe)
 
     assert_response :success
-    # With no story remembered, the top bar states the universe only: the story
-    # link exists exactly while a story is current.
-    assert_select "nav .navbar-nav a.nav-link[href=?]", universe_path(universe)
+    # With no story remembered, the switcher states the universe only: the story
+    # is not current until the reader picks one.
+    assert_select "nav button.navbar-scope-switcher", text: /#{universe.name}/
+    assert_select "nav button.navbar-scope-switcher", text: /#{story.name}/, count: 0
     assert_select "nav .navbar-nav .nav-item", 1
   end
 
@@ -228,7 +229,8 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_empty cookies[:session_id]
     assert_nil session[:current_story_ids]
-    assert_select "nav .navbar-nav a.nav-link[href=?]", universe_path(universe)
+    assert_select "nav button.navbar-scope-switcher", text: /#{universe.name}/
+    assert_select "nav button.navbar-scope-switcher", text: /#{story.name}/, count: 0
     assert_select "nav .navbar-nav .nav-item", 1
   end
 end

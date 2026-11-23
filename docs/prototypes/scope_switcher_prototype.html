@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Universe Maker — Scope switching comparison</title>
+<style>
+  /* ============================================================
+     Review chrome. Not part of any layout.
+     ============================================================ */
+  :root { --review-h: 52px; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  [hidden] { display: none !important; }
+  body {
+    background: #e5e2db;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .reviewbar {
+    position: sticky; top: 0; z-index: 100; min-height: var(--review-h);
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    padding: 8px 16px; background: #14171a; color: #edf0f2;
+    font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .reviewbar strong { font-size: 14px; letter-spacing: .01em; }
+  .reviewbar .sep { width: 1px; height: 22px; background: #394047; }
+  .reviewbar .group { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .reviewbar .group-label {
+    color: #aab4bc; font-size: 11px; text-transform: uppercase;
+    letter-spacing: .08em; margin-right: 2px;
+  }
+  .reviewbar button {
+    appearance: none; border: 1px solid #3c454d; background: #20262b; color: #e8edf0;
+    border-radius: 4px; padding: 5px 9px; font: inherit; cursor: pointer;
+  }
+  .reviewbar button:hover { background: #2b3339; }
+  .reviewbar button[aria-pressed="true"] {
+    background: #e8edf0; border-color: #e8edf0; color: #15191c; font-weight: 650;
+  }
+  .reviewbar .note { margin-left: auto; color: #9aa5ad; font-size: 11.5px; }
+
+  .urlbar {
+    display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+    padding: 8px 16px; background: #f3f1ec; color: #4c4a44;
+    border-bottom: 1px solid #d3ccbc; font-size: 12px;
+  }
+  .urlbar .urlbar-label {
+    font-size: 10px; font-weight: 700; letter-spacing: .09em;
+    text-transform: uppercase; color: #6d675c;
+  }
+  .urlbar code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px; overflow-wrap: anywhere; color: #1e1d1a;
+  }
+  .urlbar .urlbar-note { margin-left: auto; color: #6d675c; font-size: 11px; }
+
+  /* ============================================================
+     Built Index tokens (app/assets/stylesheets/_application_custom.scss).
+     ============================================================ */
+  html {
+    --bg: #f6f4ee; --surface: #fffdf8; --surface-2: #ece8dd;
+    --text: #1e1d1a; --muted: #5f5a50;
+    --border: #d3ccbc; --control-border: #8c8371;
+    --primary: #1d4f7a; --primary-strong: #173f61; --primary-soft: #e4edf5;
+    --on-primary: #ffffff; --hover: #efebe2; --row-hover: #faf7f0;
+    --danger: #a32626;
+    --sidebar-bg: #fbf9f3; --topbar-bg: #20242a;
+    --scope-universe: #244a7c; --scope-universe-soft: #e7edf6;
+    --scope-story: #8a2f3a; --scope-story-soft: #f6e6e8;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua",
+      Georgia, "Times New Roman", serif;
+    color-scheme: light;
+  }
+  html[data-theme="dark"] {
+    --bg: #171613; --surface: #1e1c18; --surface-2: #28241e;
+    --text: #ece7dc; --muted: #b3ab9b;
+    --border: #3d382e; --control-border: #8b8272;
+    --primary: #9cc0e0; --primary-strong: #c7ddf0; --primary-soft: #22384b;
+    --on-primary: #0d2237; --hover: #26221c; --row-hover: #242019;
+    --danger: #f09999;
+    --sidebar-bg: #1b1915; --topbar-bg: #101216;
+    --scope-universe: #9db7dd; --scope-universe-soft: #223449;
+    --scope-story: #eda3ab; --scope-story-soft: #3a2427;
+    color-scheme: dark;
+  }
+
+  .stage {
+    display: flex; flex-direction: column; align-items: stretch; gap: 10px;
+    padding: 22px 16px 18px; overflow-x: auto;
+  }
+  .stage-caption {
+    align-self: center; color: #57534a; font-size: 11.5px; letter-spacing: .02em;
+    text-align: center; max-width: 900px;
+  }
+  .mock {
+    --mock-w: 1200px;
+    flex: none;
+    position: relative;
+    display: flex; flex-direction: column;
+    width: var(--mock-w); height: 800px;
+    margin: 0 auto;
+    background: var(--bg); color: var(--text);
+    outline: 1px solid #b5ae9f; border-radius: 6px;
+    box-shadow: 0 14px 44px rgba(25, 23, 19, .16);
+    overflow: hidden;
+    font-size: 15px; line-height: 1.5;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .um-navbar, .mobile-workspace-bar { flex: none; }
+  .mock a { color: var(--primary); text-decoration: none; }
+  .mock a:hover { text-decoration: underline; }
+  /* The mock's links are painted by their components; `.mock a` is only the
+     page default. Each exception is spelled out so the dark bar keeps its own
+     text colors instead of the theme's link color. */
+  .mock a.um-brand,
+  .mock a.um-pill { color: #f1eee6; }
+  .mock a.scope-link { color: #d9d5ca; }
+  .mock a.scope-link:hover { color: #fff; }
+  .mock a.scope-item { color: #ece7dc; }
+  .mock a.scope-item:hover { color: #fff; }
+  .mock a.sidebar-link { color: var(--text); }
+  .mock a.sidebar-link:hover,
+  .mock a.sidebar-link.active { color: var(--primary-strong); }
+  .mock a.btn-primary { color: var(--on-primary); }
+  .mock a.btn-outline { color: var(--text); }
+  .mock a.switcher-item { color: var(--text); }
+  .mock a.switcher-item:hover { color: var(--text); }
+  .mock a.switcher-item.is-current { color: var(--primary-strong); }
+  .mock h1, .mock h2, .mock h3, .mock p { margin-top: 0; }
+  .mock :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .mock .visually-hidden {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  /* ============================================================
+     Top bar — app/views/layouts/_navbar.html.erb
+     ============================================================ */
+  .um-navbar {
+    position: relative; z-index: 30;
+    display: flex; align-items: center; gap: 16px;
+    min-height: 50px; padding: 0 16px;
+    background: var(--topbar-bg); color: #f1eee6;
+    font-size: 14px;
+  }
+  .um-brand {
+    flex: none; white-space: nowrap; color: #f1eee6; font-weight: 700;
+    font-family: var(--serif); font-size: 17px; letter-spacing: -.01em;
+  }
+  .navbar-body {
+    display: flex; align-items: center; gap: 16px;
+    flex: 1 1 auto; min-width: 0;
+  }
+  .scope-zone {
+    display: flex; align-items: center; gap: 4px; min-width: 0;
+  }
+  .scope-link,
+  .scope-trigger,
+  .scope-switch {
+    appearance: none; border: 0; background: transparent;
+    color: #d9d5ca; padding: 6px 8px; border-radius: 4px;
+    font: inherit; font-size: 14px; white-space: nowrap;
+    display: flex; align-items: center; gap: 5px; min-width: 0;
+    cursor: pointer; text-align: start;
+  }
+  .scope-link:hover,
+  .scope-trigger:hover,
+  .scope-switch:hover {
+    background: rgba(255, 255, 255, .08); color: #fff; text-decoration: none;
+  }
+  .scope-current-copy, .scope-menus, .scope-switcher { display: none; }
+  .mock[data-design="current"] .scope-current-copy { display: flex; align-items: center; gap: 4px; min-width: 0; }
+  .mock[data-design="menus"] .scope-menus { display: flex; align-items: center; gap: 4px; min-width: 0; }
+  .mock[data-design="switcher"] .scope-switcher { display: block; min-width: 0; }
+  .mock[data-bp="sm"] .scope-current-copy,
+  .mock[data-bp="sm"] .scope-menus { flex-direction: column; align-items: stretch; }
+  .scope-trigger[aria-expanded="true"] { background: rgba(255, 255, 255, .12); color: #fff; }
+  .scope-name {
+    display: block; min-width: 0; max-width: 12rem;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    color: #f1eee6; font-weight: 600;
+  }
+  .scope-chevron { flex: none; color: rgba(248, 249, 250, .68); font-size: 10px; }
+  .scope-switch {
+    border: 1px solid rgba(255, 255, 255, .24); gap: 7px;
+    max-width: 30rem;
+  }
+  .scope-switch .scope-switch-icon { flex: none; color: rgba(248, 249, 250, .7); }
+  .scope-switch .scope-pair { display: flex; align-items: baseline; gap: 4px; min-width: 0; }
+  .scope-switch .scope-sep { flex: none; color: rgba(248, 249, 250, .55); }
+  .scope-switch .scope-name { max-width: 12rem; }
+
+  /* The menu panels are a disclosure of navigation links, not a menu role:
+     the links keep their normal tab order and arrow keys are an extra. */
+  .menu-wrap { position: relative; min-width: 0; }
+  .scope-panel {
+    position: absolute; top: calc(100% + 8px); left: 0; z-index: 50;
+    min-width: 17rem; max-width: 24rem; max-height: 19rem; overflow-y: auto;
+    padding: 6px;
+    background: #171a1f;
+    border: 1px solid rgba(255, 255, 255, .16); border-radius: 4px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, .42);
+    color: #ece7dc; font-size: 13.5px; line-height: 1.35;
+  }
+  .scope-panel-title {
+    margin: 2px 6px 6px; color: rgba(248, 249, 250, .68);
+    font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  }
+  .scope-item {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 7px 8px; border-radius: 3px;
+    color: #ece7dc; text-decoration: none;
+  }
+  .scope-item:hover { background: rgba(255, 255, 255, .1); color: #fff; text-decoration: none; }
+  .scope-item.is-current { background: rgba(255, 255, 255, .08); color: #fff; font-weight: 650; }
+  .scope-check { flex: 0 0 14px; width: 14px; color: #9cc0e0; }
+  .scope-item-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+  .scope-item-meta { flex: none; align-self: center; }
+  .scope-badge {
+    display: inline-block; border: 1px solid rgba(255, 255, 255, .28); border-radius: 9px;
+    padding: 0 6px; font-size: 10.5px; font-weight: 400; line-height: 1.5;
+    color: rgba(248, 249, 250, .78);
+  }
+  .scope-hint {
+    margin: 6px 8px 2px; color: rgba(248, 249, 250, .6); font-size: 11.5px; line-height: 1.4;
+  }
+  .scope-footer {
+    margin-top: 6px; padding: 7px 8px 2px;
+    border-top: 1px solid rgba(255, 255, 255, .12);
+  }
+  .scope-footer a { color: #9cc0e0; font-size: 12.5px; }
+  .scope-footer a:hover { color: #c7ddf0; }
+
+  .um-search {
+    display: flex; align-items: center; flex: 1 1 12rem; min-width: 0; max-width: 30rem;
+    height: 32px; border: 1px solid rgba(255, 255, 255, .24); border-radius: 4px;
+    background: #2b2f36; color: #cfcac0; padding: 0 10px; gap: 8px;
+    font-size: 12.5px; white-space: nowrap; overflow: hidden;
+  }
+  .um-search .icon { color: #aab4bc; font-size: 12px; }
+  .um-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+  .um-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    border: 1px solid #6a737c; border-radius: 4px;
+    background: transparent; color: #f1eee6;
+    padding: 4px 8px; font-size: 12px; white-space: nowrap; cursor: pointer;
+  }
+  .um-pill .badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px;
+    background: #ece8dd; color: #1e1d1a; font-size: 10.5px; font-weight: 700;
+  }
+  .um-toggler, .um-mobile-draft { display: none; }
+  .um-toggler {
+    width: 38px; height: 34px; border: 1px solid #555c64; border-radius: 4px;
+    background: transparent; color: #f1eee6; font-size: 16px; cursor: pointer;
+  }
+  .um-mobile-draft { margin-left: auto; }
+  .mock[data-scope="guest"] .needs-account { display: none !important; }
+
+  /* Below `lg` the bar collapses exactly as Bootstrap's `navbar-expand-lg`
+     does: only the brand, the pending indicator, and the toggler show until
+     the menu is opened. Below `xl` the workspace bar below states the scope. */
+  .mock[data-bp="sm"] .um-navbar { flex-wrap: wrap; }
+  .mock[data-bp="sm"] .navbar-body {
+    flex: 1 0 100%; flex-direction: column; align-items: stretch;
+    gap: 10px; order: 3; padding-bottom: 12px;
+  }
+  .mock[data-bp="sm"][data-nav="closed"] .navbar-body { display: none; }
+  .mock[data-bp="sm"] .um-mobile-draft { display: inline-flex; }
+  .mock[data-bp="sm"] .um-toggler { display: block; }
+  .mock[data-bp="sm"] .um-actions .needs-account { display: none !important; }
+  .mock[data-bp="sm"] .um-actions { justify-content: flex-end; }
+  .mock[data-bp="sm"] .scope-zone { flex-direction: column; align-items: stretch; gap: 2px; }
+  .mock[data-bp="sm"] .scope-link,
+  .mock[data-bp="sm"] .scope-trigger,
+  .mock[data-bp="sm"] .scope-switch { width: 100%; padding: 9px 8px; }
+  .mock[data-bp="sm"] .scope-switch { max-width: none; }
+  .mock[data-bp="sm"] .scope-name { max-width: 100%; }
+  .mock[data-bp="sm"] .scope-panel {
+    position: static; min-width: 0; max-width: none; max-height: 15rem;
+    margin: 2px 0 6px; box-shadow: none;
+  }
+  .mock[data-bp="sm"] .um-search { flex: none; width: 100%; max-width: none; }
+  .mock[data-bp="sm"] .menu-wrap { width: 100%; }
+  .mock[data-bp="sm"][data-design="switcher"] .scope-zone { display: none; }
+
+  /* The two scope proposals add a chevron or a switch icon to controls the
+     current bar does not have. Between `lg` and `xl` the available row is the
+     same 992px one the built bar only just fits, so the proposals truncate
+     their names at 8rem there rather than at 12rem. */
+  .mock[data-bp="lg"][data-design="menus"] .scope-name,
+  .mock[data-bp="lg"][data-design="switcher"] .scope-name { max-width: 8rem; }
+
+  /* ============================================================
+     Workspace shell — app/views/layouts/application.html.erb
+     ============================================================ */
+  .mobile-workspace-bar {
+    display: none; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 12px 16px 0; background: var(--bg);
+  }
+  .mock[data-bp="lg"] .mobile-workspace-bar,
+  .mock[data-bp="sm"] .mobile-workspace-bar { display: flex; }
+  .ws-button {
+    display: inline-flex; align-items: center; gap: 6px;
+    min-height: 31px; padding: 0 10px;
+    border: 1px solid var(--primary); border-radius: 4px;
+    background: transparent; color: var(--primary); font: inherit; font-size: 13px;
+    cursor: pointer;
+  }
+  .mock[data-bp="lg"] .ws-menu { display: none; }
+  .ws-scope { display: none; }
+  .mock[data-bp="sm"][data-design="switcher"] .ws-scope { display: inline-flex; }
+  /* Below `lg` the switcher's control lives in the workspace bar, beside the
+     names it changes, rather than behind the collapsed menu. */
+  .mock[data-bp="sm"] .scope-switcher { display: none; }
+  .mobile-workspace-context {
+    display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: 4px;
+    min-width: 0; margin-left: auto; color: var(--muted);
+    font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; text-align: end;
+  }
+  .mobile-workspace-story::before { content: "·\00a0"; }
+
+  .um-shell {
+    position: relative; display: flex; align-items: stretch;
+    flex: 1 1 auto; min-height: 0;
+    max-width: 1440px; margin: 0 auto; width: 100%;
+  }
+  .um-rail {
+    flex: none; width: 232px; overflow-y: auto; overflow-x: hidden;
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--border);
+    scrollbar-width: thin;
+  }
+  .mock[data-bp="sm"] .um-rail {
+    position: absolute; top: 0; bottom: 0; left: 0; z-index: 45;
+    width: 232px; border: 0; box-shadow: 0 0 28px rgba(20, 18, 14, .34);
+    transform: translateX(-102%); visibility: hidden;
+    transition: transform .18s ease;
+  }
+  .mock[data-bp="sm"][data-drawer="open"] .um-rail {
+    transform: translateX(0); visibility: visible;
+  }
+  .rail-head {
+    display: none; align-items: center; justify-content: space-between; gap: 12px;
+    height: 58px; padding: 0 16px; border-bottom: 1px solid var(--border);
+  }
+  .mock[data-bp="sm"] .rail-head { display: flex; }
+  .rail-head h2 { margin: 0; font-family: var(--serif); font-size: 16px; font-weight: 600; }
+  .rail-head button {
+    width: 30px; height: 30px; border: 1px solid var(--border); border-radius: 4px;
+    background: transparent; color: var(--text); font-size: 16px; cursor: pointer;
+  }
+  .rail-body { height: 100%; overflow-y: auto; }
+  .mock[data-bp="sm"] .rail-body { height: calc(100% - 58px); }
+  .sidebar-context { padding: 16px 16px 4px; }
+  .sidebar-eyebrow {
+    margin-bottom: 4px; font-size: 10.5px; font-weight: 700;
+    letter-spacing: .11em; text-transform: uppercase;
+  }
+  .sidebar-context--universe .sidebar-eyebrow { color: var(--scope-universe); }
+  .sidebar-context--story { padding-top: 20px; }
+  .sidebar-context--story .sidebar-eyebrow { color: var(--scope-story); }
+  .sidebar-name {
+    margin: 0; overflow-wrap: anywhere;
+    font-family: var(--serif); font-size: 15.5px; font-weight: 600; line-height: 1.25;
+  }
+  .sidebar-story-name { color: var(--scope-story); }
+  .sidebar-none { color: var(--muted); font-style: italic; font-weight: 400; }
+  .sidebar-section { padding: 6px 8px 12px; }
+  .sidebar-section-title {
+    margin: 0 0 4px; padding: 6px 10px 4px;
+    color: var(--scope-universe);
+    font-size: 10.5px; font-weight: 700; letter-spacing: .1em;
+    line-height: 1.2; text-transform: uppercase;
+  }
+  .sidebar-section--story .sidebar-section-title { color: var(--scope-story); }
+  .sidebar-list { margin: 0; padding: 0; list-style: none; }
+  .sidebar-link {
+    display: flex; align-items: center; gap: 8px;
+    min-height: 30px; padding: 0 10px;
+    border-inline-start: 3px solid transparent; border-radius: 3px;
+    color: var(--text); font-size: 12.8px; font-weight: 500; text-decoration: none;
+  }
+  .sidebar-link .bi { display: inline-flex; width: 16px; flex: 0 0 16px; color: var(--muted); font-size: 12px; }
+  .sidebar-link:hover { background: var(--hover); color: var(--primary-strong); text-decoration: none; }
+  .sidebar-link.active {
+    border-inline-start-color: var(--primary);
+    background: var(--primary-soft); color: var(--primary-strong); font-weight: 650;
+  }
+  .sidebar-link.is-disabled { color: var(--muted); }
+  .sidebar-link.is-disabled:hover { background: transparent; color: var(--muted); }
+  .sidebar-hint { margin: 6px 10px 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
+
+  .um-main {
+    flex: 1 1 auto; min-width: 0;
+    display: flex; flex-direction: column;
+    height: 100%; overflow-y: auto;
+  }
+  .page-shell {
+    width: 100%; max-width: 1040px; margin: 0 auto;
+    padding: 28px 30px 64px;
+  }
+  .access-notice {
+    margin-bottom: 16px; padding: 10px 12px; border: 1px solid var(--border);
+    border-radius: 4px; background: var(--surface-2); color: var(--muted);
+    font-size: 13px;
+  }
+  .page-head {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap;
+    padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid var(--border);
+  }
+  .page-head > div:first-child { flex: 1 1 18rem; min-width: 0; }
+  .page-eyebrow {
+    margin-bottom: 4px; color: var(--muted);
+    font-size: 10.5px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase;
+  }
+  .page-title {
+    margin: 0; font-family: var(--serif); font-size: 30px; font-weight: 600;
+    line-height: 1.18; letter-spacing: -.012em;
+  }
+  .page-description { max-width: 64ch; margin: 6px 0 0; color: var(--muted); font-family: var(--serif); font-size: 15px; }
+  .page-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .action-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 31px; padding: 0 12px;
+    border: 1px solid transparent; border-radius: 4px;
+    font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap;
+    text-decoration: none;
+  }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+  .btn-outline { background: transparent; border-color: var(--control-border); color: var(--text); }
+  .mock .btn:hover { text-decoration: none; }
+  .mock[data-scope="guest"] .needs-write { display: none !important; }
+
+  .scene-list, .story-list { border-top: 1px solid var(--border); }
+  .scene-row, .story-row {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 11px 4px; border-bottom: 1px solid var(--border);
+  }
+  .scene-position {
+    flex: none; width: 22px; padding-top: 2px; color: var(--muted);
+    font-size: 11.5px; font-variant-numeric: tabular-nums; text-align: end;
+  }
+  .row-body { flex: 1 1 auto; min-width: 0; }
+  .row-title {
+    margin: 0; font-family: var(--serif); font-size: 15.5px; font-weight: 600;
+    line-height: 1.3; overflow-wrap: anywhere;
+  }
+  .row-description {
+    margin: 3px 0 0; color: var(--muted); font-size: 13px; line-height: 1.4;
+  }
+  .row-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 5px; color: var(--muted); font-size: 11.5px; }
+  .row-actions { display: flex; flex: none; align-items: center; gap: 6px; }
+  .tag {
+    display: inline-flex; align-items: center; border: 1px solid var(--border);
+    border-radius: 9px; padding: 0 7px; font-size: 10.5px; line-height: 1.6;
+  }
+  .current-badge {
+    display: inline-block; border-radius: 9px; padding: 0 7px;
+    background: var(--primary); color: var(--on-primary);
+    font-size: 10.5px; font-weight: 650; line-height: 1.7;
+  }
+  .directory-note { margin: 10px 0 0; color: var(--muted); font-size: 12px; }
+
+  /* ============================================================
+     One-switcher overlay. A simulated dialog inside the mock so a
+     390px phone frame still reads as a phone, not as the reviewer's
+     own browser window.
+     ============================================================ */
+  .switcher-overlay {
+    position: absolute; inset: 0; z-index: 70;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+    background: rgba(12, 11, 9, .5);
+  }
+  .switcher-panel {
+    display: flex; flex-direction: column;
+    width: min(48rem, 100%); max-height: 100%;
+    background: var(--surface); color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px;
+    box-shadow: 0 24px 60px rgba(20, 18, 14, .38);
+    overflow: hidden;
+  }
+  .switcher-head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 14px;
+    padding: 14px 18px; border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  .switcher-head h2 { margin: 0; font-family: var(--serif); font-size: 20px; font-weight: 600; }
+  .switcher-head p { margin: 3px 0 0; color: var(--muted); font-size: 12.5px; }
+  .switcher-close {
+    flex: none; width: 30px; height: 30px;
+    border: 1px solid var(--control-border); border-radius: 4px;
+    background: transparent; color: var(--text); font-size: 17px; cursor: pointer;
+  }
+  .switcher-body {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 0; overflow-y: auto;
+  }
+  .switcher-group { min-width: 0; padding: 14px 16px; }
+  .switcher-group + .switcher-group { border-left: 1px solid var(--border); }
+  .switcher-group h3 {
+    margin: 0 0 3px; font-family: var(--serif); font-size: 15px; font-weight: 600;
+  }
+  .switcher-group p { margin: 0 0 8px; color: var(--muted); font-size: 12px; }
+  .switcher-list { margin: 0; padding: 0; list-style: none; }
+  .switcher-item {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 8px 9px; border: 1px solid transparent; border-radius: 4px;
+    color: var(--text); text-decoration: none;
+  }
+  .switcher-item:hover { background: var(--hover); text-decoration: none; }
+  .switcher-item.is-current {
+    background: var(--primary-soft); border-color: var(--primary);
+    color: var(--primary-strong); font-weight: 650;
+  }
+  .switcher-check { flex: 0 0 14px; width: 14px; color: var(--primary); }
+  .switcher-item-copy { flex: 1 1 auto; min-width: 0; }
+  .switcher-item-name { display: block; overflow-wrap: anywhere; }
+  .switcher-item-description {
+    display: block; margin-top: 2px; color: var(--muted);
+    font-size: 11.5px; font-weight: 400; line-height: 1.4;
+  }
+  .switcher-item-meta { flex: none; align-self: center; }
+  .switcher-current {
+    display: inline-block; border: 1px solid var(--primary); border-radius: 9px;
+    padding: 0 6px; color: var(--primary-strong); font-size: 10.5px; font-weight: 400;
+    line-height: 1.5;
+  }
+  .switcher-private {
+    display: inline-block; border: 1px solid var(--control-border); border-radius: 9px;
+    padding: 0 6px; color: var(--muted); font-size: 10.5px; font-weight: 400;
+    line-height: 1.5;
+  }
+  .switcher-foot {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 10px 18px; border-top: 1px solid var(--border);
+    background: var(--surface-2); font-size: 12.5px;
+  }
+  .switcher-foot .btn { margin-left: auto; }
+  .mock[data-bp="sm"] .switcher-overlay { padding: 0; }
+  .mock[data-bp="sm"] .switcher-panel {
+    width: 100%; height: 100%; max-height: 100%; border-radius: 0; border: 0;
+  }
+  .mock[data-bp="sm"] .switcher-body { grid-template-columns: minmax(0, 1fr); }
+  .mock[data-bp="sm"] .switcher-group + .switcher-group { border-left: 0; border-top: 1px solid var(--border); }
+
+  .drawer-backdrop {
+    position: absolute; inset: 0; z-index: 44; background: rgba(12, 11, 9, .42);
+  }
+
+  /* ============================================================
+     Notes
+     ============================================================ */
+  .notes {
+    max-width: 980px; margin: 0 auto; padding: 8px 20px 70px;
+    color: #2a2823; font-size: 14.5px; line-height: 1.55;
+  }
+  .notes h2 {
+    margin: 30px 0 10px; font-family: var(--serif); font-size: 22px;
+    font-weight: 600; line-height: 1.25;
+  }
+  .notes h2:first-child { margin-top: 6px; }
+  .notes p, .notes li { max-width: 86ch; }
+  .notes code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .9em; background: #dcd7cb; padding: 1px 4px; border-radius: 3px;
+  }
+  .notes .recommendation {
+    border-left: 4px solid #2a6a4b; background: #e3eee7;
+    padding: 12px 14px; margin: 10px 0 14px;
+  }
+  .notes .measurement {
+    border: 1px solid #c4bdae; background: #f3f1ea; padding: 12px 14px;
+    font-size: 13.5px; line-height: 1.55;
+  }
+  .notes ul { padding-left: 22px; }
+  .notes li + li { margin-top: 5px; }
+  .table-wrap { overflow-x: auto; margin: 12px 0 6px; }
+  table.measure {
+    border-collapse: collapse; font-size: 12.5px; min-width: 640px;
+    font-variant-numeric: tabular-nums;
+  }
+  table.measure th, table.measure td {
+    border: 1px solid #c4bdae; padding: 6px 9px; text-align: right;
+  }
+  table.measure th:first-child, table.measure td:first-child { text-align: left; }
+  table.measure thead th { background: #e8e4da; font-weight: 650; }
+  table.measure tbody th { background: #f3f1ea; text-align: left; font-weight: 600; }
+  table.measure tr.warn td { background: #f6e3e3; }
+  .table-note { color: #57534a; font-size: 12px; margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<div class="reviewbar">
+  <strong>Scope switching</strong>
+  <span class="sep"></span>
+  <div class="group" role="group" aria-label="Design">
+    <span class="group-label">Design</span>
+    <button type="button" data-set-design="current" aria-pressed="true">Current</button>
+    <button type="button" data-set-design="menus" aria-pressed="false">Scope menus</button>
+    <button type="button" data-set-design="switcher" aria-pressed="false">One switcher</button>
+  </div>
+  <span class="sep"></span>
+  <div class="group" role="group" aria-label="Viewport">
+    <span class="group-label">Width</span>
+    <button type="button" data-set-width="1200" aria-pressed="true">1200</button>
+    <button type="button" data-set-width="992" aria-pressed="false">992</button>
+    <button type="button" data-set-width="991" aria-pressed="false">991</button>
+    <button type="button" data-set-width="390" aria-pressed="false">390</button>
+  </div>
+  <span class="sep"></span>
+  <div class="group" role="group" aria-label="Theme">
+    <span class="group-label">Theme</span>
+    <button type="button" data-set-theme="light" aria-pressed="true">Light</button>
+    <button type="button" data-set-theme="dark" aria-pressed="false">Dark</button>
+  </div>
+  <span class="sep"></span>
+  <div class="group" role="group" aria-label="Scope state">
+    <span class="group-label">State</span>
+    <button type="button" data-set-state="selected" aria-pressed="true">Story selected</button>
+    <button type="button" data-set-state="nostory" aria-pressed="false">No story</button>
+    <button type="button" data-set-state="guest" aria-pressed="false">Guest</button>
+  </div>
+  <span class="sep"></span>
+  <div class="group" role="group" aria-label="Scope names">
+    <span class="group-label">Names</span>
+    <button type="button" data-set-names="typical" aria-pressed="true">Typical</button>
+    <button type="button" data-set-names="long" aria-pressed="false">Long</button>
+  </div>
+  <span class="note">Static mock · 2026-11-19 · not production</span>
+</div>
+
+<div class="urlbar">
+  <span class="urlbar-label">Page</span>
+  <code data-page-url>/u/dark/s/netflix-dark/scenes</code>
+  <span class="urlbar-note" data-width-note>Simulated viewport 1200 × 800 CSS pixels</span>
+</div>
+
+<div class="stage">
+  <span class="stage-caption">Scroll horizontally if your window is narrower than the simulated viewport. The scope controls, the phone's Menu and Switch buttons, and the review bar are live; every destination is simulated.</span>
+
+  <div class="mock" id="mock" data-design="current" data-bp="xl" data-nav="closed" data-drawer="closed" data-scope="selected" data-names="typical">
+    <!-- ================= TOP BAR ================= -->
+    <nav class="um-navbar" aria-label="Primary navigation">
+      <a class="um-brand" href="#">Universe Maker</a>
+
+      <a class="um-pill um-mobile-draft needs-account" href="#" title="Draft: 2 pending changes">
+        Draft <span class="badge">2</span>
+      </a>
+      <button class="um-toggler" type="button" data-nav-toggle aria-expanded="false" aria-controls="mock-navigation-body" aria-label="Toggle navigation">☰</button>
+
+      <div class="navbar-body" id="mock-navigation-body">
+        <!-- Scope controls: the only region that differs between designs. -->
+        <div class="scope-zone">
+          <div class="scope-current-copy">
+            <a class="scope-link" href="#">Universe: <span class="scope-name" data-universe-name>Dark</span></a>
+            <a class="scope-link" href="#" data-story-link>Story: <span class="scope-name" data-story-name>Netflix Dark</span></a>
+          </div>
+
+          <div class="scope-menus">
+            <div class="menu-wrap">
+              <button class="scope-trigger" type="button" data-menu-trigger="universe"
+                aria-expanded="false" aria-controls="universe-menu">
+                Universe: <span class="scope-name" data-universe-name>Dark</span><span class="visually-hidden">, switch universe</span>
+                <span class="scope-chevron" aria-hidden="true">▾</span>
+              </button>
+              <div class="scope-panel" id="universe-menu" role="group" aria-labelledby="universe-menu-title" data-menu-panel="universe" hidden>
+                <div class="scope-panel-title" id="universe-menu-title">Switch universe</div>
+                <div data-menu-list="universes"></div>
+                <div class="scope-footer"><a href="#" data-menu-all="universes">All universes</a></div>
+              </div>
+            </div>
+
+            <div class="menu-wrap">
+              <button class="scope-trigger" type="button" data-menu-trigger="story"
+                aria-expanded="false" aria-controls="story-menu">
+                Story: <span class="scope-name" data-story-name>Netflix Dark</span><span class="visually-hidden">, switch story</span>
+                <span class="scope-chevron" aria-hidden="true">▾</span>
+              </button>
+              <div class="scope-panel" id="story-menu" role="group" aria-labelledby="story-menu-title" data-menu-panel="story" hidden>
+                <div class="scope-panel-title" id="story-menu-title">Switch story</div>
+                <div data-menu-list="stories"></div>
+                <p class="scope-hint">A story is current only after you choose it.</p>
+                <div class="scope-footer"><a href="#" data-menu-all="stories">All stories</a></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="scope-switcher">
+            <button class="scope-switch" type="button" data-switcher-open
+              aria-haspopup="dialog" aria-expanded="false" aria-controls="scope-switcher">
+              <span class="scope-switch-icon" aria-hidden="true">⇄</span>
+              <span class="scope-pair">
+                <span class="scope-name" data-universe-name>Dark</span>
+                <span class="scope-sep" aria-hidden="true">·</span>
+                <span class="scope-name" data-switcher-story>Netflix Dark</span>
+              </span>
+              <span class="visually-hidden">, switch universe or story</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="um-search" role="search">
+          <span class="icon" aria-hidden="true">⌕</span>
+          <span>Search this universe…</span>
+        </div>
+
+        <div class="um-actions">
+          <a class="um-pill needs-account" href="#" title="Draft: 2 pending changes">Draft <span class="badge">2</span></a>
+          <button class="um-pill needs-account" type="button" aria-label="Notifications: 1 unread">♢ <span class="badge">1</span></button>
+          <button class="um-pill" type="button">Account</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ================= WORKSPACE ================= -->
+    <div class="mobile-workspace-bar">
+      <div class="mobile-workspace-actions">
+        <button class="ws-button ws-menu" type="button" data-drawer-open aria-controls="mock-navigation" aria-expanded="false">☰ Menu</button>
+        <button class="ws-button ws-scope" type="button" data-switcher-open aria-haspopup="dialog" aria-expanded="false" aria-controls="scope-switcher">
+          <span aria-hidden="true">⇄</span> Switch<span class="visually-hidden"> universe or story</span>
+        </button>
+      </div>
+      <span class="mobile-workspace-context">
+        <span data-universe-name>Dark</span><span class="mobile-workspace-story" data-story-context>Netflix Dark</span>
+      </span>
+    </div>
+
+    <div class="um-shell">
+      <aside class="um-rail" id="mock-navigation" aria-label="Workspace navigation">
+        <div class="rail-head">
+          <h2>Workspace navigation</h2>
+          <button type="button" data-drawer-close aria-label="Close navigation">×</button>
+        </div>
+        <div class="rail-body">
+          <div class="sidebar-context sidebar-context--universe">
+            <div class="sidebar-eyebrow">Current universe</div>
+            <h2 class="sidebar-name" data-universe-name>Dark</h2>
+          </div>
+
+          <section class="sidebar-section sidebar-section--universe">
+            <h3 class="sidebar-section-title">Universe Bible</h3>
+            <ul class="sidebar-list">
+              <li><a class="sidebar-link" href="#"><span class="bi" aria-hidden="true">♙</span>Characters</a></li>
+              <li><a class="sidebar-link" href="#"><span class="bi" aria-hidden="true">⌖</span>Locations</a></li>
+              <li><a class="sidebar-link" href="#"><span class="bi" aria-hidden="true">◷</span>Events</a></li>
+            </ul>
+          </section>
+
+          <div class="sidebar-context sidebar-context--story">
+            <div class="sidebar-eyebrow">Current story</div>
+            <h2 class="sidebar-name sidebar-story-name" data-story-context>Netflix Dark</h2>
+            <p class="sidebar-hint" data-story-none hidden>None selected. Choose a story on the universe page or from the story control above.</p>
+          </div>
+
+          <section class="sidebar-section sidebar-section--story" data-story-workspace>
+            <h3 class="sidebar-section-title">Story workspace</h3>
+            <ul class="sidebar-list" data-story-links>
+              <li><a class="sidebar-link" href="#"><span class="bi" aria-hidden="true">⌂</span>Story overview</a></li>
+              <li><a class="sidebar-link" href="#"><span class="bi" aria-hidden="true">☰</span>Sections</a></li>
+              <li><a class="sidebar-link active" href="#" aria-current="page"><span class="bi" aria-hidden="true">▤</span>Scenes</a></li>
+              <li><a class="sidebar-link" href="#"><span class="bi" aria-hidden="true">⋔</span>Plots</a></li>
+            </ul>
+            <ul class="sidebar-list" data-story-placeholders hidden>
+              <li><a class="sidebar-link" href="#"><span class="bi" aria-hidden="true">▤</span>All stories</a></li>
+              <li><span class="sidebar-link is-disabled" aria-disabled="true"><span class="bi" aria-hidden="true">⌂</span>Story overview</span></li>
+              <li><span class="sidebar-link is-disabled" aria-disabled="true"><span class="bi" aria-hidden="true">☰</span>Sections</span></li>
+              <li><span class="sidebar-link is-disabled" aria-disabled="true"><span class="bi" aria-hidden="true">▤</span>Scenes</span></li>
+            </ul>
+          </section>
+        </div>
+      </aside>
+
+      <main class="um-main">
+        <div class="page-shell">
+          <div class="access-notice" data-guest-notice hidden>
+            You are viewing this public universe as a guest. <a href="#">Log in</a> to contribute.
+          </div>
+
+          <header class="page-head">
+            <div>
+              <div class="page-eyebrow" data-page-eyebrow>Story: Netflix Dark</div>
+              <h1 class="page-title" data-page-title>Scenes</h1>
+              <p class="page-description" data-page-description>24 scenes in the order Netflix Dark is told. Narrative order is not in-world chronology.</p>
+            </div>
+            <div class="page-actions">
+              <div class="action-group" data-actions="story">
+                <a class="btn btn-primary needs-write" href="#">New scene</a>
+                <a class="btn btn-outline" href="#">Scene board</a>
+              </div>
+              <div class="action-group" data-actions="universe" hidden>
+                <a class="btn btn-primary needs-write" href="#">New story</a>
+              </div>
+            </div>
+          </header>
+
+          <div data-page="story">
+            <div class="scene-list">
+              <div class="scene-row">
+                <span class="scene-position">1</span>
+                <div class="row-body">
+                  <p class="row-title">The Cave</p>
+                  <p class="row-description">Jonas follows the map into the woods and finds the door he has been drawing since he was a boy.</p>
+                  <div class="row-meta"><span>Chapter one</span><span>1,840 words</span><span class="tag">Revised</span></div>
+                </div>
+              </div>
+              <div class="scene-row">
+                <span class="scene-position">2</span>
+                <div class="row-body">
+                  <p class="row-title">The Missing Boy</p>
+                  <p class="row-description">A search party forms while two families remember the same night differently.</p>
+                  <div class="row-meta"><span>Chapter two</span><span>2,410 words</span><span class="tag">Revised</span></div>
+                </div>
+              </div>
+              <div class="scene-row">
+                <span class="scene-position">3</span>
+                <div class="row-body">
+                  <p class="row-title">A Way Out</p>
+                  <p class="row-description">The passage under the church answers one question and opens three more.</p>
+                  <div class="row-meta"><span>Chapter three</span><span>3,620 words</span><span class="tag">Draft</span></div>
+                </div>
+              </div>
+            </div>
+            <p class="directory-note">Rows and counts are illustrative; the shell, bar, controls, and page header follow the application.</p>
+          </div>
+
+          <div data-page="universe" hidden>
+            <div class="story-list" data-universe-stories></div>
+            <p class="directory-note">No story is current. The list is every story in this universe; opening one selects it explicitly.</p>
+          </div>
+        </div>
+      </main>
+
+      <div class="drawer-backdrop" data-drawer-close hidden></div>
+    </div>
+
+    <!-- ================= ONE-SWITCHER OVERLAY ================= -->
+    <div class="switcher-overlay" id="scope-switcher" role="dialog" aria-modal="true"
+      aria-labelledby="scope-switcher-title" data-switcher-overlay hidden>
+      <div class="switcher-panel">
+        <div class="switcher-head">
+          <div>
+            <h2 id="scope-switcher-title">Switch universe or story</h2>
+            <p>Only the universes you may open are listed. Choosing a story is always explicit.</p>
+          </div>
+          <button class="switcher-close" type="button" data-switcher-close aria-label="Close">×</button>
+        </div>
+        <div class="switcher-body">
+          <section class="switcher-group" aria-labelledby="switcher-universes-title">
+            <h3 id="switcher-universes-title">Universes</h3>
+            <p>Each opens that universe's page.</p>
+            <ul class="switcher-list" data-switcher-universes></ul>
+          </section>
+          <section class="switcher-group" aria-labelledby="switcher-stories-title">
+            <h3 id="switcher-stories-title" data-switcher-stories-title>Stories in Dark</h3>
+            <p data-switcher-stories-note>Where you left off, marked <strong>Current</strong>.</p>
+            <ul class="switcher-list" data-switcher-stories></ul>
+          </section>
+        </div>
+        <div class="switcher-foot">
+          <a href="#" data-menu-all="universes">All universes</a>
+          <a href="#" data-menu-all="stories">All stories</a>
+          <button class="btn btn-outline" type="button" data-switcher-close>Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="notes">
+  <h2>What this comparison asks</h2>
+  <p>The backlog asks whether frequent switching between universes and stories warrants a clearly labelled, keyboard-accessible shortcut, or whether the existing two-step route is sufficient. Today the top bar states the current Universe and Story as plain links; changing either one means returning to the Universe chooser or the Universe page and opening the destination from there. This page puts the current design beside two ways to switch in place, with the same content and states, so the cost of a switch can be compared rather than described.</p>
+  <p>This is a static mock of the real bar and workspace markup, not a running Rails page. Names, counts, scenes, and story descriptions are illustrative; the bar height, breakpoints, priorities, colors, and the account menu's dropdown pattern follow the application. The left rail is present because the Story workspace is what a switch interrupts. The right tools rail and its button are omitted because they do not take part in the decision. The application view, stylesheet, and tests were untouched.</p>
+
+  <h2>The three designs</h2>
+  <ul>
+    <li><strong>Current.</strong> <em>Universe:</em> and <em>Story:</em> are plain links to their own pages. A story is switched by opening the Universe page (the top bar's Universe link) and choosing <strong>Open</strong>; a universe is switched from the brand's chooser. The Story link is a destination, not a picker, so it is not a shortcut to another story.</li>
+    <li><strong>Scope menus.</strong> Each scope becomes a disclosure: <em>Universe: Dark ▾</em> lists the universes the reader may open, <em>Story: Netflix Dark ▾</em> lists the current universe's stories. The current row is checked, private universes carry a badge for a reader who may see them, and each menu ends with <strong>All universes</strong> or <strong>All stories</strong>, so the full chooser and list pages stay one click away. Below <code>lg</code> the same two disclosures sit in the collapsed bar.</li>
+    <li><strong>One switcher.</strong> One control replaces both links and opens a dialog with the two lists side by side on desktop and stacked on a phone. Story rows carry their stored description, because the dialog has the room that a dropdown does not; the current row is marked, and the dialog's footer repeats both full-list links. Below <code>lg</code> a compact <strong>Switch</strong> control sits in the workspace bar beside the names it changes, and the dialog becomes a full-height sheet inside the viewport.</li>
+  </ul>
+  <p>Every design keeps the current scope stated in the bar: the current Universe always, and the current Story whenever one is selected. None selects a story as a side effect of changing universe: a universe menu or a dialog's universe row opens the Universe page, no control falls back to the universe's first story, and the existing remembered-story restore is unchanged. Guests see only public universes — a private universe is absent, not shown disabled, because its name is not information a guest may have. The bar does not gain a create action in any design.</p>
+
+  <h2>Cost of one switch</h2>
+  <div class="table-wrap">
+    <table class="measure">
+      <thead>
+        <tr><th>Design</th><th>Story switch, desktop</th><th>Universe switch, desktop</th><th>Story switch, phone</th><th>Universe switch, phone</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Current</th><td>2 clicks · 2 loads</td><td>2 clicks · 2 loads</td><td>3 taps · 2 loads</td><td>2 taps · 2 loads</td></tr>
+        <tr><th>Scope menus</th><td>2 clicks · 1 load</td><td>2 clicks · 1 load</td><td>3 taps · 1 load</td><td>3 taps · 1 load</td></tr>
+        <tr><th>One switcher</th><td>2 clicks · 1 load</td><td>2 clicks · 1 load</td><td>2 taps · 1 load</td><td>2 taps · 1 load</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">A “click” is an interaction with a control; a “load” is a full page request. On a phone the current design needs the collapsed bar, the Universe link, then the destination for a story, but a universe switch starts at the always-visible brand and takes two taps. The menus sit in the collapsed bar, so on a phone they save a page load but add a tap to the universe switch; the switcher's phone control sits in the workspace bar, so it saves the load without that tap. Neither proposal removes the brand's route to the chooser. Nothing here proves how often a reader switches — that is the question the item asks, and it is not answered by a mock.</p>
+
+  <h2>Measured from this mock</h2>
+  <p class="measurement" data-measurements>Measuring…</p>
+  <p>The table applies each design at the two widths where the bar is a single row and reports the bar's own scroll width against its client width, so a control that does not fit shows up as overflow rather than as a clipped screenshot. The scope controls' widths are the visible ones, in CSS pixels.</p>
+  <div class="table-wrap">
+    <table class="measure" id="fit-table">
+      <thead>
+        <tr><th>Design</th><th>Viewport</th><th>Bar</th><th>Overflow</th><th>Scope controls</th><th>Search</th><th>Names</th></tr>
+      </thead>
+      <tbody data-fit-rows></tbody>
+    </table>
+  </div>
+  <p class="table-note" data-fit-note>The proposals cap their names at <code>8rem</code> between <code>lg</code> and <code>xl</code>, where the built bar only just fits; the menu and dialog show the full name. Below <code>lg</code> the bar collapses, so horizontal fit is not the question there.</p>
+
+  <h2>What has to stay true</h2>
+  <ul>
+    <li><strong>Both names stay visible.</strong> A control that shows only “Switch” would remove the one statement of where the reader is, so the one-switcher design carries both names, and on a phone the workspace bar states them beside its Switch control.</li>
+    <li><strong>Access boundaries are the list.</strong> Only <code>Universe.visible_to</code> rows appear; a private universe's name is never shown to a guest, and the menus add no “request access” path.</li>
+    <li><strong>No implied story.</strong> A universe row lands on the Universe page, where the story list is explicit. A remembered story may still be restored by the existing request lifecycle, but the control does not choose one on the reader's behalf.</li>
+    <li><strong>Keyboard and touch together.</strong> The disclosures are ordinary buttons with <code>aria-expanded</code>; Enter/Space opens, arrow keys move through links, Escape closes and returns focus, and no action depends on hover. The dialog moves focus in, keeps Tab inside, closes on Escape and the backdrop, and returns focus to its trigger.</li>
+    <li><strong>The full route stays.</strong> The brand still opens the Universe chooser, and every menu and dialog ends with the full-list link, so creating a story or a universe is never trapped behind a shortcut.</li>
+  </ul>
+
+  <h2>Recommendation</h2>
+  <div class="recommendation">
+    <p><strong>Take the one switcher if switching is frequent enough to act on.</strong> It is the only proposal that improves every row of the table: one page load fewer on desktop, and on a phone one page load fewer without an extra tap, because its control sits in the workspace bar rather than behind the menu. The dialog has room for a story's description, which is what distinguishes three similarly named stories, and it is one mechanism at both breakpoints.</p>
+  </div>
+  <p>The scope menus are the smaller desktop change: the account menu already establishes the dropdown, both names stay in place, no modal or focus trap is introduced. They are preferable if desktop work dominates and phone switching is rare, because on a phone they save a page load but add a tap to the universe switch. Their other weakness is length: a reader with a dozen universes gets a scrolling menu, which is why the full-list footer stays and the panel is capped.</p>
+  <p>If switching is rare, do nothing: the existing route costs one extra page load per switch and no new surface, and a mock cannot show that the extra load is felt. The honest next step after this page is a participant or browser check of the chosen shape in the running application, not an implementation chosen from a static page.</p>
+
+  <h2>The owner's choice</h2>
+  <p>The owner reviewed this page on 2026-11-20 and chose the <strong>one switcher</strong>. The
+  application now implements it: the top bar has one control showing both names and opening the
+  dialog, and below <code>lg</code> the workspace bar's <strong>Switch</strong> button opens the same
+  dialog. The shipped no-story bar keeps today's state (the universe name only) and states that no
+  story is current inside the dialog; the scope menus and the current two-step route remain on this
+  page as the record of what was compared.</p>
+
+  <h2>What this page does not cover</h2>
+  <p>This is not a browser, screen-reader, or participant audit, and it does not measure the running application's bar at these widths. It shows two shapes and their states so a direction can be chosen; a chosen direction still needs the application's tests, both themes, real long names, and a rendered keyboard pass.</p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var mock = document.getElementById('mock');
+  var reviewbar = document.querySelector('.reviewbar');
+  var DESIGN_VALUES = ['current', 'menus', 'switcher'];
+  var WIDTHS = [1200, 992, 991, 390];
+  var params = new URLSearchParams(location.search);
+
+  function pick(key, allowed, fallback) {
+    var value = params.get(key);
+    return allowed.indexOf(value) === -1 ? fallback : value;
+  }
+
+  var state = {
+    design: pick('design', DESIGN_VALUES, 'current'),
+    width: Number(pick('width', WIDTHS.map(String), '1200')),
+    theme: pick('theme', ['light', 'dark'], 'light'),
+    scope: pick('state', ['selected', 'nostory', 'guest'], 'selected'),
+    names: pick('names', ['typical', 'long'], 'typical')
+  };
+
+  // Two real demo universes, one illustrative private one, and the three
+  // stories the checked-in Dark data carries. `long` variants exist only to
+  // stretch the controls; they are not records.
+  var UNIVERSES = [
+    {
+      id: 'dark', name: 'Dark', private: false,
+      long: 'Dark: The Town, the Cave, and Everyone Who Remembers It',
+      stories: [
+        { id: 'netflix-dark', name: 'Netflix Dark', long: 'Netflix Dark: A Story Told Three Times Over',
+          description: 'The Netflix Dark series explores the mysterious events in the small German town of Winden.' },
+        { id: 'netflix-darker', name: 'Netflix Darker', long: 'Netflix Darker: The Hollow Tree Opened Early',
+          description: 'A darker second telling of the Winden mystery, where the hollow tree is opened before anyone knows what is inside it.' },
+        { id: 'bethesda-dark', name: 'Bethesda Dark', long: 'Bethesda Dark: A Town a Player Walks Through',
+          description: 'The same town as a player walks it: quests instead of episodes, and a story whose events are optional to trigger.' }
+      ]
+    },
+    {
+      id: 'lotr', name: 'lotr', private: false,
+      long: 'The Lord of the Rings and the Histories of the Third Age',
+      stories: [
+        { id: 'the-lord-of-the-rings', name: 'The Lord of the Rings', long: 'The Lord of the Rings: The Fellowship of the Ring, Book One',
+          description: 'The fellowship leaves Rivendell and the story follows the ring south.' }
+      ]
+    },
+    {
+      id: 'quiet-harbor', name: 'Quiet Harbor', private: true,
+      long: 'Quiet Harbor: A Chronicle of the Northern Coast',
+      stories: [
+        { id: 'the-lighthouse', name: 'The Lighthouse', long: 'The Lighthouse: Keeper, Light, and the Long Winter',
+          description: 'A keeper log and the winter that kept the harbor shut.' }
+      ]
+    }
+  ];
+
+  var CURRENT_UNIVERSE = UNIVERSES[0];
+
+  function currentStory() {
+    if (state.scope === 'nostory') return null;
+    return CURRENT_UNIVERSE.stories[0];
+  }
+
+  function visibleUniverses() {
+    if (state.scope === 'guest') return UNIVERSES.filter(function (u) { return !u.private; });
+    return UNIVERSES;
+  }
+
+  function storyName(story) { return state.names === 'long' ? story.long : story.name; }
+  function universeName(universe) { return state.names === 'long' ? universe.long : universe.name; }
+
+  function bpFor(width) {
+    if (width >= 1200) return 'xl';
+    if (width >= 992) return 'lg';
+    return 'sm';
+  }
+
+  // ---------------------------------------------------------------
+  // Small DOM helpers. No innerHTML: the application's no-html-sink
+  // rule is a good habit even in a static page.
+  // ---------------------------------------------------------------
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  function setAll(selector, text) {
+    Array.prototype.forEach.call(document.querySelectorAll(selector), function (node) {
+      node.textContent = text;
+    });
+  }
+
+  function scopeLink(name, current, extra) {
+    var link = el('a', 'scope-item' + (current ? ' is-current' : ''));
+    link.href = '#';
+    link.setAttribute('data-mock-link', '');
+    if (current) link.setAttribute('aria-current', 'true');
+    var check = el('span', 'scope-check', current ? '✓' : '');
+    check.setAttribute('aria-hidden', 'true');
+    var label = el('span', 'scope-item-name', name);
+    link.appendChild(check);
+    link.appendChild(label);
+    if (extra) {
+      var meta = el('span', 'scope-item-meta');
+      meta.appendChild(extra);
+      link.appendChild(meta);
+    }
+    return link;
+  }
+
+  function privateBadge() {
+    return el('span', 'scope-badge', 'Private');
+  }
+
+  // ---------------------------------------------------------------
+  // Menus
+  // ---------------------------------------------------------------
+  var openMenuName = null;
+  var menuTriggers = Array.prototype.slice.call(document.querySelectorAll('[data-menu-trigger]'));
+
+  function menuTrigger(name) {
+    return document.querySelector('[data-menu-trigger="' + name + '"]');
+  }
+  function menuPanel(name) {
+    return document.querySelector('[data-menu-panel="' + name + '"]');
+  }
+
+  function closeMenus(returnFocus) {
+    menuTriggers.forEach(function (trigger) {
+      trigger.setAttribute('aria-expanded', 'false');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-menu-panel]'), function (panel) {
+      panel.hidden = true;
+    });
+    if (returnFocus && openMenuName) menuTrigger(openMenuName).focus();
+    openMenuName = null;
+  }
+
+  function openMenu(name, focusEdge) {
+    var trigger = menuTrigger(name);
+    var panel = menuPanel(name);
+    if (!trigger || !panel) return;
+    if (openMenuName === name) { closeMenus(true); return; }
+    closeMenus(false);
+    openMenuName = name;
+    panel.hidden = false;
+    trigger.setAttribute('aria-expanded', 'true');
+    if (focusEdge) {
+      var links = panel.querySelectorAll('a');
+      if (links.length) links[focusEdge === 'last' ? links.length - 1 : 0].focus();
+    }
+  }
+
+  menuTriggers.forEach(function (trigger) {
+    trigger.addEventListener('click', function () {
+      openMenu(trigger.getAttribute('data-menu-trigger'), false);
+    });
+    trigger.addEventListener('keydown', function (event) {
+      var name = trigger.getAttribute('data-menu-trigger');
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        openMenu(name, event.key === 'ArrowUp' ? 'last' : 'first');
+      } else if (event.key === 'Escape') {
+        closeMenus(false);
+      }
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-menu-panel]'), function (panel) {
+    panel.addEventListener('keydown', function (event) {
+      var links = Array.prototype.slice.call(panel.querySelectorAll('a'));
+      if (!links.length) return;
+      var index = links.indexOf(document.activeElement);
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        links[(index + 1) % links.length].focus();
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        links[(index - 1 + links.length) % links.length].focus();
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        links[0].focus();
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        links[links.length - 1].focus();
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        closeMenus(true);
+      }
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.menu-wrap'), function (wrap) {
+    wrap.addEventListener('focusout', function (event) {
+      if (!wrap.contains(event.relatedTarget)) closeMenus(false);
+    });
+  });
+
+  function renderMenus() {
+    var universeList = document.querySelector('[data-menu-list="universes"]');
+    var storyList = document.querySelector('[data-menu-list="stories"]');
+    if (!universeList || !storyList) return;
+    universeList.replaceChildren();
+    storyList.replaceChildren();
+
+    visibleUniverses().forEach(function (universe) {
+      universeList.appendChild(scopeLink(
+        universeName(universe),
+        universe.id === CURRENT_UNIVERSE.id,
+        universe.private ? privateBadge() : null
+      ));
+    });
+
+    var story = currentStory();
+    CURRENT_UNIVERSE.stories.forEach(function (entry) {
+      storyList.appendChild(scopeLink(storyName(entry), Boolean(story && story.id === entry.id), null));
+    });
+  }
+
+  // ---------------------------------------------------------------
+  // One-switcher dialog (simulated inside the mock)
+  // ---------------------------------------------------------------
+  var overlay = document.querySelector('[data-switcher-overlay]');
+  var switcherTriggers = Array.prototype.slice.call(document.querySelectorAll('[data-switcher-open]'));
+  var lastFocus = null;
+
+  function switcherItem(name, description, current, isPrivate, href) {
+    var link = el('a', 'switcher-item' + (current ? ' is-current' : ''));
+    link.href = href;
+    link.setAttribute('data-mock-link', '');
+    if (current) link.setAttribute('aria-current', 'true');
+    var check = el('span', 'switcher-check', current ? '✓' : '');
+    check.setAttribute('aria-hidden', 'true');
+    var copy = el('span', 'switcher-item-copy');
+    copy.appendChild(el('span', 'switcher-item-name', name));
+    if (description) copy.appendChild(el('span', 'switcher-item-description', description));
+    var meta = el('span', 'switcher-item-meta');
+    if (current) meta.appendChild(el('span', 'switcher-current', 'Current'));
+    if (isPrivate) meta.appendChild(el('span', 'switcher-private', 'Private'));
+    link.appendChild(check);
+    link.appendChild(copy);
+    if (meta.childNodes.length) link.appendChild(meta);
+    return link;
+  }
+
+  function renderSwitcher() {
+    var universeList = document.querySelector('[data-switcher-universes]');
+    var storyList = document.querySelector('[data-switcher-stories]');
+    var storyTitle = document.querySelector('[data-switcher-stories-title]');
+    var storyNote = document.querySelector('[data-switcher-stories-note]');
+    if (!universeList || !storyList) return;
+    universeList.replaceChildren();
+    storyList.replaceChildren();
+
+    visibleUniverses().forEach(function (universe) {
+      universeList.appendChild(switcherItem(
+        universeName(universe), null,
+        universe.id === CURRENT_UNIVERSE.id, universe.private,
+        '/u/' + universe.id
+      ));
+    });
+
+    var story = currentStory();
+    CURRENT_UNIVERSE.stories.forEach(function (entry) {
+      storyList.appendChild(switcherItem(
+        storyName(entry), entry.description,
+        Boolean(story && story.id === entry.id), false,
+        '/u/' + CURRENT_UNIVERSE.id + '/s/' + entry.id
+      ));
+    });
+    if (storyTitle) storyTitle.textContent = 'Stories in ' + universeName(CURRENT_UNIVERSE);
+    if (storyNote) {
+      storyNote.textContent = story ?
+        'The story you are working on is marked Current.' :
+        'No story is current. Opening one selects it explicitly.';
+    }
+  }
+
+  function focusables() {
+    return Array.prototype.slice.call(
+      overlay.querySelectorAll('a[href], button:not([disabled])')
+    ).filter(function (node) { return node.getClientRects().length > 0; });
+  }
+
+  function openSwitcher(trigger) {
+    closeMenus(false);
+    renderSwitcher();
+    lastFocus = trigger;
+    overlay.hidden = false;
+    switcherTriggers.forEach(function (node) { node.setAttribute('aria-expanded', 'true'); });
+    Array.prototype.forEach.call(mock.children, function (child) {
+      if (child !== overlay) child.inert = true;
+    });
+    var items = overlay.querySelectorAll('.is-current');
+    var target = items.length ? items[0] : focusables()[0];
+    if (target) target.focus();
+    document.addEventListener('keydown', switcherKeys, true);
+  }
+
+  function closeSwitcher() {
+    if (overlay.hidden) return;
+    overlay.hidden = true;
+    switcherTriggers.forEach(function (node) { node.setAttribute('aria-expanded', 'false'); });
+    Array.prototype.forEach.call(mock.children, function (child) {
+      child.inert = false;
+    });
+    document.removeEventListener('keydown', switcherKeys, true);
+    if (lastFocus) lastFocus.focus();
+  }
+
+  function switcherKeys(event) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeSwitcher();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    var nodes = focusables();
+    if (!nodes.length) return;
+    var first = nodes[0];
+    var last = nodes[nodes.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  switcherTriggers.forEach(function (trigger) {
+    trigger.addEventListener('click', function () { openSwitcher(trigger); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-switcher-close]'), function (button) {
+    button.addEventListener('click', closeSwitcher);
+  });
+  if (overlay) {
+    overlay.addEventListener('click', function (event) {
+      if (event.target === overlay) closeSwitcher();
+    });
+  }
+
+  // ---------------------------------------------------------------
+  // Collapsed bar and phone navigation drawer
+  // ---------------------------------------------------------------
+  var navToggle = document.querySelector('[data-nav-toggle]');
+  if (navToggle) {
+    navToggle.addEventListener('click', function () {
+      var open = mock.getAttribute('data-nav') === 'open';
+      if (open) closeMenus(false);
+      mock.setAttribute('data-nav', open ? 'closed' : 'open');
+      navToggle.setAttribute('aria-expanded', open ? 'false' : 'true');
+    });
+  }
+
+  function closeDrawer() {
+    mock.setAttribute('data-drawer', 'closed');
+    var button = document.querySelector('[data-drawer-open]');
+    if (button) button.setAttribute('aria-expanded', 'false');
+    var backdrop = document.querySelector('.drawer-backdrop');
+    if (backdrop) backdrop.hidden = true;
+  }
+
+  var drawerOpen = document.querySelector('[data-drawer-open]');
+  if (drawerOpen) {
+    drawerOpen.addEventListener('click', function () {
+      mock.setAttribute('data-drawer', 'open');
+      drawerOpen.setAttribute('aria-expanded', 'true');
+      var backdrop = document.querySelector('.drawer-backdrop');
+      if (backdrop) backdrop.hidden = false;
+      var close = document.querySelector('[data-drawer-close]');
+      if (close) close.focus();
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-drawer-close]'), function (button) {
+    button.addEventListener('click', closeDrawer);
+  });
+
+  document.addEventListener('click', function (event) {
+    if (!event.target.closest('.menu-wrap')) closeMenus(false);
+    var mockLink = event.target.closest('[data-mock-link], [data-menu-all], a[href="#"]');
+    if (mockLink && mock.contains(mockLink)) event.preventDefault();
+  });
+
+  // ---------------------------------------------------------------
+  // State, rendering, review bar
+  // ---------------------------------------------------------------
+  function renderPage() {
+    var story = currentStory();
+    var storyPage = document.querySelector('[data-page="story"]');
+    var universePage = document.querySelector('[data-page="universe"]');
+    var storyContexts = document.querySelectorAll('[data-story-context]');
+
+    setAll('[data-universe-name]', universeName(CURRENT_UNIVERSE));
+    setAll('[data-story-name]', story ? storyName(story) : 'Select story');
+
+    Array.prototype.forEach.call(storyContexts, function (node) {
+      if (story) {
+        node.textContent = storyName(story);
+        node.hidden = false;
+      } else {
+        node.textContent = '';
+        node.hidden = true;
+      }
+    });
+
+    var storyLink = document.querySelector('[data-story-link]');
+    if (storyLink) storyLink.hidden = !story;
+    var switcherStory = document.querySelector('[data-switcher-story]');
+    if (switcherStory) switcherStory.textContent = story ? storyName(story) : 'No story selected';
+
+    var storyNone = document.querySelector('[data-story-none]');
+    if (storyNone) storyNone.hidden = Boolean(story);
+    var storyLinks = document.querySelector('[data-story-links]');
+    if (storyLinks) storyLinks.hidden = !story;
+    var storyPlaceholders = document.querySelector('[data-story-placeholders]');
+    if (storyPlaceholders) storyPlaceholders.hidden = Boolean(story);
+
+    if (storyPage) storyPage.hidden = !story;
+    if (universePage) universePage.hidden = Boolean(story);
+
+    var storyActions = document.querySelector('[data-actions="story"]');
+    if (storyActions) storyActions.hidden = !story;
+    var universeActions = document.querySelector('[data-actions="universe"]');
+    if (universeActions) universeActions.hidden = Boolean(story);
+
+    setAll('[data-page-eyebrow]', story ? 'Story: ' + storyName(story) : 'Universe');
+    setAll('[data-page-title]', story ? 'Scenes' : universeName(CURRENT_UNIVERSE));
+    setAll('[data-page-description]', story ?
+      '24 scenes in the order ' + storyName(story) + ' is told. Narrative order is not in-world chronology.' :
+      CURRENT_UNIVERSE.stories.length + ' stories. Choose one to work on; no story is selected automatically.');
+
+    var guestNotice = document.querySelector('[data-guest-notice]');
+    if (guestNotice) guestNotice.hidden = state.scope !== 'guest';
+
+    var universeStories = document.querySelector('[data-universe-stories]');
+    if (universeStories && !story) {
+      universeStories.replaceChildren();
+      CURRENT_UNIVERSE.stories.forEach(function (entry) {
+        var row = el('div', 'story-row');
+        var body = el('div', 'row-body');
+        body.appendChild(el('p', 'row-title', storyName(entry)));
+        body.appendChild(el('p', 'row-description', entry.description));
+        var actions = el('div', 'row-actions');
+        var open = el('a', 'btn btn-outline', 'Open');
+        open.href = '#';
+        open.setAttribute('data-mock-link', '');
+        actions.appendChild(open);
+        row.appendChild(body);
+        row.appendChild(actions);
+        universeStories.appendChild(row);
+      });
+    }
+
+    var url = document.querySelector('[data-page-url]');
+    if (url) {
+      url.textContent = story ?
+        '/u/' + CURRENT_UNIVERSE.id + '/s/' + story.id + '/scenes' :
+        '/u/' + CURRENT_UNIVERSE.id;
+    }
+    var widthNote = document.querySelector('[data-width-note]');
+    if (widthNote) {
+      widthNote.textContent = 'Simulated viewport ' + state.width + ' × 800 CSS pixels';
+    }
+  }
+
+  function applyLayout() {
+    mock.setAttribute('data-design', state.design);
+    mock.setAttribute('data-bp', bpFor(state.width));
+    mock.setAttribute('data-scope', state.scope);
+    mock.setAttribute('data-names', state.names);
+    mock.style.setProperty('--mock-w', state.width + 'px');
+    document.documentElement.setAttribute('data-theme', state.theme);
+    renderPage();
+    renderMenus();
+    renderSwitcher();
+  }
+
+  function syncReviewBar() {
+    // Each group's buttons carry the state value in their own attribute, so the
+    // pressed state can never drift from the selected design.
+    [['design', 'data-set-design'], ['width', 'data-set-width'], ['theme', 'data-set-theme'],
+      ['scope', 'data-set-state'], ['names', 'data-set-names']].forEach(function (pair) {
+      Array.prototype.forEach.call(reviewbar.querySelectorAll('[' + pair[1] + ']'), function (button) {
+        button.setAttribute('aria-pressed', String(button.getAttribute(pair[1]) === String(state[pair[0]])));
+      });
+    });
+  }
+
+  function writeUrl() {
+    var next = new URLSearchParams();
+    next.set('design', state.design);
+    next.set('width', String(state.width));
+    next.set('theme', state.theme);
+    next.set('state', state.scope);
+    next.set('names', state.names);
+    try {
+      history.replaceState(null, '', '?' + next.toString());
+    } catch (error) {
+      /* file:// and some viewers refuse replaceState; the page still works. */
+    }
+  }
+
+  function resetTransient() {
+    closeMenus(false);
+    closeSwitcher();
+    closeDrawer();
+    mock.setAttribute('data-nav', 'closed');
+    if (navToggle) navToggle.setAttribute('aria-expanded', 'false');
+  }
+
+  function applyState(reset) {
+    if (reset) resetTransient();
+    applyLayout();
+    syncReviewBar();
+    writeUrl();
+  }
+
+  // ---------------------------------------------------------------
+  // Fit measurements
+  // ---------------------------------------------------------------
+  function measureFit() {
+    var savedDesign = state.design;
+    var savedWidth = state.width;
+    var rows = [];
+
+    DESIGN_VALUES.forEach(function (design) {
+      [1200, 992].forEach(function (width) {
+        state.design = design;
+        state.width = width;
+        applyLayout();
+        var bar = document.querySelector('.um-navbar');
+        var controls = Array.prototype.slice.call(bar.querySelectorAll('.scope-zone .scope-link, .scope-zone .scope-trigger, .scope-zone .scope-switch'))
+          .filter(function (node) { return node.getClientRects().length > 0; })
+          .map(function (node) { return Math.round(node.getBoundingClientRect().width); });
+        var search = bar.querySelector('.um-search');
+        var names = Array.prototype.slice.call(bar.querySelectorAll('.scope-zone .scope-name'))
+          .filter(function (node) { return node.getClientRects().length > 0; });
+        var truncated = names.filter(function (node) { return node.scrollWidth > node.clientWidth + 1; }).length;
+        rows.push({
+          design: design,
+          width: width,
+          bar: bar.clientWidth,
+          overflow: Math.max(0, bar.scrollWidth - bar.clientWidth),
+          controls: controls,
+          search: search ? Math.round(search.getBoundingClientRect().width) : 0,
+          truncated: truncated
+        });
+      });
+    });
+
+    state.design = savedDesign;
+    state.width = savedWidth;
+    applyLayout();
+    paintFit(rows);
+  }
+
+  function paintFit(rows) {
+    var tbody = document.querySelector('[data-fit-rows]');
+    var summary = document.querySelector('[data-measurements]');
+    var note = document.querySelector('[data-fit-note]');
+    if (!tbody) return;
+    tbody.replaceChildren();
+    var worst = 0;
+
+    rows.forEach(function (row) {
+      var tr = document.createElement('tr');
+      if (row.overflow > 0) { tr.className = 'warn'; worst = Math.max(worst, row.overflow); }
+      var th = el('th', null, row.design === 'current' ? 'Current' : row.design === 'menus' ? 'Scope menus' : 'One switcher');
+      tr.appendChild(th);
+      tr.appendChild(el('td', null, String(row.width)));
+      tr.appendChild(el('td', null, String(row.bar)));
+      tr.appendChild(el('td', null, row.overflow > 0 ? '+' + row.overflow : '0'));
+      tr.appendChild(el('td', null, row.controls.join(' · ')));
+      tr.appendChild(el('td', null, String(row.search)));
+      tr.appendChild(el('td', null, row.truncated > 0 ? row.truncated + ' clipped' : 'full'));
+      tbody.appendChild(tr);
+    });
+
+    if (summary) {
+      var narrowest = rows.filter(function (row) { return row.width === 992; })
+        .reduce(function (min, row) { return Math.min(min, row.search); }, Infinity);
+      summary.textContent = 'At ' + (state.names === 'long' ? 'long' : 'typical') +
+        ' scope names, ' + (worst > 0 ?
+          'the widest control set overflows its bar by ' + worst + ' px, shown in red.' :
+          'no design overflows the bar at either measured width.') +
+        ' At 992 the search compresses to ' + narrowest + ' px so the scope controls keep their space;' +
+        ' the proposals cap names at 8rem between lg and xl, while the current design keeps its built 12rem cap.';
+    }
+    if (note) {
+      note.textContent = 'Measured from this page at ' + (state.names === 'long' ? 'long' : 'typical') +
+        ' names. Below lg the bar collapses, so horizontal fit is not the question there. The menu and dialog always show the full name.';
+    }
+  }
+
+  // ---------------------------------------------------------------
+  // Review bar events
+  // ---------------------------------------------------------------
+  reviewbar.addEventListener('click', function (event) {
+    var button = event.target.closest('button');
+    if (!button) return;
+    if (button.hasAttribute('data-set-design')) {
+      state.design = button.getAttribute('data-set-design');
+    } else if (button.hasAttribute('data-set-width')) {
+      state.width = Number(button.getAttribute('data-set-width'));
+    } else if (button.hasAttribute('data-set-theme')) {
+      state.theme = button.getAttribute('data-set-theme');
+    } else if (button.hasAttribute('data-set-state')) {
+      state.scope = button.getAttribute('data-set-state');
+    } else if (button.hasAttribute('data-set-names')) {
+      state.names = button.getAttribute('data-set-names');
+    } else {
+      return;
+    }
+    applyState(true);
+    measureFit();
+  });
+
+  // A resize of the reviewer's own window must not change the simulated
+  // viewport, so the mock's breakpoints are attributes, not media queries.
+  applyState(false);
+  measureFit();
+})();
+</script>
+</body>
+</html>

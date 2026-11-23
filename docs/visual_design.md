@@ -230,15 +230,18 @@ surface show through instead of filling each block with a tint. Labels wrap rath
 a translated entry is longer than the rail, which is why the Spanish **Solicitudes de revisión** takes
 two lines in the narrow tools column.
 
-Below `xl` a mobile workspace bar carries the **Menu** and **Tools** drawer buttons and, at its
-trailing edge, the current scope: the universe name and then the story name. The two names are
-separate flex items, so a translated button pair that leaves too little room drops the whole story to
-a second line — prefixed by its separator — instead of clipping the only place a phone states which
-story is current.
+Below `xl` a mobile workspace bar carries the **Menu** and **Switch** buttons below `lg`, the
+**Tools** drawer button below `xl`, and, at its trailing edge, the current scope: the universe name
+and then the story name. The bar and the button row wrap, so a translated button row that leaves too
+little room drops the scope context to its own row instead of clipping the only place a phone states
+which story is current; the two names are separate flex items, so the story name stays whole and is
+never split to fit.
 
-A scope link is marked current with `.active` **and** `aria-current="page"` only on the page it points
-at, so the bar never claims a scope that is not the page being viewed. The search box issues no query of
-its own — it renders from what the page already knows and asks the engine only for what a reader types.
+The scope switcher is a control, not a destination, so it carries no `.active` or `aria-current`; the
+dialog marks the current universe and story with `aria-current="true"`, which is not a page claim.
+Page links keep `.active` and `aria-current="page"` only on the page they point at. The search box
+issues no query of its own — it renders from what the page already knows and asks the engine only for
+what a reader types.
 
 ### Search
 
@@ -250,7 +253,7 @@ dropdown as a compact select divided off by a hairline at the field's trailing e
 wears **no surface of its own** — its background is the field's own color, so the two are one
 surface with no seam, and no border except that hairline; the field's trailing curve carries the
 hover, instead of a square panel inside the pill. Its chevron is the bar's, not Bootstrap's, because
-Bootstrap's is a per-theme literal and the bar is always dark. It sits between the scope links and
+Bootstrap's is a per-theme literal and the bar is always dark. It sits between the scope switcher and
 the actions and grows into the space they leave, up to 30rem; the actions keep their own row and
 never wrap under it.
 
@@ -357,9 +360,10 @@ the rules that keep navigation honest, are in
 - Below `lg` the navbar collapses into the toggler menu, and the search box is inside it with the
   account menu; the draft indicator stays outside beside the toggler, so pending work needs nothing
   opened. It is otherwise one collapsed navigation surface, not a bar that stays partly usable.
-- At `lg` and above, a long Universe or Story name truncates within its `12rem` maximum inside the
-  scope link; the search, the link list, and the scope items are allowed to shrink, so the bar never
-  grows wider than the viewport.
+- At `lg` and above, a long Universe or Story name truncates inside the scope switcher: at `xl` and
+  above within its `12rem` maximum, and between `lg` and `xl` within `8rem`, because the switcher
+  adds an icon and a surface to the row. The search, the link list, and the scope items are allowed
+  to shrink, so the bar never grows wider than the viewport.
 - At `xl` and above, the right utility navigation is a `12.75rem` sticky column.
 - Below `xl`, it becomes a Bootstrap `offcanvas-end`; the workspace bar exposes it through a
   `Tools` button. The `Menu` button is only shown below `lg`, when the left panel also needs an
@@ -763,8 +767,9 @@ surface is a scrollable SVG inside the shared content surface:
 ## Accessibility and interaction
 
 - Every icon-only control has an accessible label or visually hidden text.
-- Current navigation uses `aria-current="page"` and a non-color indicator, including the top bar's
-  scope links, which are current only on the page they point at.
+- Current navigation uses `aria-current="page"` and a non-color indicator. The top bar's scope
+  switcher is a control rather than a destination, and its dialog marks the current universe and
+  story with `aria-current="true"` instead.
 - Dropdown menus have unique IDs and `aria-labelledby` targets.
 - Delete actions are labeled as destructive and retain confirmation.
 - The **Details** menu item repeats the record name in its accessible name, so many identical looking
@@ -796,7 +801,9 @@ comparison, and the [Scene filter comparison](prototypes/scene_filter_prototype.
 example. The [Scene neighbour comparison](prototypes/scene_neighbor_prototype.html) applies the same
 review bar to a details page, where the states are first, last, and only scenes rather than list
 filters. The [workspace-width comparison](prototypes/workspace_widths_prototype.html) applies it to
-the shell's rails, breakpoints, drawers, and 200% zoom.
+the shell's rails, breakpoints, drawers, and 200% zoom. The
+[scope-switching comparison](prototypes/scope_switcher_prototype.html) applies it to the top bar,
+where the states are a selected story, no story, and a guest.
 
 - Copy the built values from `_theme.scss` and the real view markup. A prototype is a hand-built
   mock, not a running Rails page, but it must not introduce a second palette or a simplified

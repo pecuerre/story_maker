@@ -739,14 +739,16 @@ section, an unreadable date) is reported instead of quietly emptying the list; a
 deleting inside a narrowed list returns to the same filter.
 
 The universe page, the top bar, the sidebar's scoped blocks, and the record details pages can be
-checked the same way: the top bar shows only the **Universe Maker** brand, **Universe: …**, and
-**Story: …** as plain links (no universe or story dropdown), and the brand lands on the universes
-list where **New universe** lives; the universe page lists the universe's stories with an **Open**
-action and keeps **New story** and **All stories** in the header, so it is where stories are switched
-and created; the left sidebar reads current universe → Universe Bible → current story →
-Story workspace with one hue per scope, and the right utility sidebar reads its green **Universe
-tools** context block → Configuration → Collaboration, closing with the **Inspector** when the page
-has details to show, with **Tags** (plus **Members** and **Backup** for an admin) in Configuration;
+checked the same way: the top bar shows the **Universe Maker** brand and one scope switcher stating the
+current universe and, when one is selected, the current story, and the switcher's dialog lists the
+universes the reader may open and the current universe's stories, with the current rows marked and
+**All universes** / **All stories** in its footer; the brand lands on the universes list where **New
+universe** lives; the universe page lists the universe's stories with an **Open** action and keeps
+**New story** and **All stories** in the header, so it is where stories are switched and created; the
+left sidebar reads current universe → Universe Bible → current story → Story workspace with one hue
+per scope, and the right utility sidebar reads its green **Universe tools** context block →
+Configuration → Collaboration, closing with the **Inspector** when the page has details to show, with
+**Tags** (plus **Members** and **Backup** for an admin) in Configuration;
 every list row — the left sidebar's Universe Bible lists aside,
 the left column's Sections, and every `_tag` row — shows a plain name with its tags and a count
 pill on the left that names what it counts ("(4 characters)") and an always-visible **Details** link

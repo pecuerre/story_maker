@@ -52,6 +52,18 @@ es:
     scope:
       universe: "Universo:"
       story: "Historia:"
+      switch: "Cambiar de universo o historia"
+      switch_short: "Cambiar"
+    scope_switcher:
+      title: "Cambiar de universo o historia"
+      intro: "Solo aparecen los universos que puedes abrir. Elegir una historia siempre es explícito."
+      universes: "Universos"
+      universes_hint: "Cada uno abre la página de ese universo."
+      stories_in: "Historias en %{universe}"
+      stories_current: "La historia en la que trabajas está marcada como Actual."
+      stories_none: "No hay ninguna historia actual. Abrir una la selecciona de forma explícita."
+      stories_empty: "Este universo aún no tiene historias."
+      all_universes: "Todos los universos"
     read_only_notice_html: "Tienes acceso %{emphasis} a este universo."
     guest_notice_html: "Estás viendo este universo público como visitante. %{login_link} para colaborar."
 

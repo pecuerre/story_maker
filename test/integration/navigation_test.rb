@@ -14,11 +14,12 @@ class NavigationTest < ActionDispatch::IntegrationTest
     assert_select "aside.workspace-sidebar", 0
     assert_select "aside.right-sidebar", 0
     assert_select "main#main-content", 1
-    # The brand is the landing page, so it is the only scope link there is. There
-    # is no universe picker in the top bar: this page is the picker.
+    # The brand is the landing page, so there is no scope control until a
+    # universe is current: this page is the picker.
     assert_select "nav a.navbar-brand[href=?]", root_path, text: "Universe Maker"
     assert_select "nav .navbar-nav .nav-item", 0
     assert_select "nav .navbar-nav a", 0
+    assert_select "#scope-switcher", 0
     # The navbar carries two Bootstrap dropdowns for a signed-in reader — the
     # notifications bell and the account menu — and the search results panel is the
     # search box's own listbox, not a third menu.
@@ -59,13 +60,25 @@ class NavigationTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "nav a.navbar-brand[href=?]", root_path, text: "Universe Maker"
-    # The top bar states the current universe and links to its own page. It
-    # carries no switcher, so no story link exists until a story is current; the
-    # search box's own results panel is a listbox, not a menu of links.
+    # One scope control states the current universe and opens the switcher. It is
+    # not a destination, so it claims no page as current; the dialog marks the
+    # current universe and story instead.
     assert_select "nav .navbar-nav .nav-item", 1
-    assert_select "nav .navbar-nav a.nav-link[href=?]", universe_path(@universe),
-      text: /Universe: #{@universe.name}/
-    assert_select "nav .navbar-nav a.nav-link[aria-current=page]", 1
+    assert_select "nav button.navbar-scope-switcher[data-bs-toggle=modal][data-bs-target=?]",
+      "#scope-switcher", text: /#{@universe.name}/
+    assert_select "nav .navbar-nav a", 0
+    assert_select "#scope-switcher .modal-title", text: "Switch universe or story"
+    assert_select "#scope-switcher a[href=?][aria-current=true]", universe_path(@universe) do
+      assert_select ".badge", text: "Current"
+    end
+    assert_select "#scope-switcher a[href=?]", universe_path(universes(:universe_two))
+    assert_select "#scope-switcher a[href=?]", universe_story_path(universe_slug: @universe.slug, id: @story),
+      text: /#{@story.name}/
+    assert_select "#scope-switcher a[href=?][aria-current=true]",
+      universe_story_path(universe_slug: @universe.slug, id: @story), count: 0
+    assert_select "#scope-switcher .scope-switcher-group", text: /No story is current/
+    assert_select "#scope-switcher a[href=?]", universe_stories_path(universe_slug: @universe.slug), text: "All stories"
+    assert_select "#scope-switcher a[href=?]", universes_path, text: "All universes"
     assert_select "nav .navbar-actions .dropdown", 2
 
     assert_select "aside.workspace-sidebar .sidebar-section-title", text: "Story workspace"
@@ -144,6 +157,45 @@ class NavigationTest < ActionDispatch::IntegrationTest
     assert_select "aside.right-sidebar section[aria-labelledby='collaboration-tools-title'] a.sidebar-placeholder-link", count: 0
   end
 
+  test "the scope switcher shows the reader's access boundary and both current scopes" do
+    private_universe = Universe.create!(owner: users(:user_two), name: "Private archive", private: true)
+    UniverseMembership.create!(universe: private_universe, user: users(:user_one), access_level: :read)
+    hidden_universe = Universe.create!(owner: users(:user_two), name: "Hidden archive", private: true)
+
+    get universe_story_url(universe_slug: @universe.slug, id: @story)
+
+    assert_response :success
+    assert_select "#scope-switcher a[href=?]", universe_path(private_universe) do
+      assert_select ".badge", text: "Private"
+    end
+    assert_select "#scope-switcher a", text: /Hidden archive/, count: 0
+    assert_select "#scope-switcher a[href=?][aria-current=true]", universe_path(@universe)
+    assert_select "#scope-switcher a[href=?][aria-current=true]",
+      universe_story_path(universe_slug: @universe.slug, id: @story)
+    assert_select "#scope-switcher .scope-switcher-description", text: @story.description
+
+    # A guest's list is public universes only; a private universe's name is not
+    # information a guest may have, so it is absent rather than disabled.
+    sign_out
+    get universe_url(@universe)
+
+    assert_response :success
+    assert_select "#scope-switcher a[href=?]", universe_path(private_universe), count: 0
+    assert_select "#scope-switcher a", text: /Private archive/, count: 0
+    assert_select "#scope-switcher a[href=?]", universe_path(@universe)
+    assert_select "#scope-switcher a[href=?]", universe_path(universes(:universe_two))
+  end
+
+  test "the scope switcher says when a universe has no stories" do
+    universe = Universe.create!(owner: users(:user_one), name: "Empty archive")
+
+    get universe_url(universe)
+
+    assert_response :success
+    assert_select "#scope-switcher .scope-switcher-empty", text: "This universe has no stories yet."
+    assert_select "#scope-switcher a[href=?]", universe_stories_path(universe_slug: universe.slug), text: "All stories"
+  end
+
   test "the universe page is the story picker and owns New story" do
     get universe_url(@universe)
 
@@ -185,15 +237,17 @@ class NavigationTest < ActionDispatch::IntegrationTest
     get universe_story_url(universe_slug: @universe.slug, id: @story)
 
     assert_response :success
-    # Both scopes are plain links now, and only the page being viewed is current.
-    assert_select "nav .navbar-nav .nav-item", 2
-    assert_select "nav .navbar-nav a.nav-link[href=?]",
-      universe_story_path(universe_slug: @universe.slug, id: @story),
-      text: /Story: #{@story.name}/
-    assert_select "nav .navbar-nav a.nav-link[href=?][aria-current=page].active",
-      universe_story_path(universe_slug: @universe.slug, id: @story)
-    assert_select "nav .navbar-nav a.nav-link[href=?][aria-current=page]",
-      universe_path(@universe), count: 0
+    # One scope control states both names and never claims a page as current; the
+    # dialog marks the current universe and story instead.
+    assert_select "nav .navbar-nav .nav-item", 1
+    assert_select "nav button.navbar-scope-switcher", text: /#{@universe.name}/
+    assert_select "nav button.navbar-scope-switcher", text: /#{@story.name}/
+    assert_select "nav .navbar-nav a.nav-link", 0
+    assert_select "#scope-switcher a[href=?][aria-current=true]",
+      universe_story_path(universe_slug: @universe.slug, id: @story) do
+      assert_select ".badge", text: "Current"
+    end
+    assert_select "#scope-switcher a[href=?][aria-current=true]", universe_path(@universe)
     assert_select "nav .navbar-actions .dropdown", 2
 
     assert_select "aside.workspace-sidebar .sidebar-section-title", text: "Story workspace"
@@ -269,15 +323,13 @@ class NavigationTest < ActionDispatch::IntegrationTest
       text: /Story overview/
   end
 
-  test "another page of the same universe keeps the story context without claiming to be current" do
+  test "another page of the same universe keeps the story context without claiming a current page" do
     get universe_story_url(universe_slug: @universe.slug, id: @story)
     get universe_characters_url(universe_slug: @universe.slug)
 
     assert_response :success
-    assert_select "nav .navbar-nav a.nav-link[href=?]",
-      universe_story_path(universe_slug: @universe.slug, id: @story),
-      text: /Story: #{@story.name}/
-    assert_select "nav .navbar-nav a.nav-link[aria-current=page]", 0
+    assert_select "nav button.navbar-scope-switcher", text: /#{@story.name}/
+    assert_select "nav .navbar-nav a.nav-link", 0
     assert_select "aside.workspace-sidebar a.sidebar-link.active[aria-current=page][href=?]",
       universe_characters_path(universe_slug: @universe.slug)
     assert_select "aside.workspace-sidebar a.sidebar-link[href=?]",

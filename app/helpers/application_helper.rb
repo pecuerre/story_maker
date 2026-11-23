@@ -155,13 +155,21 @@ module ApplicationHelper
     end
   end
 
-  # Stories listed on the universe page, so that page can be the story picker
-  # without paying for a second query. Memoized per request; the top bar no
-  # longer needs a list of its own.
+  # Stories listed on the universe page and in the scope switcher's dialog, so
+  # neither surface pays for a second query. Memoized per request.
   def nav_stories
     return [] if Current.universe.nil?
 
     @nav_stories ||= Current.universe.stories.order(:id).to_a
+  end
+
+  # The universes the scope switcher may offer, in the order it lists them. The
+  # list is `Universe.visible_to`, so it is the reader's access boundary rather
+  # than a second visibility rule: a guest gets public universes, and a private
+  # one appears only for an owner or member. Memoized per request so the top bar
+  # and the dialog cannot disagree.
+  def scope_switcher_universes
+    @scope_switcher_universes ||= Universe.visible_to(Current.user).order(:name).to_a
   end
 
   # Whether this reader may read, write, or administer a universe. Every one of

@@ -50,7 +50,7 @@ class PlotsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "button", text: "Edit plot", count: 0
-    assert_select ".modal", count: 0
+    assert_select ".modal[data-modal-form-target=modal]", count: 0
   end
 
   test "Details lists assigned Scenes in narrative order" do

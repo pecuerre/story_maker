@@ -23,34 +23,32 @@
 
     <div class="collapse navbar-collapse" id="primary-navigation">
       <ul class="navbar-nav me-auto align-items-lg-center gap-lg-1">
-        <%# The top bar only states the current scope and links to that scope's
-            own page. Changing universes and creating one happen on the landing
-            page the brand links to, and changing stories happens on the universe
-            page, so there is no switcher dropdown here. %>
+        <%# The top bar states the current scope in one control and opens the
+            scope switcher. It carries no `.active` or `aria-current`: it is not
+            a destination, so it never claims to be the page being viewed. The
+            landing page stays the full universe chooser and the universe page
+            stays the full story list; this control is the shortcut between
+            them. %>
         <% if Current.universe.present? %>
-          <% on_universe_page = controller_name == "universes" && action_name == "show" %>
-          <li class="nav-item">
-            <%= link_to universe_path(Current.universe),
-              class: "nav-link#{' active' if on_universe_page}",
-              aria: (on_universe_page ? { current: "page" } : {}) do %>
-              <%= t("layouts.scope.universe") %> <span class="navbar-context"><%= Current.universe.name %></span>
-            <% end %>
-          </li>
-        <% end %>
-
-        <% if Current.story.present? %>
-          <% on_story_page = controller_name == "stories" && action_name == "show" %>
-          <li class="nav-item">
-            <%= link_to universe_story_path(id: Current.story),
-              class: "nav-link#{' active' if on_story_page}",
-              aria: (on_story_page ? { current: "page" } : {}) do %>
-              <%= t("layouts.scope.story") %> <span class="navbar-context"><%= Current.story.name %></span>
-            <% end %>
+          <li class="nav-item d-none d-lg-block">
+            <button type="button" class="nav-link navbar-scope-switcher"
+              data-bs-toggle="modal" data-bs-target="#scope-switcher"
+              aria-haspopup="dialog" aria-controls="scope-switcher">
+              <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
+              <span class="visually-hidden"><%= t("layouts.scope.universe") %>&nbsp;</span>
+              <span class="navbar-context"><%= Current.universe.name %></span>
+              <% if Current.story.present? %>
+                <span class="navbar-scope-separator" aria-hidden="true">·</span>
+                <span class="visually-hidden">, <%= t("layouts.scope.story") %>&nbsp;</span>
+                <span class="navbar-context"><%= Current.story.name %></span>
+              <% end %>
+              <span class="visually-hidden">, <%= t("layouts.scope.switch") %></span>
+            </button>
           </li>
         <% end %>
       </ul>
 
-      <%# The search box sits between the scope links and the actions, and grows
+      <%# The search box sits between the scope switcher and the actions, and grows
           into the space they leave. It is one form: submitting it opens the
           results page, and the dropdown is only the enhancement of that. %>
       <%= render "shared/search_bar" %>

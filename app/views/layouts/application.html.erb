@@ -69,6 +69,16 @@
                 <i class="bi bi-list" aria-hidden="true"></i>
                 <%= t("layouts.menu") %>
               </button>
+              <button class="btn btn-outline-secondary btn-sm d-lg-none d-inline-flex align-items-center gap-2"
+                type="button"
+                data-bs-toggle="modal"
+                data-bs-target="#scope-switcher"
+                aria-haspopup="dialog"
+                aria-controls="scope-switcher"
+                aria-label="<%= t("layouts.scope.switch") %>">
+                <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
+                <%= t("layouts.scope.switch_short") %>
+              </button>
               <button class="btn btn-outline-secondary btn-sm d-xl-none d-inline-flex align-items-center gap-2"
                 type="button"
                 data-bs-toggle="offcanvas"
@@ -125,5 +135,6 @@
       </main>
     <% end %>
     <%= render "shared/flash" %>
+    <%= render "layouts/scope_switcher" if Current.universe.present? %>
   </body>
 </html>

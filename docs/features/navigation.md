@@ -26,27 +26,34 @@ There is deliberately **no fallback to the universe's first story** — a story 
 the user picks it, and the remembered selection is cleared whenever an authenticated session starts
 or ends. A universe may hold any number of stories, so "the first story" would be an arbitrary
 choice among equally valid ones. Why is in [architecture.md](../architecture.md#request-lifecycle);
-what the reader sees because of it is the explicit **None selected** state below.
+what the reader sees because of it is the explicit **None selected** state below. The top bar's scope
+switcher reaches both lists from wherever the reader is; it changes how a choice is made, not the
+two-step model.
 
 ## Top bar — `app/views/layouts/_navbar.html.erb`
 
-The navbar is deliberately three links, one search box, and up to three actions. It is not a
-switcher. The search box issues **no query of its own**: it renders from `Current`, from
-`Search::Scope`, and from what a reader types. The notifications bell does issue one, and says why
-below.
+The navbar is deliberately the brand, one scope control, one search box, and up to three actions. The
+scope control is a **switcher**, not a pair of destination links: it states where the reader is and
+opens the dialog that changes it. The search box issues **no query of its own**: it renders from
+`Current`, from `Search::Scope`, and from what a reader types. The notifications bell does issue one,
+and says why below.
 
 - **Universe Maker** — the brand, and the landing page (`/`, the universes index). A guest sees the
   public front door there; a signed-in reader sees the universes they may open and creates one with
   **New universe**, so there is no universe picker in the top bar.
-- **Universe: [name]** — a plain link to the current universe page, present when `Current.universe`
-  exists. Changing universes happens on the landing page.
-- **Story: [name]** — a plain link to the current story page, present when `Current.story` exists.
-  Changing stories happens on the universe page, which lists **every** story in the universe with an
-  **Open** action each and a **Current** badge beside the selected one; the stories index carries
-  **New story**. There is no **Select** placeholder: with no current story there is simply no story
-  link, because a story is never implied.
-- **Search** — one GET form between the scope links and the actions, plus the dropdown that answers
-  while someone types. See [features/search.md](search.md).
+- **Scope switcher** — one button showing the current Universe, followed by the current Story when one
+  is selected. It opens the scope-switcher dialog, which lists every universe the reader may open
+  (`Universe.visible_to`) and every story in the current universe. A universe row links to that
+  universe's page and a story row links to that story's page; the current universe and story are
+  marked `aria-current="true"` with a check and **Current**, and a private universe carries a
+  **Private** badge for a reader who may see it. Each story carries its stored description, because
+  similarly named stories are otherwise hard to tell apart. The footer keeps **All universes**
+  and **All stories** one click away. A universe row **never selects a story**: the universe page
+  remains the full story list, and no story is implied. A guest's dialog lists public universes
+  only. Below `lg` the top bar is collapsed, so the same dialog opens from the workspace bar's
+  **Switch** button instead.
+- **Search** — one GET form between the scope switcher and the actions, plus the dropdown that
+  answers while someone types. See [features/search.md](search.md).
 - **Draft** — the reader's own pending work, in `.navbar-actions` before the bell and, below `lg`,
   beside the toggler in `.navbar-mobile-actions`, rendered only where a draft can exist: a signed-in
   reader in a universe that remembers changes rather than writing them. It is one word and, when
@@ -77,9 +84,12 @@ below.
   to the browser rather than to a universe. It is deliberately **not** a **Configuration** link in
   the right utility sidebar. See [settings.md](settings.md).
 
-A scope link carries `.active` plus `aria-current="page"` only on the page it points at, never as a
-permanent "you are in this scope" state. Nonfunctional dashboard links do not appear in the navbar
-at all; the right utility sidebar is the intentional home for future placeholders.
+The switcher is a control, not a destination: it carries no `.active` or `aria-current`, so it never
+claims to be the page being viewed. Opening the dialog focuses the current universe, and its rows use
+`aria-current="true"` because the current universe and the current story can both be marked; page
+links elsewhere keep `aria-current="page"`. Bootstrap supplies the modal's focus trap, Escape key, and
+backdrop dismissal. Nonfunctional dashboard links do not appear in the navbar at all; the right
+utility sidebar is the intentional home for future placeholders.
 
 ## Left sidebar — `app/views/layouts/_left_sidebar.html.erb`
 
@@ -88,8 +98,8 @@ of cards) and becomes a left Bootstrap offcanvas below `lg`. It is ordered as tw
 universe, story — and each block is a context header plus the section it introduces, so the reader
 always knows which scope a link belongs to:
 
-- **Current universe** context: the universe name. The navbar already states the universe's
-  visibility and access level, and the universe page lists the stories, so the context block stays a
+- **Current universe** context: the universe name. The top bar's switcher states the same name and
+  opens the universe list, and the universe page lists the stories, so the context block stays a
   statement of scope.
 - **Universe Bible**: direct links to Characters, Factions, Locations, Canon, Events, and Items. Canon is
   the universe's list of rules with an optional story owner, and its page contract is in

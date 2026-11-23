@@ -38,6 +38,20 @@ Labels used below, in the order their groups appear:
 - `chore` — tests, fixtures, seed data, dependency, CI, or maintenance work
 - `planned` — a documented future direction; not implemented in that entry
 
+## 2026-11-20
+
+### added
+
+- **Scope switcher.** The top bar now states the current Universe and Story in one control that opens a dialog listing the universes the reader may open and the current universe's stories; below `lg` the workspace bar's **Switch** button opens the same dialog.
+
+### changed
+
+- **Phone workspace bar.** The bar now wraps as a row and keeps the translated scope context whole when the Menu, Switch, and Tools buttons do not leave it room.
+
+### docs
+
+- **Scope switcher documentation.** The navigation, visual-design, and development docs describe the one-control top bar, the dialog's access and current markers, and the phone placement; the scope-switching prototype records the owner's choice.
+
 ## 2026-11-19
 
 ### added
@@ -52,6 +66,7 @@ Labels used below, in the order their groups appear:
 
 ### docs
 
+- **Scope switching comparison.** A static prototype compares the current two-step Universe/Story route with top-bar scope menus and one switcher dialog, in selected, no-story, and guest states at desktop and phone widths, with bar fit measured.
 - **Workspace width decision.** The prototype records the owner's choice of the collapsible rail over the compact rail and the tools drawer below 1400, and item 82 leaves the backlog.
 - **Prototype directory.** The four comparison prototypes now live in `docs/prototypes/`, and the visual-design guide, visual directions, backlog, and docs index use the new paths.
 - **Workspace width comparison at common viewports.** The prototype now adds 1400, 1366, and 1024 px, reports the navigation rail's scrolling under long scope names and the workspace bar's height, and measures gains against the current width.

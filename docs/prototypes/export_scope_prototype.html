@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-layout="proposed" data-scope="front_matter" data-width="desktop">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Universe Maker — Export scope comparison</title>
+<style>
+  /* ============================================================
+     Review chrome. Not part of either layout.
+     ============================================================ */
+  :root { --review-h: 52px; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  [hidden] { display: none !important; }
+  body {
+    background: #e5e2db;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .reviewbar {
+    position: sticky; top: 0; z-index: 100; min-height: var(--review-h);
+    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+    padding: 8px 16px; background: #14171a; color: #edf0f2;
+    font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .reviewbar strong { font-size: 14px; letter-spacing: .01em; }
+  .reviewbar .sep { width: 1px; height: 22px; background: #394047; }
+  .reviewbar .group { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .reviewbar .group-label {
+    color: #aab4bc; font-size: 11px; text-transform: uppercase;
+    letter-spacing: .08em; margin-right: 2px;
+  }
+  .reviewbar button {
+    appearance: none; border: 1px solid #3c454d; background: #20262b; color: #e8edf0;
+    border-radius: 4px; padding: 5px 9px; font: inherit; cursor: pointer;
+  }
+  .reviewbar button:hover { background: #2b3339; }
+  .reviewbar button[aria-pressed="true"] {
+    background: #e8edf0; border-color: #e8edf0; color: #15191c; font-weight: 650;
+  }
+  .reviewbar .note { margin-left: auto; color: #9aa5ad; font-size: 11.5px; }
+
+  .urlbar {
+    display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+    padding: 8px 16px; background: #f3f1ec; color: #4c4a44;
+    border-bottom: 1px solid #d3ccbc; font-size: 12px;
+  }
+  .urlbar .urlbar-label {
+    font-size: 10px; font-weight: 700; letter-spacing: .09em;
+    text-transform: uppercase; color: #6d675c;
+  }
+  .urlbar code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px; overflow-wrap: anywhere; color: #1e1d1a;
+  }
+  .urlbar .urlbar-note { margin-left: auto; color: #6d675c; font-size: 11px; }
+
+  /* ============================================================
+     Built Index tokens (app/assets/stylesheets/_theme.scss and
+     _application_custom.scss), including the scope hues.
+     ============================================================ */
+  html {
+    --bg: #f6f4ee; --surface: #fffdf8; --surface-2: #ece8dd;
+    --text: #1e1d1a; --muted: #5f5a50;
+    --border: #d3ccbc; --control-border: #8c8371;
+    --primary: #1d4f7a; --primary-strong: #173f61; --primary-soft: #e4edf5;
+    --on-primary: #ffffff; --hover: #efebe2; --row-hover: #faf7f0;
+    --danger: #a32626;
+    --scope-universe: #244a7c; --scope-story: #8a2f3a;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua",
+      Georgia, "Times New Roman", serif;
+    color-scheme: light;
+  }
+  html[data-theme="dark"] {
+    --bg: #171613; --surface: #1e1c18; --surface-2: #28241e;
+    --text: #ece7dc; --muted: #b3ab9b;
+    --border: #3d382e; --control-border: #8b8272;
+    --primary: #9cc0e0; --primary-strong: #c7ddf0; --primary-soft: #22384b;
+    --on-primary: #0d2237; --hover: #26221c; --row-hover: #242019;
+    --danger: #f09999;
+    --scope-universe: #9db7dd; --scope-story: #eda3ab;
+    color-scheme: dark;
+  }
+
+  .stage {
+    padding: 24px 16px 20px; display: flex; flex-direction: column;
+    align-items: center; gap: 10px;
+  }
+  .stage-caption {
+    align-self: center; color: #57534a; font-size: 11.5px; letter-spacing: .02em;
+    text-align: center; max-width: 900px;
+  }
+  .mock {
+    width: min(1000px, 100%);
+    background: var(--bg); color: var(--text);
+    border: 1px solid #b5ae9f; border-radius: 6px;
+    box-shadow: 0 14px 44px rgba(25, 23, 19, .16);
+    overflow: hidden;
+    container-type: inline-size;
+    font-size: 15px; line-height: 1.5;
+  }
+  html[data-width="phone"] .mock { width: min(390px, 100%); }
+
+  .mock a { color: var(--primary); text-decoration: none; }
+  .mock a:hover { text-decoration: underline; }
+  /* Bootstrap's button-variant colours the label, and a button is an <a> here. */
+  .mock a.btn { color: var(--on-primary); }
+  .mock a.btn:hover { text-decoration: none; }
+  .mock a.btn-outline { color: var(--text); }
+  .mock h1, .mock h2, .mock h3, .mock p, .mock ul { margin-top: 0; }
+  .mock :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+  /* Page header, from `shared/_page_header` and `_application_custom.scss`. */
+  .page { padding: 26px 28px 34px; }
+  .mock-head {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 16px; padding-bottom: 14px; margin-bottom: 22px;
+    border-bottom: 1px solid var(--border);
+  }
+  .mock-head > div:first-child { flex: 1 1 18rem; min-width: 0; }
+  .page-eyebrow {
+    margin-bottom: 4px; color: var(--muted);
+    font-size: 10.5px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase;
+  }
+  .page-title {
+    margin: 0; font-family: var(--serif); font-size: 30px; font-weight: 600;
+    line-height: 1.18; letter-spacing: -.012em;
+  }
+  .page-description {
+    max-width: 64ch; margin: 6px 0 0; color: var(--muted);
+    font-family: var(--serif); font-size: 15px; line-height: 1.5;
+  }
+  .page-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* Controls, built Bootstrap values. */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 6.5px 12px; border: 1px solid transparent;
+    border-radius: 3px; font: inherit; font-size: 12.8px; font-weight: 650;
+    line-height: 1.5; cursor: pointer; white-space: nowrap;
+    background: var(--primary); color: var(--on-primary);
+  }
+  .btn:hover { filter: brightness(1.05); text-decoration: none; }
+  .btn-outline {
+    background: transparent; border-color: var(--control-border); color: var(--text);
+  }
+  .btn-outline:hover { background: var(--hover); }
+
+  /* The two stacked full-width sections (`.row g-3` + `col-12`). */
+  .cards { display: flex; flex-direction: column; gap: 1rem; }
+  .surface-card {
+    padding: 24px;
+    border: 1px solid var(--border); border-radius: 4px;
+    background: var(--surface);
+  }
+  .surface-card h2 {
+    margin: 0 0 8px; font-family: var(--serif); font-size: 15px;
+    font-weight: 600; line-height: 1.3;
+  }
+  .surface-card > p { margin: 0 0 1rem; }
+  .surface-card > p:last-child { margin-bottom: 0; }
+  .text-body-secondary { color: var(--muted); }
+  .h6 { font-size: 13px; font-weight: 600; line-height: 1.3; }
+
+  fieldset { min-width: 0; padding: 0; margin: 0 0 24px; border: 0; }
+  legend.form-label {
+    display: block; width: 100%; margin-bottom: 8px; padding: 0;
+    font-size: 13px; font-weight: 400; line-height: 1.5;
+  }
+  .form-check {
+    position: relative; min-height: 22.5px; padding-left: 22.5px;
+  }
+  .radio-row { margin-bottom: 16px; }
+  .radio-row:last-child { margin-bottom: 0; }
+  .form-check-input-mock {
+    position: absolute; left: 0; top: 3.75px;
+    width: 15px; height: 15px; margin: 0;
+    border: 1px solid var(--border);
+    background-color: var(--surface); background-repeat: no-repeat;
+    background-position: center; background-size: contain;
+  }
+  .radio { border-radius: 50%; }
+  .checkbox { border-radius: 3px; }
+  .radio--checked { background-color: var(--primary); border-color: var(--primary); }
+  .radio--checked::after {
+    content: ""; position: absolute; inset: 0; margin: auto;
+    width: 5px; height: 5px; border-radius: 50%; background: #fff;
+  }
+  .checkbox--checked {
+    background-color: var(--primary); border-color: var(--primary);
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+  }
+  .form-check-label {
+    display: block; font-size: 15px; font-weight: 600; line-height: 1.5;
+  }
+  .form-text {
+    margin: 4px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.45;
+  }
+  .form-check .form-text { margin-bottom: 0; }
+
+  /* The current card's About-the-export block. */
+  .export-notes {
+    margin-top: 24px; padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+  .export-notes h3 { margin: 0 0 8px; }
+  .export-notes p { margin: 0 0 8px; }
+  .export-notes p:last-child { margin-bottom: 0; }
+
+  /* ============================================================
+     The proposal: a scope marker and an include/leave-out summary.
+     Nothing here exists in the application yet.
+     ============================================================ */
+  .scope-marker {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    margin-bottom: 4px; color: var(--muted);
+    font-size: 10.5px; font-weight: 700; letter-spacing: .11em;
+    line-height: 1.2; text-transform: uppercase;
+  }
+  .scope-marker--story { color: var(--scope-story); }
+  .scope-marker--universe { color: var(--scope-universe); }
+  .scope-dot {
+    flex: 0 0 auto; width: 6px; height: 6px;
+    border-radius: 50%; background: currentColor;
+  }
+  .scope-detail {
+    color: var(--muted); font-size: 11px; font-weight: 500;
+    letter-spacing: .01em; text-transform: none;
+  }
+  .export-contents {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px 28px;
+    margin: 20px 0 0; padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .export-contents h3 {
+    margin: 0 0 6px; color: var(--muted);
+    font-size: 10.5px; font-weight: 700; letter-spacing: .1em;
+    line-height: 1.2; text-transform: uppercase;
+  }
+  .export-contents ul { margin: 0; padding-left: 16px; }
+  .export-contents li {
+    color: var(--muted); font-size: 12.5px; line-height: 1.45;
+  }
+  .export-contents li + li { margin-top: 3px; }
+  .export-action {
+    margin-top: 20px;
+  }
+  .export-action .form-text { margin-top: 8px; }
+  .export-filename { overflow-wrap: anywhere; }
+  .export-format-note {
+    margin: 14px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.45;
+  }
+  .export-boundary {
+    margin: 14px 0 0; padding: 8px 0 8px 12px;
+    border-left: 3px solid var(--scope-universe);
+    color: var(--muted); font-size: 12.5px; line-height: 1.45;
+  }
+  .export-boundary strong { color: var(--text); }
+
+  /* Layout switching. */
+  html[data-layout="current"] .layout--proposed,
+  html[data-layout="proposed"] .layout--current { display: none; }
+
+  /* The width is the page's content box, not the window. */
+  @container (max-width: 700px) {
+    .page { padding: 20px 18px 28px; }
+    .mock-head { flex-direction: column; gap: 12px; }
+    .mock-head > div:first-child { flex: 0 0 auto; }
+    .page-title { font-size: 26px; }
+    .page-actions, .page-actions .btn { width: 100%; }
+  }
+  @container (max-width: 560px) {
+    .page-title { font-size: 23px; }
+    .export-contents { grid-template-columns: 1fr; gap: 14px; }
+    .export-contents > div + div { padding-top: 12px; border-top: 1px solid var(--border); }
+    .export-action .btn { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+
+  /* ============================================================
+     Review notes below the stage. Chrome, not page design.
+     ============================================================ */
+  .notes {
+    max-width: 1000px; margin: 0 auto 40px; padding: 20px 24px;
+    background: var(--surface); color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px;
+  }
+  .notes h2 {
+    margin: 0 0 8px; font-family: var(--serif); font-size: 18px; font-weight: 600;
+  }
+  .notes h2:not(:first-child) { margin-top: 22px; }
+  .notes p, .notes li, .notes td, .notes th { font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+  .notes p { margin: 0 0 10px; }
+  .notes ul { margin: 0 0 10px; padding-left: 20px; }
+  .notes li + li { margin-top: 4px; }
+  .notes strong { color: var(--text); }
+  .notes code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px; color: var(--text);
+  }
+  .notes table { width: 100%; border-collapse: collapse; margin: 0 0 12px; }
+  .notes th, .notes td {
+    padding: 6px 8px; border-bottom: 1px solid var(--border);
+    text-align: left; vertical-align: top;
+  }
+  .notes th { color: var(--text); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+  .notes .measurement {
+    padding: 10px 12px; border: 1px solid var(--border);
+    border-left: 3px solid var(--primary); border-radius: 4px;
+    color: var(--text); font-variant-numeric: tabular-nums;
+  }
+  .notes .recommendation {
+    padding: 10px 12px; border: 1px solid var(--border);
+    border-left: 3px solid var(--primary-strong); border-radius: 4px;
+    background: var(--surface-2); color: var(--text);
+  }
+</style>
+</head>
+<body>
+
+<div class="reviewbar">
+  <strong>Export scopes · comparison</strong>
+  <span class="sep"></span>
+  <div class="group" role="group" aria-label="Layout">
+    <span class="group-label">Layout</span>
+    <button type="button" data-set-layout="current" aria-pressed="false">Current</button>
+    <button type="button" data-set-layout="proposed" aria-pressed="true">Proposed</button>
+  </div>
+  <span class="sep"></span>
+  <div class="group" role="group" aria-label="Printable scope">
+    <span class="group-label">Scope</span>
+    <button type="button" data-set-scope="prose" aria-pressed="false">Prose</button>
+    <button type="button" data-set-scope="front_matter" aria-pressed="true">Prose + notes</button>
+    <button type="button" data-set-scope="bible" aria-pressed="false">Bible</button>
+  </div>
+  <span class="sep"></span>
+  <div class="group" role="group" aria-label="Theme">
+    <span class="group-label">Theme</span>
+    <button type="button" data-set-theme="light" aria-pressed="true">Light</button>
+    <button type="button" data-set-theme="dark" aria-pressed="false">Dark</button>
+  </div>
+  <span class="sep"></span>
+  <div class="group" role="group" aria-label="Width">
+    <span class="group-label">Width</span>
+    <button type="button" data-set-width="desktop" aria-pressed="true">Desktop</button>
+    <button type="button" data-set-width="phone" aria-pressed="false">Phone</button>
+  </div>
+  <span class="note">Review mockup · accepted 2026-11-23 · implemented</span>
+</div>
+
+<div class="urlbar">
+  <span class="urlbar-label">GET</span>
+  <code data-url>/u/meridian/s/the-fifth-cabinet/export</code>
+  <span class="urlbar-note" data-url-note></span>
+</div>
+
+<div class="stage">
+  <span class="stage-caption" data-width-label>Desktop width</span>
+  <span class="stage-caption" data-state-label></span>
+
+  <div class="mock" id="mock">
+
+    <!-- ============================================================
+         CURRENT: the view as it ships today
+         ============================================================ -->
+    <div class="layout layout--current">
+      <main class="page">
+        <header class="mock-head">
+          <div>
+            <div class="page-eyebrow">Story: The Fifth Cabinet</div>
+            <h1 class="page-title">Export</h1>
+            <p class="page-description">Turn The Fifth Cabinet into a document you can read, print, or save as a PDF.</p>
+          </div>
+          <div class="page-actions">
+            <a class="btn btn-outline" href="#">Back to story</a>
+          </div>
+        </header>
+
+        <div class="cards">
+          <section class="surface-card measure-card" aria-labelledby="printable-title-current">
+            <div class="page-eyebrow">Printable HTML page</div>
+            <h2 class="h5" id="printable-title-current">Printable HTML page</h2>
+            <p class="text-body-secondary">Open the story as a clean page with nothing but its prose. From the browser, print it or save it as a PDF.</p>
+
+            <form>
+              <fieldset>
+                <legend class="form-label">What to include</legend>
+
+                <div class="form-check radio-row">
+                  <span class="form-check-input-mock radio" data-radio="prose" aria-hidden="true"></span>
+                  <span class="form-check-label">Prose only</span>
+                  <p class="form-text">Section headings, scene titles, narration, and dialogue.</p>
+                </div>
+
+                <div class="form-check radio-row">
+                  <span class="form-check-input-mock radio" data-radio="front_matter" aria-hidden="true"></span>
+                  <span class="form-check-label">Prose and scene notes</span>
+                  <p class="form-text">The same document, with each scene's point of view, in-world time, characters, items, locations, and depicted events above its prose.</p>
+                </div>
+
+                <div class="form-check radio-row">
+                  <span class="form-check-input-mock radio" data-radio="bible" aria-hidden="true"></span>
+                  <span class="form-check-label">Prose, scene notes, and the universe bible</span>
+                  <p class="form-text">The same document, with the universe's characters, locations, items, and events added as appendices.</p>
+                </div>
+              </fieldset>
+
+              <div class="form-check" style="margin-bottom:24px">
+                <span class="form-check-input-mock checkbox" aria-hidden="true"></span>
+                <span class="form-check-label">Final scenes only</span>
+                <p class="form-text">Print only scenes whose writing status is final. Leave this unchecked to include draft and revised scenes.</p>
+              </div>
+
+              <button class="btn" type="button">Open printable page</button>
+            </form>
+
+            <div class="export-notes">
+              <h3 class="h6">About the export</h3>
+              <p class="text-body-secondary">The printable page opens in a new tab. Use the browser's print command to print it or save it as a PDF.</p>
+              <p class="text-body-secondary">Only saved records are exported. Changes remembered in a pending draft are not part of the story until they are applied.</p>
+            </div>
+          </section>
+
+          <section class="surface-card measure-card" aria-labelledby="interchange-title-current">
+            <div class="page-eyebrow">Story interchange directory</div>
+            <h2 class="h5" id="interchange-title-current">Export as Markdown files</h2>
+            <p class="text-body-secondary">Download the whole universe as a directory of Markdown files: one per character, faction, location, item, canon area, plot, chapter, and scene.</p>
+            <p class="text-body-secondary">This is the same layout the import reads, so the archive can be imported into another Universe Maker site and rebuilt there as the same universe.</p>
+
+            <a class="btn" href="#">Download Markdown directory</a>
+
+            <p class="form-text" style="margin-top:16px">Tags, routes, tropes, relations, ownerships, events, photos, aliases, section descriptions, and scene parentheticals have no place in this format, so they stay behind. Adjacent scene blocks of the same kind become one block, and a scene in several plots carries one of them.</p>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <!-- ============================================================
+         PROPOSED: scope markers, scoped action labels, and a
+         scannable include / leave-out summary on each card
+         ============================================================ -->
+    <div class="layout layout--proposed">
+      <main class="page">
+        <header class="mock-head">
+          <div>
+            <div class="page-eyebrow">Story: The Fifth Cabinet</div>
+            <h1 class="page-title">Export</h1>
+            <p class="page-description">Open this story as a printable manuscript, or download all of Meridian as Markdown files.</p>
+          </div>
+          <div class="page-actions">
+            <a class="btn btn-outline" href="#">Back to story</a>
+          </div>
+        </header>
+
+        <div class="cards">
+          <section class="surface-card measure-card" aria-labelledby="printable-title-proposed">
+            <div class="scope-marker scope-marker--story">
+              <span class="scope-dot" aria-hidden="true"></span>
+              <span>One story</span>
+              <span class="scope-detail">The Fifth Cabinet only</span>
+            </div>
+            <h2 class="h5" id="printable-title-proposed">Printable HTML page</h2>
+            <p class="text-body-secondary">This story's prose as a clean page. Print it, or save it as a PDF with the browser.</p>
+
+            <form>
+              <fieldset>
+                <legend class="form-label">What to include</legend>
+
+                <div class="form-check radio-row">
+                  <span class="form-check-input-mock radio" data-radio="prose" aria-hidden="true"></span>
+                  <span class="form-check-label">Prose only</span>
+                  <p class="form-text">Section headings, scene titles, narration, and dialogue.</p>
+                </div>
+
+                <div class="form-check radio-row">
+                  <span class="form-check-input-mock radio" data-radio="front_matter" aria-hidden="true"></span>
+                  <span class="form-check-label">Prose and scene notes</span>
+                  <p class="form-text">The same document, plus each scene's point of view, in-world time, linked characters, items, and locations, and depicted events above its prose.</p>
+                </div>
+
+                <div class="form-check radio-row">
+                  <span class="form-check-input-mock radio" data-radio="bible" aria-hidden="true"></span>
+                  <span class="form-check-label">Prose, scene notes, and the universe bible</span>
+                  <p class="form-text">The same document, plus Meridian's characters, locations, items, and events as appendices.</p>
+                </div>
+              </fieldset>
+
+              <div class="form-check" style="margin-bottom:24px">
+                <span class="form-check-input-mock checkbox" aria-hidden="true"></span>
+                <span class="form-check-label">Final scenes only</span>
+                <p class="form-text">Print only scenes whose writing status is final. Leave this unchecked to include draft and revised scenes.</p>
+              </div>
+
+              <div class="export-contents">
+                <div>
+                  <h3>In the document</h3>
+                  <ul>
+                    <li>Section headings and scene titles</li>
+                    <li>Narration and dialogue</li>
+                    <li>Any scene notes or appendices chosen above</li>
+                  </ul>
+                </div>
+                <div>
+                  <h3>Stays behind</h3>
+                  <ul>
+                    <li>Every other story in Meridian</li>
+                    <li>Changes held in a pending draft</li>
+                    <li>Section and scene descriptions, and element names</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="export-action">
+                <button class="btn" type="button">Open this story's manuscript</button>
+                <p class="form-text">Opens in a new tab · use the browser's print command to print or save a PDF</p>
+              </div>
+            </form>
+          </section>
+
+          <section class="surface-card measure-card" aria-labelledby="interchange-title-proposed">
+            <div class="scope-marker scope-marker--universe">
+              <span class="scope-dot" aria-hidden="true"></span>
+              <span>Whole universe</span>
+              <span class="scope-detail">All of Meridian, every story</span>
+            </div>
+            <h2 class="h5" id="interchange-title-proposed">Export as Markdown files</h2>
+            <p class="text-body-secondary">Every story in Meridian as a directory of Markdown files: one per character, faction, location, item, canon area, plot, chapter, and scene.</p>
+            <p class="text-body-secondary">This is the same layout the import reads, so the directory can be rebuilt as the same universe on another Universe Maker site.</p>
+
+            <div class="export-contents">
+              <div>
+                <h3>In the directory</h3>
+                <ul>
+                  <li>Every story in Meridian, with its sections and scenes</li>
+                  <li>Characters, factions, locations, items, canon rules, and plots</li>
+                  <li>Scene prose, drafting contracts, and references</li>
+                </ul>
+              </div>
+              <div>
+                <h3>Stays behind</h3>
+                <ul>
+                  <li>Tags, routes, tropes, relations, ownerships, events, photos, aliases</li>
+                  <li>Section descriptions and scene parentheticals</li>
+                  <li>Changes held in a pending draft</li>
+                </ul>
+              </div>
+            </div>
+
+            <p class="export-format-note">Adjacent narration or dialogue blocks are written as one block; a scene in several plots carries one of them.</p>
+
+            <p class="export-boundary"><strong>Not a backup.</strong> Importing the directory into another Universe Maker site replaces that site's universe of the same name.</p>
+
+            <div class="export-action">
+              <a class="btn" href="#">Download the whole universe</a>
+              <p class="form-text export-filename">meridian-story-interchange-20261123-091500.tar.gz</p>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+  </div>
+</div>
+
+<div class="notes">
+  <h2>What this comparison tests</h2>
+  <p>Item 84 asks whether the Export page can stop two similarly prominent buttons from reading as the same output. Today both cards carry a primary action, both are named after a <strong>format</strong> — <em>Open printable page</em>, <em>Download Markdown directory</em> — and the only statement of scope sits inside a paragraph. The page is Story-scoped, so the Universe-wide download is easy to read as this Story in another shape. The proposal puts a scope marker on each card, names the scope in each action, and replaces the prose notes with a scannable <strong>in the document / stays behind</strong> or <strong>in the directory / stays behind</strong> pair. The card headings stay as they are, so the export document's names for the two outputs remain accurate.</p>
+  <p>This is a static mock of the real page markup, built from <code>story_exports/show.html.erb</code> and the <code>story_exports</code> locale block. It is not a running Rails page. The Story and Universe names are illustrative. The direction was accepted on 2026-11-23 and is now implemented in the Export view, its stylesheet, and both locale files; the mock is kept as the record of the comparison.</p>
+
+  <h2>Recommended</h2>
+  <p class="recommendation"><strong>Scope first, format second.</strong> A reader should be able to answer “what will I get, and what will it leave out?” without reading a paragraph, and the answer should sit beside the control that starts it. The scope marker names the boundary, the action repeats it, and the two lists make the boundary countable. Both actions stay primary: they are two legitimate outputs, and the separation should come from scope, not from making one look like the lesser choice.</p>
+
+  <h2>Wording changes</h2>
+  <table>
+    <thead>
+      <tr><th>Element</th><th>Today</th><th>Proposal</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Page sentence</td>
+        <td>Turn The Fifth Cabinet into a document you can read, print, or save as a PDF.</td>
+        <td>Open this story as a printable manuscript, or download all of Meridian as Markdown files.</td>
+      </tr>
+      <tr>
+        <td>Printable card marker</td>
+        <td>Eyebrow: Printable HTML page</td>
+        <td>One story · The Fifth Cabinet only</td>
+      </tr>
+      <tr>
+        <td>Printable action</td>
+        <td>Open printable page</td>
+        <td>Open this story's manuscript</td>
+      </tr>
+      <tr>
+        <td>Interchange card marker</td>
+        <td>Eyebrow: Story interchange directory</td>
+        <td>Whole universe · All of Meridian, every story</td>
+      </tr>
+      <tr>
+        <td>Interchange action</td>
+        <td>Download Markdown directory</td>
+        <td>Download the whole universe</td>
+      </tr>
+      <tr>
+        <td>Boundary facts</td>
+        <td>One 62-word note under the link</td>
+        <td>Include / stays-behind lists, plus one format-limit line and one “not a backup” line</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>The marker reuses the application's existing scope hues — story maroon and universe blue — which the sidebars already use to say which scope a block belongs to. The words carry the meaning; the colour only repeats it. Keeping the card headings means the exports document does not have to rename the two outputs, and the smaller change is easier to roll back if the owner rejects the direction.</p>
+
+  <h2>Checked against the contracts</h2>
+  <ul>
+    <li><strong>The printable document is one story.</strong> It prints the Story's Sections, Scenes, and Elements only, so “every other story in Meridian” can stay behind. Section and Scene descriptions and Element names are author notes and are not printed; a pending draft change is outside the read path. The <em>Universe appendices</em> choice adds Universe-wide records to a document that is still this Story's, which the third radio description says.</li>
+    <li><strong>The directory is Universe-wide.</strong> Every live Story, Character, Faction, Location, Item, canon Rule, Section, Scene, and Plot of the Universe is in the archive, whatever Story opened the page. That is why the marker and the action say “whole universe” rather than “this story”.</li>
+    <li><strong>What the directory leaves out</strong> is the export document's own list, not a shorter invention: tags, routes, tropes, relations, ownerships, events, photos, aliases, Section descriptions, and Scene parentheticals stay in the database. Adjacent same-kind prose blocks merge and a Scene in several Plots carries one Plot, which the format-limit line keeps.</li>
+    <li><strong>“Not a backup”</strong> is deliberate. A Universe backup is the admin archive, not this page; the directory is the interchange source, and importing one replaces the Universe with the same slug on the other site. The proposal names that consequence instead of implying a complete copy.</li>
+    <li><strong>Access is unchanged.</strong> Both outputs are reads of the Story: a guest may use both on a public Universe, a private one needs its owner or a member, and the printable form is still a <code>GET</code> opened with <code>target="_blank"</code>. The proposal adds no control, no write, and no new route.</li>
+  </ul>
+
+  <h2>Measured at this width</h2>
+  <p class="measurement" data-measurements>Measuring…</p>
+  <p>Heights are read from this page's own DOM at the selected scope, width, and theme, with the hidden layout measured separately. Font fallback changes the numbers slightly. The comparison does not claim the proposal is shorter in every state; the two lists replace prose notes, so a longer “stays behind” can make it taller.</p>
+
+  <h2>Preserved in both layouts</h2>
+  <ul>
+    <li>The page header, the Story eyebrow, <strong>Back to story</strong>, and the two full-width cards in their current order.</li>
+    <li>The fieldset and its legend, the three radio descriptions, the <strong>Final scenes only</strong> checkbox, and the form that opens the printable page in a new tab.</li>
+    <li>The directory stays one plain link with no options, so its address is still shareable.</li>
+    <li>Each card is still a <code>&lt;section&gt;</code> labelled by its own heading; the proposal adds a marker and two lists, both plain text, in reading order before the action.</li>
+    <li>At phone width the summary drops to one column and the action takes the full card width, so a long exclusion does not squeeze the button.</li>
+    <li>Nothing here changes the manuscript, the archive, or what either one carries.</li>
+  </ul>
+
+  <h2>Still to check outside this page</h2>
+  <p>The direction was accepted on 2026-11-23 and implemented as the <code>story_exports</code> English and Spanish strings, the two card blocks, the styled include/stays-behind lists, and request coverage that both actions still reach their controller. The implementation still wants a rendered browser check at phone width in both themes, a screen-reader pass over the marker and the two lists, and the usual confirmation that the interchange refusal and rate-limit alerts still read as belonging to the directory card. A comparison does not replace those checks or participant testing.</p>
+</div>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var review = {
+      layout: 'proposed',
+      scope: 'front_matter',
+      theme: 'light',
+      width: 'desktop'
+    };
+    var scopeNames = {
+      prose: 'Prose only',
+      front_matter: 'Prose and scene notes',
+      bible: 'Prose, scene notes, and the universe bible'
+    };
+    var allowed = {
+      layout: ['current', 'proposed'],
+      scope: ['prose', 'front_matter', 'bible'],
+      theme: ['light', 'dark'],
+      width: ['desktop', 'phone']
+    };
+    var params = new URLSearchParams(window.location.search);
+    Object.keys(allowed).forEach(function (key) {
+      if (allowed[key].indexOf(params.get(key)) !== -1) review[key] = params.get(key);
+    });
+
+    function applyPressed(selector, attribute, value) {
+      document.querySelectorAll(selector).forEach(function (button) {
+        button.setAttribute('aria-pressed', String(button.getAttribute(attribute) === value));
+      });
+    }
+
+    function measureLayouts() {
+      var result = {};
+      ['current', 'proposed'].forEach(function (name) {
+        root.setAttribute('data-layout', name);
+        var page = document.querySelector('.layout--' + name + ' .page');
+        var style = window.getComputedStyle(page);
+        var width = Math.round(
+          page.clientWidth -
+          parseFloat(style.paddingLeft) -
+          parseFloat(style.paddingRight)
+        );
+        var cards = Array.prototype.map.call(
+          page.querySelectorAll('.measure-card'),
+          function (card) { return Math.round(card.getBoundingClientRect().height); }
+        );
+        result[name] = {
+          width: width,
+          height: Math.round(page.getBoundingClientRect().height),
+          cards: cards
+        };
+      });
+      root.setAttribute('data-layout', review.layout);
+      return result;
+    }
+
+    function measurements() {
+      var sizes = measureLayouts();
+      var current = sizes.current;
+      var proposed = sizes.proposed;
+      var difference = current.height - proposed.height;
+      var verdict;
+      if (difference === 0) {
+        verdict = 'the same height';
+      } else if (difference > 0) {
+        verdict = difference + ' px shorter';
+      } else {
+        verdict = Math.abs(difference) + ' px taller';
+      }
+
+      return 'At ' + current.width + ' px of content width, with ' +
+        scopeNames[review.scope].toLowerCase() + ' selected: current ' +
+        current.height + ' px tall (cards ' + current.cards.join(' and ') +
+        ' px), proposed ' + proposed.height + ' px tall (cards ' +
+        proposed.cards.join(' and ') + ' px) — the proposal is ' + verdict + '.';
+    }
+
+    function render() {
+      root.setAttribute('data-layout', review.layout);
+      root.setAttribute('data-theme', review.theme);
+      root.setAttribute('data-width', review.width);
+      root.setAttribute('data-scope', review.scope);
+
+      document.querySelectorAll('[data-radio]').forEach(function (radio) {
+        var checked = radio.getAttribute('data-radio') === review.scope;
+        radio.classList.toggle('radio--checked', checked);
+        radio.classList.toggle('checkbox--checked', false);
+      });
+
+      document.querySelectorAll('[data-url-note]').forEach(function (note) {
+        note.textContent = 'The printable form submits to /export/manuscript?scope=' +
+          review.scope + '; the directory is one GET to /export/interchange';
+      });
+
+      document.querySelector('[data-width-label]').textContent =
+        review.width === 'phone' ? 'Phone width' : 'Desktop width';
+      document.querySelector('[data-state-label]').textContent =
+        (review.layout === 'current' ? 'Current layout' : 'Proposed layout') +
+        ' · ' + scopeNames[review.scope] + ' selected';
+
+      applyPressed('[data-set-layout]', 'data-set-layout', review.layout);
+      applyPressed('[data-set-scope]', 'data-set-scope', review.scope);
+      applyPressed('[data-set-theme]', 'data-set-theme', review.theme);
+      applyPressed('[data-set-width]', 'data-set-width', review.width);
+
+      try {
+        window.history.replaceState(null, '',
+          '?layout=' + review.layout + '&scope=' + review.scope +
+          '&theme=' + review.theme + '&width=' + review.width);
+      } catch (error) {
+        // A local file opened without a server can refuse history changes; the
+        // page still works, the address simply does not record the review state.
+      }
+
+      document.querySelector('[data-measurements]').textContent = measurements();
+    }
+
+    document.querySelectorAll('[data-set-layout]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        review.layout = button.getAttribute('data-set-layout');
+        render();
+      });
+    });
+    document.querySelectorAll('[data-set-scope]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        review.scope = button.getAttribute('data-set-scope');
+        render();
+      });
+    });
+    document.querySelectorAll('[data-set-theme]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        review.theme = button.getAttribute('data-set-theme');
+        render();
+      });
+    });
+    document.querySelectorAll('[data-set-width]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        review.width = button.getAttribute('data-set-width');
+        render();
+      });
+    });
+
+    render();
+  })();
+</script>
+</body>
+</html>

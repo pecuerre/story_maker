@@ -1536,30 +1536,39 @@ en:
   # untranslated; only the labels beside them are keys.
   story_exports:
     title: "Export"
-    description: "Turn %{story} into a document you can read, print, or save as a PDF."
+    description: "Open this story as a printable manuscript, or download the whole universe as Markdown files."
     back_to_story: "Back to story"
     printable:
-      eyebrow: "Printable HTML page"
       heading: "Printable HTML page"
-      description: "Open the story as a clean page with nothing but its prose. From the browser, print it or save it as a PDF."
+      scope_label: "One story"
+      scope_detail: "%{story} only"
+      description: "This story's prose as a clean page. Print it, or save it as a PDF with the browser."
       scope_legend: "What to include"
       final_only: "Final scenes only"
       final_only_description: "Print only scenes whose writing status is final. Leave this unchecked to include draft and revised scenes."
-      submit: "Open printable page"
+      submit: "Open this story's manuscript"
+      action_hint: "Opens in a new tab · use the browser's print command to print or save a PDF"
+      included_heading: "In the document"
+      included:
+        structure: "Section headings and scene titles"
+        prose: "Narration and dialogue"
+        choices: "Any scene notes or appendices chosen above"
+      excluded_heading: "Stays behind"
+      excluded:
+        stories: "Every other story in %{universe}"
+        drafts: "Changes held in a pending draft"
+        notes: "Section and scene descriptions, and element names"
     scopes:
       prose:
         label: "Prose only"
         description: "Section headings, scene titles, narration, and dialogue."
       front_matter:
         label: "Prose and scene notes"
-        description: "The same document, with each scene's point of view, in-world time, characters, items, locations, and depicted events above its prose."
+        description: "The same document, plus each scene's point of view, in-world time, linked characters, items, and locations, and depicted events above its prose."
       bible:
         label: "Prose, scene notes, and the universe bible"
-        description: "The same document, with the universe's characters, locations, items, and events added as appendices."
+        description: "The same document, plus every character, location, item, and event of %{universe} as appendices."
     notes:
-      heading: "About the export"
-      print: "The printable page opens in a new tab. Use the browser's print command to print it or save it as a PDF."
-      pending: "Only saved records are exported. Changes remembered in a pending draft are not part of the story until they are applied."
       pov: "Point of view"
       time: "In-world time"
       characters: "Characters"
@@ -1567,12 +1576,25 @@ en:
       locations: "Locations"
       events: "Events depicted"
     interchange:
-      eyebrow: "Story interchange directory"
       heading: "Export as Markdown files"
-      description: "Download the whole universe as a directory of Markdown files: one per character, faction, location, item, canon area, plot, chapter, and scene."
-      detail: "This is the same layout the import reads, so the archive can be imported into another Universe Maker site and rebuilt there as the same universe."
-      download: "Download Markdown directory"
-      note: "Tags, routes, tropes, relations, ownerships, events, photos, aliases, section descriptions, and scene parentheticals have no place in this format, so they stay behind. Adjacent scene blocks of the same kind become one block, and a scene in several plots carries one of them."
+      scope_label: "Whole universe"
+      scope_detail: "Every story in the universe"
+      description: "Every story in %{universe} as a directory of Markdown files: one per character, faction, location, item, canon area, plot, chapter, and scene."
+      detail: "This is the same layout the import reads, so the directory can be rebuilt as the same universe on another Universe Maker site."
+      included_heading: "In the directory"
+      included:
+        stories: "Every story in %{universe}, with its sections and scenes"
+        records: "Characters, factions, locations, items, canon rules, and plots"
+        prose: "Scene prose, drafting contracts, and references"
+      excluded_heading: "Stays behind"
+      excluded:
+        records: "Tags, routes, tropes, relations, ownerships, events, photos, aliases"
+        notes: "Section descriptions and scene parentheticals"
+        drafts: "Changes held in a pending draft"
+      format_note: "Adjacent narration or dialogue blocks are written as one block; a scene in several plots carries one of them."
+      boundary_html: "<strong>Not a backup.</strong> Importing the directory into another Universe Maker site replaces that site's universe of the same name."
+      download: "Download the whole universe"
+      filename_hint: "Downloads as %{slug}-story-interchange-<timestamp>.tar.gz"
       unrepresentable:
         heading:
           one: "The Markdown directory was not built: prose in %{scene} has the line `%{text}` on line %{line}, and the format reads it as a new block heading. Change that line, then download again."

@@ -3,17 +3,21 @@
 <%= render "shared/page_header",
   title: t("story_exports.title"),
   eyebrow: t("shared.eyebrow.story", story: @story.name),
-  description: t("story_exports.description", story: @story.name) do %>
+  description: t("story_exports.description") do %>
   <%= link_to t("story_exports.back_to_story"), universe_story_path(id: @story), class: "btn btn-outline-secondary" %>
 <% end %>
 
 <div class="row g-3">
   <div class="col-12">
-    <%# The printable document. Its own notes sit inside this card: they
-        describe this output, not the page as a whole. A second format is a
-        second section below, and every format reads the same Story. %>
+    <%# The printable document. Its scope marker and include/stays-behind
+        list belong to this card because they describe this output, not the
+        page as a whole. The Story's own name keeps the story scope concrete. %>
     <section class="surface-card p-4" aria-labelledby="printable-html-title">
-      <div class="page-eyebrow"><%= t("story_exports.printable.eyebrow") %></div>
+      <div class="export-scope export-scope--story">
+        <span class="export-scope-dot" aria-hidden="true"></span>
+        <span><%= t("story_exports.printable.scope_label") %></span>
+        <span class="export-scope-detail"><%= t("story_exports.printable.scope_detail", story: @story.name) %></span>
+      </div>
       <h2 class="h5" id="printable-html-title"><%= t("story_exports.printable.heading") %></h2>
       <p class="text-body-secondary"><%= t("story_exports.printable.description") %></p>
 
@@ -31,7 +35,7 @@
               <%= label_tag "scope_#{scope}", t("story_exports.scopes.#{scope}.label"),
                 class: "form-check-label fw-semibold" %>
               <p class="form-text mb-0" id="scope_<%= scope %>_description">
-                <%= t("story_exports.scopes.#{scope}.description") %>
+                <%= t("story_exports.scopes.#{scope}.description", universe: Current.universe.name) %>
               </p>
             </div>
           <% end %>
@@ -49,32 +53,78 @@
           </p>
         </div>
 
-        <%= submit_tag t("story_exports.printable.submit"), name: nil, class: "btn btn-primary" %>
-      <% end %>
+        <div class="export-contents">
+          <div>
+            <h3><%= t("story_exports.printable.included_heading") %></h3>
+            <ul>
+              <li><%= t("story_exports.printable.included.structure") %></li>
+              <li><%= t("story_exports.printable.included.prose") %></li>
+              <li><%= t("story_exports.printable.included.choices") %></li>
+            </ul>
+          </div>
+          <div>
+            <h3><%= t("story_exports.printable.excluded_heading") %></h3>
+            <ul>
+              <li><%= t("story_exports.printable.excluded.stories", universe: Current.universe.name) %></li>
+              <li><%= t("story_exports.printable.excluded.drafts") %></li>
+              <li><%= t("story_exports.printable.excluded.notes") %></li>
+            </ul>
+          </div>
+        </div>
 
-      <div class="border-top mt-4 pt-4" id="export-notes">
-        <h3 class="h6" id="export-notes-title"><%= t("story_exports.notes.heading") %></h3>
-        <p class="text-body-secondary"><%= t("story_exports.notes.print") %></p>
-        <p class="text-body-secondary mb-0"><%= t("story_exports.notes.pending") %></p>
-      </div>
+        <div class="export-action">
+          <%= submit_tag t("story_exports.printable.submit"), name: nil, class: "btn btn-primary" %>
+          <p class="form-text"><%= t("story_exports.printable.action_hint") %></p>
+        </div>
+      <% end %>
     </section>
   </div>
 
   <div class="col-12">
     <%# The same assembled Universe in the directory layout the import reads.
         The download is Universe-wide even though this page is Story-scoped,
-        because the importer replaces a Universe rather than one Story. %>
+        because the importer replaces a Universe rather than one Story. The
+        scope marker says so before the reader reaches the action. %>
     <section class="surface-card p-4" aria-labelledby="interchange-export-title">
-      <div class="page-eyebrow"><%= t("story_exports.interchange.eyebrow") %></div>
+      <div class="export-scope export-scope--universe">
+        <span class="export-scope-dot" aria-hidden="true"></span>
+        <span><%= t("story_exports.interchange.scope_label") %></span>
+        <span class="export-scope-detail"><%= t("story_exports.interchange.scope_detail") %></span>
+      </div>
       <h2 class="h5" id="interchange-export-title"><%= t("story_exports.interchange.heading") %></h2>
-      <p class="text-body-secondary"><%= t("story_exports.interchange.description") %></p>
+      <p class="text-body-secondary"><%= t("story_exports.interchange.description", universe: Current.universe.name) %></p>
       <p class="text-body-secondary"><%= t("story_exports.interchange.detail") %></p>
 
-      <%= link_to t("story_exports.interchange.download"),
-        universe_story_export_interchange_path(story_id: @story),
-        class: "btn btn-primary" %>
+      <div class="export-contents">
+        <div>
+          <h3><%= t("story_exports.interchange.included_heading") %></h3>
+          <ul>
+            <li><%= t("story_exports.interchange.included.stories", universe: Current.universe.name) %></li>
+            <li><%= t("story_exports.interchange.included.records") %></li>
+            <li><%= t("story_exports.interchange.included.prose") %></li>
+          </ul>
+        </div>
+        <div>
+          <h3><%= t("story_exports.interchange.excluded_heading") %></h3>
+          <ul>
+            <li><%= t("story_exports.interchange.excluded.records") %></li>
+            <li><%= t("story_exports.interchange.excluded.notes") %></li>
+            <li><%= t("story_exports.interchange.excluded.drafts") %></li>
+          </ul>
+        </div>
+      </div>
 
-      <p class="form-text mt-3 mb-0"><%= t("story_exports.interchange.note") %></p>
+      <p class="export-format-note"><%= t("story_exports.interchange.format_note") %></p>
+      <p class="export-boundary"><%= t("story_exports.interchange.boundary_html") %></p>
+
+      <div class="export-action">
+        <%= link_to t("story_exports.interchange.download"),
+          universe_story_export_interchange_path(story_id: @story),
+          class: "btn btn-primary" %>
+        <p class="form-text export-filename">
+          <%= t("story_exports.interchange.filename_hint", slug: Current.universe.slug) %>
+        </p>
+      </div>
     </section>
   </div>
 </div>

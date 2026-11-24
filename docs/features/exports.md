@@ -30,15 +30,30 @@ it grants the Story page.
 
 Export is a link in the left sidebar's **Story workspace** block, beside Sections, Plots, and Scenes,
 so it is one click from any story-scoped page. The page states the Story, offers both formats, and
-returns to the Story overview.
+returns to the Story overview. Its sentence names both outputs, so the page does not open as though
+the printable manuscript were the only one.
 
-**Printable HTML page** is the first section, and its **About the export** notes sit inside that same
-card: they describe that output rather than the page. Its form is a `GET` to the manuscript URL, so
-choosing a scope never writes anything and the chosen document is a shareable address. The submit
-control opens the manuscript in a new tab, so the export options stay beside the document; the reader
-prints it or saves it as a PDF with the browser's own print command. The page deliberately adds no PDF
-or EPUB dependency: the browser already owns that step, and a printable document is the same HTML a
+Each card carries a **scope marker** above its heading — **One story** with the Story's own name, or
+**Whole universe** — and the action below it repeats the scope in its label: **Open this story's
+manuscript** and **Download the whole universe**. The marker's words carry the meaning; its story or
+universe hue is the sidebar's existing scope colour repeating them. Both actions stay primary, because
+they are two legitimate outputs; the scope, not the button weight, is what tells them apart.
+
+**Printable HTML page** is the first section. Its form is a `GET` to the manuscript URL, so choosing a
+scope never writes anything and the chosen document is a shareable address. The submit control opens
+the manuscript in a new tab, so the export options stay beside the document; the hint below it says
+the browser's own print command is what prints or saves the PDF. The page deliberately adds no PDF or
+EPUB dependency: the browser already owns that step, and a printable document is the same HTML a
 future download would assemble.
+
+Each card lists what its output carries and what stays behind, directly above the action it belongs
+to. The printable list names the Story's structure and prose and the notes or appendices the chosen
+scope adds; its **Stays behind** list names every other Story, pending draft changes, and the
+descriptions and Element names that are author notes rather than manuscript prose. The directory's
+list names the Universe's Stories and shared records; its **Stays behind** list names the records the
+interchange cannot carry (below) and pending draft changes. The directory card closes with **Not a
+backup**: the archive is the interchange source, not the admin Universe archive, and importing it on
+another site replaces that site's Universe of the same name.
 
 **Story interchange directory** is the second section, below the printable card. It is one `GET`
 link, not a form: the download has no options, and a plain address keeps it shareable. The same rule
@@ -180,7 +195,8 @@ still make it fail or change on a round trip; see [known quirks](../known_quirks
 interchange layout cannot describe stays in the database rather than being invented: tags, Routes,
 tropes, relations, ownerships, Events, photos, Character aliases, Section descriptions, Scene
 parentheticals, and a canon Rule's optional Story owner do not travel. The page names that boundary
-beside the button rather than implying a full backup.
+above the directory's action, in its **Stays behind** list, and closes the card with **Not a backup**
+rather than implying a complete copy.
 
 Assembling the archive is the expensive part, so `show` carries a per-client limit: five downloads in
 five minutes, counted per signed-in account and per client address otherwise. A guest of a public

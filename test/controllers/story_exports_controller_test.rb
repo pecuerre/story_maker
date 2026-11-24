@@ -29,6 +29,7 @@ class StoryExportsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", text: "Export"
     assert_select ".page-eyebrow", text: "Story: Story One"
+    assert_select "p.page-description", text: /download the whole universe as Markdown files/
     assert_select "form[action=?][method=get][target=_blank]", universe_story_export_manuscript_path(story_id: @story) do
       assert_select "input[type=radio][name=scope]", count: 3
       Manuscript::SCOPES.each do |scope|
@@ -36,26 +37,39 @@ class StoryExportsControllerTest < ActionDispatch::IntegrationTest
       end
       assert_select "input[type=checkbox][name=final_only][value='1']"
       assert_select "label[for=final_only]", text: "Final scenes only"
-      assert_select "input[type=submit][value=?]", "Open printable page"
+      assert_select "input[type=submit][value=?]", "Open this story's manuscript"
     end
     assert_select "a[href=?]", universe_story_path(id: @story), text: "Back to story"
-    assert_select "p", text: /Only saved records are exported/
+    assert_select "section[aria-labelledby=printable-html-title] .export-scope--story",
+      text: /One story\s+Story One only/
+    assert_select "section[aria-labelledby=printable-html-title] li",
+      text: "Every other story in Universe one"
   end
 
-  test "the printable notes belong to the printable section and the directory export sits below" do
+  test "each export card states its scope and what its output leaves behind" do
     get export_url
 
     assert_response :success
     assert_select "section[aria-labelledby=printable-html-title]" do
-      assert_select "h3#export-notes-title", text: "About the export"
-      assert_select "p", text: /Only saved records are exported/
+      assert_select "h2", text: "Printable HTML page"
+      assert_select "h3", text: "In the document"
+      assert_select "h3", text: "Stays behind"
+      assert_select "li", text: "Section and scene descriptions, and element names"
+      assert_select "li", text: "Changes held in a pending draft"
+      assert_select ".export-action input[type=submit][value=?]", "Open this story's manuscript"
     end
 
     assert_select "section[aria-labelledby=interchange-export-title]" do
+      assert_select ".export-scope--universe", text: /Whole universe\s+Every story in the universe/
       assert_select "h2", text: "Export as Markdown files"
+      assert_select "h3", text: "In the directory"
+      assert_select "li", text: /Every story in Universe one, with its sections and scenes/
+      assert_select "li", text: /Tags, routes, tropes, relations, ownerships, events, photos, aliases/
+      assert_select ".export-boundary", text: /Not a backup/
       assert_select "a[href=?]",
         universe_story_export_interchange_path(story_id: @story),
-        text: "Download Markdown directory"
+        text: "Download the whole universe"
+      assert_select ".export-filename", text: /one-story-interchange-<timestamp>\.tar\.gz/
     end
   end
 
@@ -296,9 +310,11 @@ class StoryExportsControllerTest < ActionDispatch::IntegrationTest
     get export_url
     assert_response :success
     assert_select "h1", text: "Exportar"
-    assert_select "input[type=submit][value=?]", "Abrir la página imprimible"
+    assert_select "input[type=submit][value=?]", "Abrir el manuscrito de esta historia"
     assert_select "input[type=radio][value=front_matter]"
-    assert_select "a", text: "Descargar directorio Markdown"
+    assert_select ".export-scope--story", text: /Una historia\s+Solo Story One/
+    assert_select ".export-boundary", text: /No es una copia de seguridad/
+    assert_select "a", text: "Descargar todo el universo"
 
     get manuscript_url
     assert_response :success

@@ -212,14 +212,6 @@ The main opportunity is to make the next task easier to find and reduce competin
 losing the information writers need. Priorities are suggested, not commitments; evaluate each item on
 its own alongside the browser baseline follow-ups.
 
-84. **Distinguish export scopes before download.**
-
-   The Story's [Export page](../app/views/story_exports/show.html.erb) offers a scoped printable Story
-   and a Universe-wide interchange download. Prototype stronger scope labels and concise inclusion/
-   exclusion summaries next to each action, so the two similarly prominent buttons cannot be mistaken
-   for the same output. Confirm the wording against the export and interchange contracts; preserve their
-   access rules and avoid promising a complete backup.
-
 85. **Help readers navigate large analytics views.**
 
    The [Appearance grid](../app/views/appearances/show.html.erb) and

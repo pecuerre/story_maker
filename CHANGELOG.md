@@ -38,6 +38,16 @@ Labels used below, in the order their groups appear:
 - `chore` — tests, fixtures, seed data, dependency, CI, or maintenance work
 - `planned` — a documented future direction; not implemented in that entry
 
+## 2026-11-23
+
+### changed
+
+- **Export scope labels.** The Export page marks each card **One story** or **Whole universe**, names the scope in its action, and lists what that output carries and leaves behind; the two long prose notes moved into those lists.
+
+### docs
+
+- **Export scope comparison.** A static prototype compares the Export page's two primary actions with per-card story/universe markers, scope-naming actions, and include/stays-behind lists, measured at both widths across the three printable scopes.
+
 ## 2026-11-20
 
 ### added

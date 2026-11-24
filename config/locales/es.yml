@@ -1462,30 +1462,39 @@ es:
   # acompañan son claves.
   story_exports:
     title: "Exportar"
-    description: "Convierte %{story} en un documento que puedes leer, imprimir o guardar como PDF."
+    description: "Abre esta historia como un manuscrito imprimible o descarga todo el universo como archivos Markdown."
     back_to_story: "Volver a la historia"
     printable:
-      eyebrow: "Página HTML imprimible"
       heading: "Página HTML imprimible"
-      description: "Abre la historia como una página limpia con solo su prosa. Desde el navegador, puedes imprimirla o guardarla como PDF."
+      scope_label: "Una historia"
+      scope_detail: "Solo %{story}"
+      description: "La prosa de esta historia como una página limpia. Imprímela o guárdala como PDF con el navegador."
       scope_legend: "Qué incluir"
       final_only: "Solo escenas finales"
       final_only_description: "Imprime solo las escenas cuyo estado de escritura sea final. Déjalo desmarcado para incluir las escenas en borrador y revisadas."
-      submit: "Abrir la página imprimible"
+      submit: "Abrir el manuscrito de esta historia"
+      action_hint: "Se abre en una pestaña nueva · usa el comando de impresión del navegador para imprimirla o guardarla como PDF"
+      included_heading: "En el documento"
+      included:
+        structure: "Encabezados de sección y títulos de escena"
+        prose: "Narración y diálogo"
+        choices: "Las notas de escena o apéndices que elijas arriba"
+      excluded_heading: "Se queda fuera"
+      excluded:
+        stories: "Las demás historias de %{universe}"
+        drafts: "Los cambios guardados en un borrador pendiente"
+        notes: "Descripciones de sección y escena, y nombres de elementos"
     scopes:
       prose:
         label: "Solo prosa"
         description: "Encabezados de sección, títulos de escena, narración y diálogo."
       front_matter:
         label: "Prosa y notas de escena"
-        description: "El mismo documento, con el punto de vista, la hora en el mundo, los personajes, los objetos, los lugares y los sucesos representados de cada escena encima de su prosa."
+        description: "El mismo documento, además del punto de vista, la hora en el mundo, los personajes, objetos y lugares vinculados, y los sucesos representados de cada escena encima de su prosa."
       bible:
         label: "Prosa, notas de escena y la biblia del universo"
-        description: "El mismo documento, con los personajes, lugares, objetos y sucesos del universo añadidos como apéndices."
+        description: "El mismo documento, además de cada personaje, lugar, objeto y suceso de %{universe} como apéndices."
     notes:
-      heading: "Acerca de la exportación"
-      print: "La página imprimible se abre en una pestaña nueva. Usa el comando de impresión del navegador para imprimirla o guardarla como PDF."
-      pending: "Solo se exportan los registros guardados. Los cambios recordados en un borrador pendiente no forman parte de la historia hasta que se aplican."
       pov: "Punto de vista"
       time: "Hora en el mundo"
       characters: "Personajes"
@@ -1493,12 +1502,25 @@ es:
       locations: "Lugares"
       events: "Sucesos representados"
     interchange:
-      eyebrow: "Directorio de intercambio de historias"
       heading: "Exportar como archivos Markdown"
-      description: "Descarga todo el universo como un directorio de archivos Markdown: uno por personaje, facción, lugar, objeto, área de canon, trama, capítulo y escena."
-      detail: "Es el mismo formato que lee la importación, así que el archivo se puede importar en otro sitio de Universe Maker y reconstruir allí el mismo universo."
-      download: "Descargar directorio Markdown"
-      note: "Las etiquetas, rutas, tropos, relaciones, propiedad, sucesos, fotos, alias, descripciones de sección y acotaciones de escena no tienen cabida en este formato, así que se quedan atrás. Los bloques contiguos del mismo tipo en una escena se unen en uno, y una escena que pertenece a varias tramas conserva una."
+      scope_label: "Todo el universo"
+      scope_detail: "Todas las historias del universo"
+      description: "Cada historia de %{universe} como un directorio de archivos Markdown: uno por personaje, facción, lugar, objeto, área de canon, trama, capítulo y escena."
+      detail: "Es el mismo formato que lee la importación, así que el directorio se puede reconstruir como el mismo universo en otro sitio de Universe Maker."
+      included_heading: "En el directorio"
+      included:
+        stories: "Cada historia de %{universe}, con sus secciones y escenas"
+        records: "Personajes, facciones, lugares, objetos, reglas de canon y tramas"
+        prose: "Prosa de escena, contratos de escritura y referencias"
+      excluded_heading: "Se queda fuera"
+      excluded:
+        records: "Etiquetas, rutas, tropos, relaciones, propiedad, sucesos, fotos, alias"
+        notes: "Descripciones de sección y acotaciones de escena"
+        drafts: "Los cambios guardados en un borrador pendiente"
+      format_note: "Los bloques contiguos de narración o diálogo se escriben como uno solo; una escena que pertenece a varias tramas conserva una."
+      boundary_html: "<strong>No es una copia de seguridad.</strong> Importar el directorio en otro sitio de Universe Maker sustituye el universo de ese sitio con el mismo nombre."
+      download: "Descargar todo el universo"
+      filename_hint: "Se descarga como %{slug}-story-interchange-<timestamp>.tar.gz"
       unrepresentable:
         heading:
           one: "No se creó el directorio Markdown: la prosa de %{scene} contiene «%{text}» (línea %{line}), y el formato lee esa línea como el encabezado de un bloque nuevo. Cambia esa línea y vuelve a descargar."

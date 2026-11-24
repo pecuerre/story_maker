@@ -803,7 +803,10 @@ review bar to a details page, where the states are first, last, and only scenes 
 filters. The [workspace-width comparison](prototypes/workspace_widths_prototype.html) applies it to
 the shell's rails, breakpoints, drawers, and 200% zoom. The
 [scope-switching comparison](prototypes/scope_switcher_prototype.html) applies it to the top bar,
-where the states are a selected story, no story, and a guest.
+where the states are a selected story, no story, and a guest. The
+[export-scope comparison](prototypes/export_scope_prototype.html) applies it to two downloadable
+outputs on one page, where the states are the three printable scopes and the question is which output
+a button produces.
 
 - Copy the built values from `_theme.scss` and the real view markup. A prototype is a hand-built
   mock, not a running Rails page, but it must not introduce a second palette or a simplified

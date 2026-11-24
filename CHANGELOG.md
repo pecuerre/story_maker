@@ -38,6 +38,16 @@ Labels used below, in the order their groups appear:
 - `chore` — tests, fixtures, seed data, dependency, CI, or maintenance work
 - `planned` — a documented future direction; not implemented in that entry
 
+## 2026-11-24
+
+### added
+
+- **Analytics navigation.** The Appearance grid and Scene matrix now offer a **Jump to** control, a live readout of what is outside the frame, and a header row that stays below the navbar; both remain whole-Story reads with no filter.
+
+### docs
+
+- **Analytics navigation comparison.** A static prototype compares the Appearance grid and Scene matrix as they are with a jump control, a frozen header row, and a live scroll readout, at both widths and in both themes.
+
 ## 2026-11-23
 
 ### changed

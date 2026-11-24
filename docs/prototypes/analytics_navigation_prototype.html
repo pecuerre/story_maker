@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-layout="current" data-view="grid" data-width="desktop" data-state="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Universe Maker — Analytics navigation comparison</title>
+<style>
+  /* ============================================================
+     Review chrome. Not part of either layout.
+     ============================================================ */
+  :root { --review-h: 52px; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  [hidden] { display: none !important; }
+  body {
+    background: #e5e2db;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .reviewbar {
+    position: sticky; top: 0; z-index: 100; min-height: var(--review-h);
+    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+    padding: 8px 16px; background: #14171a; color: #edf0f2;
+    font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .reviewbar strong { font-size: 14px; letter-spacing: .01em; }
+  .reviewbar .sep { width: 1px; height: 22px; background: #394047; }
+  .reviewbar .group { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .reviewbar .group-label {
+    color: #aab4bc; font-size: 11px; text-transform: uppercase;
+    letter-spacing: .08em; margin-right: 2px;
+  }
+  .reviewbar button {
+    appearance: none; border: 1px solid #3c454d; background: #20262b; color: #e8edf0;
+    border-radius: 4px; padding: 5px 9px; font: inherit; cursor: pointer;
+  }
+  .reviewbar button:hover { background: #2b3339; }
+  .reviewbar button[aria-pressed="true"] {
+    background: #e8edf0; border-color: #e8edf0; color: #15191c; font-weight: 650;
+  }
+  .reviewbar .note { margin-left: auto; color: #9aa5ad; font-size: 11.5px; }
+
+  .urlbar {
+    display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+    padding: 8px 16px; background: #f3f1ec; color: #4c4a44;
+    border-bottom: 1px solid #d3ccbc; font-size: 12px;
+  }
+  .urlbar .urlbar-label {
+    font-size: 10px; font-weight: 700; letter-spacing: .09em;
+    text-transform: uppercase; color: #6d675c;
+  }
+  .urlbar code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px; overflow-wrap: anywhere; color: #1e1d1a;
+  }
+  .urlbar .urlbar-note { margin-left: auto; color: #6d675c; font-size: 11px; }
+
+  /* ============================================================
+     Built Index tokens (app/assets/stylesheets/_theme.scss).
+     ============================================================ */
+  html {
+    --bg: #f6f4ee; --surface: #fffdf8; --surface-2: #ece8dd;
+    --text: #1e1d1a; --muted: #5f5a50;
+    --border: #d3ccbc; --control-border: #8c8371;
+    --primary: #1d4f7a; --primary-strong: #173f61; --primary-soft: #e4edf5;
+    --on-primary: #ffffff; --hover: #efebe2; --row-hover: #faf7f0;
+    --target: #e4edf5; --target-line: #1d4f7a;
+    --danger: #a32626;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua",
+      Georgia, "Times New Roman", serif;
+    color-scheme: light;
+  }
+  html[data-theme="dark"] {
+    --bg: #171613; --surface: #1e1c18; --surface-2: #28241e;
+    --text: #ece7dc; --muted: #b3ab9b;
+    --border: #3d382e; --control-border: #8b8272;
+    --primary: #9cc0e0; --primary-strong: #c7ddf0; --primary-soft: #22384b;
+    --on-primary: #0d2237; --hover: #26221c; --row-hover: #242019;
+    --target: #22384b; --target-line: #9cc0e0;
+    --danger: #f09999;
+    color-scheme: dark;
+  }
+
+  /* ============================================================
+     Stage and the mock window.
+     ============================================================ */
+  .stage { padding: 24px 16px 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .stage-caption { align-self: center; color: #57534a; font-size: 11.5px; letter-spacing: .02em; }
+  .mock {
+    width: min(1000px, 100%);
+    background: var(--bg); color: var(--text);
+    border: 1px solid #b5ae9f; border-radius: 6px;
+    box-shadow: 0 14px 44px rgba(25, 23, 19, .16);
+    overflow: hidden;
+    container-type: inline-size;
+    font-size: 15px; line-height: 1.5;
+  }
+  html[data-width="phone"] .mock { width: min(390px, 100%); }
+
+  /* A fixed-height window is what makes page scroll observable without a real
+     browser frame; it is review chrome, not part of the page. */
+  .mock-screen {
+    height: 760px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scroll-behavior: auto;
+  }
+  html[data-width="phone"] .mock-screen { height: 720px; }
+
+  .mock a { color: var(--primary); text-decoration: none; }
+  .mock a:hover { text-decoration: underline; }
+  .mock h1, .mock h2, .mock p { margin-top: 0; }
+  .visually-hidden {
+    position: absolute !important; width: 1px; height: 1px; padding: 0;
+    margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+
+  /* Only one of the four built pages is visible at a time. */
+  .mock-page { display: none; }
+  html[data-view="grid"][data-layout="current"] .mock-page[data-page="grid-current"],
+  html[data-view="grid"][data-layout="proposed"] .mock-page[data-page="grid-proposed"],
+  html[data-view="matrix"][data-layout="current"] .mock-page[data-page="matrix-current"],
+  html[data-view="matrix"][data-layout="proposed"] .mock-page[data-page="matrix-proposed"] {
+    display: block;
+  }
+
+  /* Page shell (built values). */
+  .page { padding: 26px 28px 34px; }
+  .mock-head {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 16px; padding-bottom: 14px; margin-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .mock-head > div:first-child { flex: 1 1 18rem; min-width: 0; }
+  .page-eyebrow {
+    margin-bottom: 4px; color: var(--muted);
+    font-size: 10.5px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase;
+  }
+  .page-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .page-title {
+    margin: 0; font-family: var(--serif); font-size: 30px; font-weight: 600;
+    line-height: 1.18; letter-spacing: -.012em;
+  }
+  .title-count {
+    display: inline-flex; align-items: center; padding: 1px 8px;
+    border: 1px solid var(--border); border-radius: 999px;
+    color: var(--muted); font-size: 11.5px; font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .page-description {
+    max-width: 64ch; margin: 6px 0 0; color: var(--muted);
+    font-family: var(--serif); font-size: 15px; line-height: 1.5;
+  }
+
+  .surface-card {
+    padding: 20px 22px;
+    border: 1px solid var(--border); border-radius: 4px;
+    background: var(--surface);
+  }
+  .surface-card h2 { font-family: var(--serif); font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+
+  /* Controls, built Bootstrap values. */
+  .form-select {
+    appearance: auto; width: 100%; min-width: 0; min-height: 34px;
+    padding: 0 9px; border: 1px solid var(--control-border); border-radius: 4px;
+    background: var(--surface); color: var(--text);
+    font: inherit; font-size: 13.5px; line-height: 1.5;
+  }
+  .form-select:focus-visible, .mock a:focus-visible, button:focus-visible {
+    outline: 2px solid var(--primary); outline-offset: 2px;
+  }
+
+  /* The legend sits above both designs unchanged. */
+  .appearance-grid-legend {
+    display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 0 0 14px; padding: 0;
+    list-style: none;
+  }
+  .appearance-grid-legend li {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--text); font-size: 12.5px; max-width: 34rem;
+  }
+  .appearance-mark {
+    display: inline-block; width: .9rem; height: .9rem;
+    margin: 0 .1rem; border-radius: .2rem; vertical-align: middle;
+  }
+  .appearance-mark--present { background: var(--primary); border: 1px solid var(--primary); }
+  .appearance-mark--mention { background: transparent; border: 2px dashed var(--muted); }
+
+  /* ============================================================
+     Added in the proposed layout only: the navigator bar.
+     ============================================================ */
+  .analytics-nav {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 12px 20px; flex-wrap: wrap;
+    padding-bottom: 12px; margin-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-jump { display: flex; flex-direction: column; gap: 3px; flex: 1 1 22rem; min-width: 0; }
+  .nav-jump label {
+    color: var(--text); font-size: 11px; font-weight: 650; letter-spacing: .01em;
+  }
+  .nav-jump .form-select { max-width: 26rem; }
+  .nav-readout { flex: 0 1 auto; text-align: right; min-width: 0; }
+  .nav-counts {
+    margin: 0; color: var(--text); font-size: 12.5px; font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+  .nav-hint {
+    margin: 1px 0 0; color: var(--muted); font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .nav-status {
+    margin: 0 0 10px; padding: 5px 9px;
+    border-left: 2px solid var(--primary); background: var(--primary-soft);
+    color: var(--text); font-size: 12px; line-height: 1.45;
+  }
+
+  /* ============================================================
+     Table frame: the same table in both layouts; only the frame and
+     the frozen edges differ.
+     ============================================================ */
+  .table-shell { position: relative; }
+  .table-frame {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-inline: contain;
+  }
+  .table-frame:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+
+  /* Current: the page scrolls the table, as it does today. */
+  .layout-current .table-frame { overflow-y: hidden; }
+
+  /* Proposed: the frame scrolls sideways only. `overflow-y: clip` keeps it from
+     becoming the vertical scrollport, which is what lets the header row stick to
+     the page instead. A browser without it simply leaves the header scrolling. */
+  .layout-proposed .table-frame {
+    overflow-x: auto;
+    overflow-y: clip;
+  }
+
+  /* --- Appearance grid (app/assets/stylesheets/_appearance_grid.scss) --- */
+  .appearance-grid {
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: .875rem;
+    min-width: 100%;
+  }
+  .appearance-grid th,
+  .appearance-grid td {
+    border-bottom: 1px solid var(--border);
+    padding: .4rem .5rem;
+    text-align: center;
+  }
+  .appearance-grid tbody tr:last-child th,
+  .appearance-grid tbody tr:last-child td { border-bottom: 0; }
+  .appearance-grid thead th {
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: .75rem;
+    font-weight: 600;
+    min-width: 3rem;
+    padding-inline: .35rem;
+    vertical-align: bottom;
+    white-space: normal;
+  }
+  .appearance-grid thead th:first-child {
+    left: 0;
+    min-width: 11rem;
+    position: sticky;
+    text-align: left;
+    z-index: 2;
+  }
+  .appearance-grid tbody th {
+    background: var(--surface);
+    font-weight: 600;
+    left: 0;
+    min-width: 11rem;
+    position: sticky;
+    text-align: left;
+    z-index: 1;
+  }
+  .appearance-grid tbody tr:hover th,
+  .appearance-grid tbody tr:hover td { background: var(--row-hover); }
+  .appearance-grid-cell { min-width: 2.75rem; white-space: nowrap; }
+  .appearance-grid-position {
+    display: inline-block; padding: .15rem .35rem;
+    border: 1px solid var(--border); border-radius: 999px;
+    font-size: .6875rem; line-height: 1;
+    margin-bottom: .25rem;
+  }
+  .appearance-grid-scene-link,
+  .appearance-grid-character-link { color: inherit; text-decoration: none; }
+  .appearance-grid-scene-link { display: inline-block; }
+  .appearance-grid-character-link:hover,
+  .appearance-grid-character-link:focus-visible {
+    color: var(--primary); text-decoration: underline; text-underline-offset: .15em;
+  }
+  .appearance-grid-scene-link:hover .appearance-grid-position,
+  .appearance-grid-scene-link:focus-visible .appearance-grid-position {
+    background: var(--primary-soft); border-color: var(--primary); color: var(--primary);
+  }
+  .appearance-grid-scene-print { display: none; }
+
+  /* Proposed: the header row joins the already-frozen name column. */
+  .layout-proposed .appearance-grid thead th {
+    position: sticky; top: 0; z-index: 3;
+    box-shadow: inset 0 -1px 0 var(--border);
+  }
+  .layout-proposed .appearance-grid thead th:first-child { left: 0; z-index: 4; }
+
+  /* --- Scene matrix (app/assets/stylesheets/_scene_matrix.scss) --- */
+  .scene-matrix {
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: .875rem;
+    min-width: 100%;
+  }
+  .scene-matrix th,
+  .scene-matrix td {
+    border-bottom: 1px solid var(--border);
+    padding: .5rem .6rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  .scene-matrix tbody tr:last-child th,
+  .scene-matrix tbody tr:last-child td { border-bottom: 0; }
+  .scene-matrix thead th {
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: .75rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .scene-matrix thead th:first-child,
+  .scene-matrix tbody th {
+    left: 0;
+    max-width: 18rem;
+    min-width: 12rem;
+    position: sticky;
+    z-index: 1;
+  }
+  .scene-matrix tbody th { background: var(--surface); }
+  .scene-matrix thead th:first-child { background: var(--surface-2); z-index: 2; }
+  .scene-matrix tbody tr:hover th,
+  .scene-matrix tbody tr:hover td { background: var(--row-hover); }
+  .scene-matrix td { max-width: 16rem; min-width: 7rem; }
+  .scene-matrix-count { text-align: right; white-space: nowrap; }
+  .scene-matrix-position {
+    display: inline-block; padding: .15rem .35rem;
+    border: 1px solid var(--border); border-radius: 999px;
+    font-size: .6875rem; line-height: 1;
+    margin-right: .35rem;
+  }
+  .scene-matrix-scene-link { color: inherit; text-decoration: none; }
+  .scene-matrix-scene-link:hover,
+  .scene-matrix-scene-link:focus-visible {
+    color: var(--primary); text-decoration: underline; text-underline-offset: .15em;
+  }
+  .layout-proposed .scene-matrix thead th {
+    position: sticky; top: 0; z-index: 3;
+    box-shadow: inset 0 -1px 0 var(--border);
+  }
+  .layout-proposed .scene-matrix thead th:first-child { left: 0; z-index: 4; }
+
+  /* --- Shared cell paint --- */
+  .taxonomy-tag {
+    display: inline-block; padding: .1rem .5rem; border-radius: 999px;
+    font-size: .72rem; font-weight: 600; line-height: 1.45;
+  }
+  .muted { color: var(--muted); }
+
+  /* --- A jump target is tinted, never hidden. --- */
+  .appearance-grid tr.is-target > *,
+  .scene-matrix tr.is-target > * { background: var(--target); }
+  .appearance-grid .is-target-col {
+    box-shadow: inset 2px 0 0 var(--target-line), inset -2px 0 0 var(--target-line);
+  }
+  .appearance-grid thead th.is-target-col { background: var(--target); color: var(--text); }
+  .appearance-grid thead th.is-target-col .appearance-grid-position {
+    background: var(--primary); border-color: var(--primary); color: var(--on-primary);
+  }
+
+  /* --- Edge cues for the scrollable frame. --- */
+  .edge-cue {
+    position: absolute; pointer-events: none; z-index: 5; opacity: 0;
+    transition: opacity .12s linear;
+  }
+  .edge-cue--end {
+    top: 0; bottom: 0; right: 0; width: 34px;
+    background: linear-gradient(to left, rgba(30, 29, 26, .16), rgba(30, 29, 26, .04) 55%, transparent);
+    border-radius: 0 4px 4px 0;
+  }
+  html[data-theme="dark"] .edge-cue--end {
+    background: linear-gradient(to left, rgba(236, 231, 220, .16), rgba(236, 231, 220, .04) 55%, transparent);
+  }
+  .table-shell[data-edge~="end"] .edge-cue--end { opacity: 1; }
+  .layout-current .edge-cue { display: none; }
+
+  /* --- Empty state (shared/_empty_state) --- */
+  .empty-state {
+    padding: clamp(2rem, 6vw, 4rem) 1.25rem;
+    border: 1px solid var(--border); border-radius: 4px;
+    background: rgba(255, 253, 248, .62);
+    text-align: center;
+  }
+  html[data-theme="dark"] .empty-state { background: rgba(30, 28, 24, .62); }
+  .empty-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 2.5rem; height: 2.5rem; margin-bottom: .75rem;
+    border-radius: 50%; background: var(--primary-soft); color: var(--primary);
+    font-size: 1rem;
+  }
+  .empty-title { margin: 0 0 .375rem; font-family: var(--serif); font-size: 18px; font-weight: 600; }
+  .empty-description {
+    max-width: 36rem; margin: 0 auto; color: var(--muted);
+    font-family: var(--serif); font-size: .875rem;
+  }
+
+  /* ============================================================
+     Responsive behavior. The container is the page's content box,
+     not the window: these are the widths the table actually sees.
+     ============================================================ */
+  @container (max-width: 760px) {
+    .page { padding: 20px 18px 28px; }
+    .mock-head { flex-direction: column; gap: 12px; }
+    .mock-head > div:first-child { flex: 0 0 auto; }
+    .page-title { font-size: 26px; }
+    .page-description { font-size: 14.5px; }
+    .surface-card { padding: 16px 14px; }
+    .analytics-nav { align-items: stretch; }
+    .nav-jump { flex: 1 1 100%; }
+    .nav-jump .form-select { max-width: none; }
+    .nav-readout { text-align: left; }
+  }
+  @container (max-width: 430px) {
+    .page-title { font-size: 23px; }
+    .appearance-grid-legend { display: block; }
+    .appearance-grid-legend li + li { margin-top: 4px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+    .mock-screen { scroll-behavior: auto; }
+  }
+
+  /* ============================================================
+     Review notes below the stage. Chrome, not page design.
+     ============================================================ */
+  .notes {
+    max-width: 1000px; margin: 0 auto 40px; padding: 20px 24px;
+    background: #fffdf8; color: #1e1d1a;
+    border: 1px solid #d3ccbc; border-radius: 6px;
+  }
+  .notes h2 {
+    margin: 0 0 8px; font-family: "Iowan Old Style", Georgia, serif; font-size: 18px; font-weight: 600;
+  }
+  .notes h2:not(:first-child) { margin-top: 22px; }
+  .notes p, .notes li { font-size: 13.5px; line-height: 1.55; color: #5f5a50; }
+  .notes p { margin: 0 0 10px; }
+  .notes ul, .notes ol { margin: 0 0 10px; padding-left: 20px; }
+  .notes li + li { margin-top: 4px; }
+  .notes strong { color: #1e1d1a; }
+  .notes code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px; color: #1e1d1a;
+  }
+  .notes .measurement {
+    padding: 10px 12px; border: 1px solid #d3ccbc;
+    border-left: 3px solid #1d4f7a; border-radius: 4px;
+    color: #1e1d1a; font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+
+<div class="reviewbar">
+  <strong>Analytics navigation · comparison</strong>
+  <span class="sep"></span>
+  <div class="group" role="group" aria-label="Layout">
+    <span class="group-label">Layout</span>
+    <button type="button" data-set-layout="current" aria-pressed="true">Current</button>
+    <button type="button" data-set-layout="proposed" aria-pressed="false">Proposed</button>
+  </div>
+  <span class="sep"></span>
+  <div class="group" role="group" aria-label="View">
+    <span class="group-label">View</span>
+    <button type="button" data-set-view="grid" aria-pressed="true">Appearance grid</button>
+    <button type="button" data-set-view="matrix" aria-pressed="false">Scene matrix</button>
+  </div>
+  <span class="sep"></span>
+  <div class="group" role="group" aria-label="State">
+    <span class="group-label">State</span>
+    <button type="button" data-set-state="top" aria-pressed="true">Top</button>
+    <button type="button" data-set-state="scrolled" aria-pressed="false">Scrolled</button>
+    <button type="button" data-set-state="jumped" aria-pressed="false">Jumped</button>
+    <button type="button" data-set-state="empty" aria-pressed="false">Empty</button>
+  </div>
+  <span class="sep"></span>
+  <div class="group" role="group" aria-label="Theme">
+    <span class="group-label">Theme</span>
+    <button type="button" data-set-theme="light" aria-pressed="true">Light</button>
+    <button type="button" data-set-theme="dark" aria-pressed="false">Dark</button>
+  </div>
+  <span class="sep"></span>
+  <div class="group" role="group" aria-label="Width">
+    <span class="group-label">Width</span>
+    <button type="button" data-set-width="desktop" aria-pressed="true">Desktop</button>
+    <button type="button" data-set-width="phone" aria-pressed="false">Phone</button>
+  </div>
+  <span class="note">Review mockup · accepted 2026-11-24 · not production</span>
+</div>
+
+<div class="urlbar">
+  <span class="urlbar-label">GET</span>
+  <code data-url>/universes/meridian/stories/the-fifth-cabinet/appearances</code>
+  <span class="urlbar-note">same address in both layouts</span>
+</div>
+
+<div class="stage">
+  <span class="stage-caption" data-width-label>Desktop width</span>
+  <div class="mock">
+    <div class="mock-screen" id="screen"></div>
+  </div>
+</div>
+
+<div class="notes">
+  <h2>What this comparison shows</h2>
+  <p>The comparison was accepted on 2026-11-24 and implemented; <strong>Current</strong> here is the pre-implementation layout this page recorded. The Appearance grid and the Scene matrix are the two read-only views that put a whole Story on one page. This page uses a 36-Scene, 24-Character Story; the checked-in 22-Scene demo Story is already wider than one screen, so this is a realistic large case rather than an extreme one. Both layouts render the <strong>same table</strong>: same rows, columns, order, marks, links, caption and print rules. Only the way the reader reaches a part of it changes.</p>
+
+  <p><strong>Current</strong> is one scroll region with the name column frozen at the left. Scrolling sideways keeps the Scene columns, but scrolling down loses the Scene numbers in the grid and the column names above the matrix counts, so a cell or a number can no longer be attributed. The only cue that more table exists is the scrollbar, which touch and overlay scrollbars do not show.</p>
+
+  <p><strong>Proposed</strong> adds three things and changes no cell:</p>
+  <ol>
+    <li><strong>A Jump to control.</strong> A native select over Characters, Scenes and Sections (Characters only in the grid; a Section jumps to its first Scene). It scrolls the table and marks the target. It never filters, reorders, hides, or changes the URL.</li>
+    <li><strong>A frozen header row</strong> joining the already-frozen name column, so both axes keep their labels. The horizontal frame uses <code>overflow-y: clip</code> rather than a vertical scrollport, which is what lets a CSS <code>position: sticky</code> header stick to the page: no height cap, no nested vertical scrollbar, no JavaScript. Where a browser does not support it the header simply scrolls as it does today and nothing else changes.</li>
+    <li><strong>A live readout and an edge cue.</strong> "22 more scenes to the right · 8 more characters below" counts what is outside the frame, and a gradient appears only on the edge with more content.</li>
+  </ol>
+
+  <h2>Why not narrow instead</h2>
+  <p>Item 85 asks whether a narrowed view should share the list's filters. This proposal deliberately does not narrow, for a reason each view gives.</p>
+  <ul>
+    <li>The grid has <strong>two axes</strong>. A Section filter removes Scene columns; a Character filter removes rows; both have to work at once, and the existing list filters are one-dimensional and belong to the Scenes and Characters lists. Narrowing would also stop the page being "the whole Story at once", which is its documented contract, and would need the full-table equivalent, URL state, active-filter summaries, a no-match state, and print behavior for a subset.</li>
+    <li>The matrix's rows <strong>are</strong> Scenes, so the Scene list filter could be reused there. That is a real option, but it changes what the page means and needs the same full-table escape hatch. If it is wanted it should be its own item, not a side effect of navigation.</li>
+  </ul>
+  <p>The jump answers the question a reader actually has — "where is this Character or Scene?" — without changing what the page is.</p>
+
+  <h2>Keyboard, screen reader, and print</h2>
+  <ul>
+    <li>The frame keeps <code>role="region"</code>, <code>tabindex="0"</code> and its accessible name; the jump only scrolls the page or the frame. Focus stays on the select, so a keyboard or screen-reader user is not thrown into the table.</li>
+    <li>The sentence after a jump is an <code>aria-live="polite"</code> status; the target is tinted, never hidden, and a jump never changes the DOM order.</li>
+    <li>The select is a real <code>&lt;select&gt;</code>, so it works with browser and assistive-technology native controls. A searchable list (Tom Select) may be worth revisiting at 36 Scenes, but it would add a JavaScript dependency to a read-only page that currently has one popover controller.</li>
+    <li>Print is unchanged: the navigator, gradients and tints are removed, sticky offsets are reset, and the grid already restores Scene names under their positions. The printed page is the same paper it is today.</li>
+  </ul>
+
+  <h2>Measured at this width</h2>
+  <p class="measurement" data-measurements>Measuring…</p>
+  <p>Widths and heights are read from this page's own DOM at the selected view and width. The proposal does not shrink the table or add a second scrollbar: it reduces how much of it a reader has to search. The cost is the navigator's height and the header row's share of the viewport while scrolling.</p>
+
+  <h2>Decisions taken when it was built</h2>
+  <ul>
+    <li><strong>Placement.</strong> The navigator sits inside the card above the table, as proposed, so it scrolls away with the page once a reader is deep in the table; only the jump's target mark and its announced status remain. Making it sticky would stack a third pinned band under the shell's navbar and the table header.</li>
+    <li><strong>Target marking.</strong> A row is tinted, a column gets a two-pixel edge, and the status line names the target.</li>
+    <li><strong>Sections in the jump.</strong> Every Section that holds a Scene is offered, with Ungrouped last; an empty Section is left out rather than jumping nowhere.</li>
+    <li><strong>The matrix's jump.</strong> It is kept, with Scene and Section options only; its rows are Scenes.</li>
+    <li><strong>The sticky offset.</strong> The real page pins the header row at <code>top: var(--um-navbar-height)</code> under the shell's own navbar. The implementation also adds <code>contain: paint</code> to the frame: without it Chrome reports the table's width as the document's, which adds a page-wide horizontal scrollbar on a phone.</li>
+  </ul>
+</div>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var screenEl = document.getElementById("screen");
+
+    /* ------------------------------------------------------------------
+       Data. The checked-in demo Story has 22 scenes and 9 characters; this
+       mock uses a larger one so the navigation problem is real. The same
+       arrays feed every layout, every state, and the measurements.
+       ------------------------------------------------------------------ */
+    var CAST = [
+      "Ada Merrick", "Alina Voss", "Ambrose Kite", "Bea Halloran", "Caleb Renn",
+      "Clara Pike", "Dario Voss", "Edith Marlow", "Elias Crane", "Fen Okonkwo",
+      "Gideon Vane", "Hana Sato", "Hugo Bell", "Iris Tann", "Jonah Reed",
+      "June Fairweather", "Lena Ostrowski", "Marcus Wren", "Nadia Kestrel",
+      "Omar Haddad", "Pia Solano", "Rosa Delgado", "Silas Mott", "Theo Ainsley"
+    ];
+
+    var SECTIONS = [
+      { label: "Act I · The Harbour" },
+      { label: "Act II · The House" },
+      { label: "Act III · The Register" },
+      { label: "Act IV · The Tide" },
+      { label: "Act V · What Remains" },
+      { label: "Ungrouped" }
+    ];
+
+    var TAG_COLORS = {
+      "Opening": ["#e4edf5", "#173f61"],
+      "Investigation": ["#f4ead3", "#6b4500"],
+      "Flashback": ["#e5f0e9", "#24573a"],
+      "Interlude": ["#ece8dd", "#4b463d"],
+      "Climax": ["#f6e3e3", "#7d1d1d"],
+      "Aftermath": ["#e4edf5", "#173f61"]
+    };
+
+    var SCENES = [
+      { name: "The Fifth Cabinet", section: 0, tags: ["Opening", "Investigation"], pov: 0, time: "11 March, evening", events: ["The first cabinet"], elements: 12, words: 2140 },
+      { name: "A Key Without a Door", section: 0, tags: ["Investigation"], pov: 4, time: "11 March, night", events: [], elements: 8, words: 1260 },
+      { name: "The Harbourmaster's Ledger", section: 0, tags: [], pov: 9, time: null, events: ["The harbour fire"], elements: 6, words: 980 },
+      { name: "Salt on the Windowsill", section: 0, tags: ["Interlude"], pov: null, time: "12 March, dawn", events: [], elements: 4, words: 610 },
+      { name: "The Long Pier", section: 0, tags: ["Investigation"], pov: 16, time: "12 March, morning", events: [], elements: 9, words: 1480 },
+      { name: "What the Tide Left", section: 0, tags: [], pov: 0, time: null, events: ["The harbour fire"], elements: 11, words: 1720 },
+      { name: "A Room of Clocks", section: 1, tags: ["Flashback"], pov: 7, time: "3 February, afternoon", events: [], elements: 7, words: 1120 },
+      { name: "Ten Minutes Late", section: 1, tags: [], pov: 13, time: null, events: [], elements: 5, words: 840 },
+      { name: "The Cartographer's Apology", section: 1, tags: ["Investigation"], pov: 21, time: "6 March, noon", events: [], elements: 8, words: 1340 },
+      { name: "Across the Flood Wall", section: 1, tags: [], pov: 2, time: null, events: ["The auction"], elements: 10, words: 1610 },
+      { name: "The Glass Harbour", section: 1, tags: ["Interlude", "Flashback"], pov: 0, time: "4 February, dusk", events: [], elements: 6, words: 990 },
+      { name: "A Name in the Register", section: 1, tags: ["Investigation"], pov: 17, time: null, events: ["The inquest"], elements: 12, words: 1890 },
+      { name: "The Cold Kitchen", section: 1, tags: [], pov: null, time: "7 March, early morning", events: [], elements: 5, words: 720 },
+      { name: "Two Sets of Footprints", section: 5, tags: [], pov: 3, time: null, events: [], elements: 7, words: 1050 },
+      { name: "The Bell at Noon", section: 2, tags: ["Investigation"], pov: 10, time: "14 March, noon", events: ["The inquest"], elements: 9, words: 1510 },
+      { name: "Under the Boardwalk", section: 2, tags: [], pov: 14, time: null, events: [], elements: 6, words: 880 },
+      { name: "The Unlisted Passenger", section: 2, tags: ["Investigation"], pov: 19, time: "14 March, evening", events: [], elements: 11, words: 1760 },
+      { name: "A Candle for the Missing", section: 2, tags: ["Interlude"], pov: null, time: "14 March, night", events: [], elements: 4, words: 520 },
+      { name: "The Locked Storeroom", section: 2, tags: [], pov: 5, time: null, events: ["The auction"], elements: 8, words: 1200 },
+      { name: "What Ada Remembered", section: 2, tags: ["Flashback"], pov: 0, time: "2 February, afternoon", events: [], elements: 10, words: 1580 },
+      { name: "The Ferryman's Price", section: 2, tags: ["Investigation"], pov: 22, time: null, events: [], elements: 7, words: 1010 },
+      { name: "A Map of Mistakes", section: 2, tags: [], pov: 11, time: "15 March, morning", events: [], elements: 9, words: 1440 },
+      { name: "The Quiet Auction", section: 3, tags: ["Climax"], pov: 6, time: "15 March, evening", events: ["The auction"], elements: 14, words: 2380 },
+      { name: "Sixteen Silver Buttons", section: 3, tags: [], pov: 15, time: null, events: [], elements: 6, words: 930 },
+      { name: "The House That Listens", section: 3, tags: ["Interlude"], pov: null, time: "15 March, night", events: [], elements: 5, words: 700 },
+      { name: "A Door Left Open", section: 3, tags: ["Investigation"], pov: 20, time: null, events: [], elements: 8, words: 1310 },
+      { name: "The Last Train to Meridian", section: 3, tags: ["Climax"], pov: 0, time: "16 March, dawn", events: [], elements: 12, words: 2010 },
+      { name: "Saltwater Arithmetic", section: 5, tags: [], pov: 8, time: null, events: [], elements: 7, words: 1080 },
+      { name: "The Witness Who Forgot", section: 4, tags: ["Investigation"], pov: 18, time: "16 March, morning", events: ["The inquest"], elements: 10, words: 1650 },
+      { name: "A Theory of Small Doors", section: 4, tags: ["Flashback"], pov: 0, time: "1 February, evening", events: [], elements: 6, words: 940 },
+      { name: "The Cabinet, Opened", section: 4, tags: ["Climax"], pov: 1, time: "16 March, noon", events: ["The first cabinet"], elements: 13, words: 2240 },
+      { name: "Everything in Its Place", section: 4, tags: [], pov: 12, time: null, events: [], elements: 8, words: 1180 },
+      { name: "The Tide Comes In", section: 4, tags: ["Aftermath"], pov: 0, time: "16 March, afternoon", events: [], elements: 9, words: 1560 },
+      { name: "A Debt in Daylight", section: 5, tags: ["Aftermath"], pov: 23, time: "17 March, morning", events: [], elements: 6, words: 870 },
+      { name: "The Fifth Cabinet, Again", section: 5, tags: ["Aftermath"], pov: 0, time: null, events: ["The first cabinet"], elements: 7, words: 1020 },
+      { name: "What Remains", section: 5, tags: ["Aftermath"], pov: null, time: "17 March, dusk", events: [], elements: 5, words: 640 }
+    ];
+
+    // A deterministic pattern, so every layout and every measurement sees the
+    // same Story: a character lives through a run of scenes rather than being
+    // scattered evenly. Codes: p recorded presence, m prose mention, b both.
+    var GRID = CAST.map(function (_, ci) {
+      return SCENES.map(function (_, si) {
+        var present = ((ci * 37 + si * 53 + ci * si * 7) % 100) < (ci === 0 ? 44 : 21);
+        var mentioned = ((ci * 29 + si * 41 + ci * si * 3) % 100) < (ci === 0 ? 25 : 12);
+        if (present && mentioned) return "b";
+        if (present) return "p";
+        if (mentioned) return "m";
+        return null;
+      });
+    });
+    // Every character belongs in the grid: the real page leaves a character out
+    // only when there is neither a presence nor a mention.
+    GRID.forEach(function (row, ci) {
+      var hasPresence = row.some(function (state) { return state === "p" || state === "b"; });
+      if (!hasPresence) {
+        var slot = (ci * 5 + 2) % SCENES.length;
+        row[slot] = row[slot] === "m" ? "b" : "p";
+      }
+    });
+
+    var STATE_TEXT = { none: "Not present", p: "Appears", m: "Mentioned", b: "Appears and is mentioned" };
+
+    function participantCount(sceneIndex) {
+      return GRID.filter(function (row) {
+        return row[sceneIndex] === "p" || row[sceneIndex] === "b";
+      }).length;
+    }
+
+    /* ------------------------------------------------------------------
+       Small DOM helpers. No innerHTML: the markup is built from the real
+       classes so the stylesheet can be judged, and text stays text.
+       ------------------------------------------------------------------ */
+    function h(tag, attrs, children) {
+      var node = document.createElement(tag);
+      if (attrs) {
+        Object.keys(attrs).forEach(function (key) {
+          var value = attrs[key];
+          if (value === null || value === undefined) return;
+          if (key === "class") node.className = value;
+          else if (key === "text") node.textContent = value;
+          else node.setAttribute(key, String(value));
+        });
+      }
+      (children || []).forEach(function (child) {
+        if (child === null || child === undefined) return;
+        node.appendChild(typeof child === "string" ? document.createTextNode(child) : child);
+      });
+      return node;
+    }
+
+    function tagBadge(name) {
+      var colors = TAG_COLORS[name] || ["#ece8dd", "#4b463d"];
+      return h("span", {
+        class: "badge rounded-pill taxonomy-tag",
+        style: "background-color: " + colors[0] + " !important; color: " + colors[1] + " !important;",
+        text: name
+      });
+    }
+
+    function mark(state) {
+      return h("span", {
+        class: "appearance-mark appearance-mark--" + (state === "present" || state === "both" ? "present" : "mention"),
+        "aria-hidden": "true"
+      });
+    }
+
+    /* ------------------------------------------------------------------
+       The two tables.
+       ------------------------------------------------------------------ */
+    function gridTable() {
+      var table = h("table", { class: "appearance-grid" }, [
+        h("caption", { class: "visually-hidden", text: "Recorded appearances and prose mentions for each character in The Fifth Cabinet, by scene in narrative order." })
+      ]);
+
+      var headRow = h("tr", null, [h("th", { scope: "col", text: "Character" })]);
+      SCENES.forEach(function (scene, si) {
+        var link = h("a", {
+          href: "#",
+          class: "appearance-grid-scene-link",
+          "aria-label": "Scene " + (si + 1) + ": " + scene.name
+        }, [
+          h("span", { class: "appearance-grid-position", text: String(si + 1) }),
+          h("span", { class: "appearance-grid-scene-print", "aria-hidden": "true", text: scene.name })
+        ]);
+        headRow.appendChild(h("th", { scope: "col", "data-col": String(si) }, [link]));
+      });
+      table.appendChild(h("thead", null, [headRow]));
+
+      var body = h("tbody");
+      GRID.forEach(function (row, ci) {
+        var tr = h("tr", { "data-row": String(ci) });
+        tr.appendChild(h("th", { scope: "row" }, [
+          h("a", { href: "#", class: "appearance-grid-character-link", text: CAST[ci] })
+        ]));
+        row.forEach(function (state, si) {
+          var cell = h("td", {
+            class: "appearance-grid-cell appearance-grid-cell--" + (state || "none"),
+            "data-col": String(si)
+          });
+          if (state === "p" || state === "b") cell.appendChild(mark("present"));
+          if (state === "m" || state === "b") cell.appendChild(mark("mention"));
+          cell.appendChild(h("span", { class: "visually-hidden", text: STATE_TEXT[state || "none"] }));
+          tr.appendChild(cell);
+        });
+        body.appendChild(tr);
+      });
+      table.appendChild(body);
+      return table;
+    }
+
+    function matrixTable() {
+      var COLUMNS = ["Scene", "Section", "Scene tags", "Point of view", "In-world time", "Events", "Elements", "Words", "Characters take part"];
+      var table = h("table", { class: "scene-matrix" }, [
+        h("caption", { class: "visually-hidden", text: "The scenes of The Fifth Cabinet in narrative order, with each scene's section, tags, point of view, in-world time, linked events, element count, word count, and participant count." })
+      ]);
+      var headRow = h("tr");
+      COLUMNS.forEach(function (label, index) {
+        var classes = index >= 6 ? "scene-matrix-count" : null;
+        headRow.appendChild(h("th", { scope: "col", class: classes, "data-col": String(index), text: label }));
+      });
+      table.appendChild(h("thead", null, [headRow]));
+
+      var body = h("tbody");
+      SCENES.forEach(function (scene, si) {
+        var tr = h("tr", { "data-row": String(si) });
+        tr.appendChild(h("th", { scope: "row" }, [
+          h("span", {
+            class: "scene-matrix-position",
+            "aria-label": "Scene " + (si + 1) + " of " + SCENES.length,
+            text: String(si + 1)
+          }),
+          h("a", { href: "#", class: "scene-matrix-scene-link", text: scene.name })
+        ]));
+
+        tr.appendChild(h("td", null, [scene.section === 5 ? "Ungrouped" : SECTIONS[scene.section].label]));
+
+        var tagsCell = h("td");
+        if (scene.tags.length) {
+          scene.tags.forEach(function (tag, index) {
+            if (index > 0) tagsCell.appendChild(document.createTextNode(" "));
+            tagsCell.appendChild(tagBadge(tag));
+          });
+        } else {
+          tagsCell.appendChild(h("span", { class: "muted", text: "No tags" }));
+        }
+        tr.appendChild(tagsCell);
+
+        tr.appendChild(h("td", null, scene.pov === null
+          ? [h("span", { class: "muted", text: "No point of view recorded" })]
+          : [CAST[scene.pov]]));
+        tr.appendChild(h("td", null, scene.time === null
+          ? [h("span", { class: "muted", text: "No in-world time recorded" })]
+          : [scene.time]));
+
+        var eventsCell = h("td");
+        if (scene.events.length) {
+          scene.events.forEach(function (event, index) {
+            if (index > 0) eventsCell.appendChild(document.createTextNode(" · "));
+            eventsCell.appendChild(h("a", { href: "#", text: event }));
+          });
+        } else {
+          eventsCell.appendChild(h("span", { class: "muted", text: "No events linked" }));
+        }
+        tr.appendChild(eventsCell);
+
+        tr.appendChild(h("td", { class: "scene-matrix-count", text: String(scene.elements) }));
+        tr.appendChild(h("td", { class: "scene-matrix-count", text: String(scene.words) }));
+        tr.appendChild(h("td", { class: "scene-matrix-count", text: String(participantCount(si)) }));
+        body.appendChild(tr);
+      });
+      table.appendChild(body);
+      return table;
+    }
+
+    /* ------------------------------------------------------------------
+       The navigator. Built only in the proposed layout.
+       ------------------------------------------------------------------ */
+    function buildToolbar(view, layout) {
+      var id = "jump-" + view + "-" + layout;
+      var select = h("select", { id: id, class: "form-select", "data-jump-select": "1" });
+      select.appendChild(h("option", { value: "start", text: "Start of the table" }));
+
+      if (view === "grid") {
+        var characters = h("optgroup", { label: "Characters (" + CAST.length + ")" });
+        CAST.forEach(function (name, index) {
+          characters.appendChild(h("option", { value: "char-" + index, text: name }));
+        });
+        select.appendChild(characters);
+      }
+
+      var scenes = h("optgroup", { label: "Scenes (" + SCENES.length + ")" });
+      SCENES.forEach(function (scene, index) {
+        scenes.appendChild(h("option", { value: "scene-" + index, text: "Scene " + (index + 1) + " · " + scene.name }));
+      });
+      select.appendChild(scenes);
+
+      var sections = h("optgroup", { label: "Sections (" + SECTIONS.length + ")" });
+      SECTIONS.forEach(function (section, index) {
+        var first = SCENES.findIndex(function (scene) { return scene.section === index; });
+        sections.appendChild(h("option", {
+          value: "section-" + index,
+          text: section.label + " · first scene " + (first + 1)
+        }));
+      });
+      select.appendChild(sections);
+
+      var counts = view === "grid"
+        ? CAST.length + " characters × " + SCENES.length + " scenes"
+        : SCENES.length + " scenes × 9 fact columns";
+
+      var status = h("p", { class: "nav-status", "data-jump-status": "1", "aria-live": "polite" });
+      status.hidden = true;
+
+      return h("div", { class: "analytics-nav-block" }, [
+        h("div", { class: "analytics-nav" }, [
+          h("div", { class: "nav-jump" }, [
+            h("label", { for: id, text: "Jump to" }),
+            select
+          ]),
+          h("div", { class: "nav-readout" }, [
+            h("p", { class: "nav-counts", text: counts }),
+            h("p", { class: "nav-hint", "data-scroll-hint": "1", text: "Scroll the table or choose a place to jump to." })
+          ])
+        ]),
+        status
+      ]);
+    }
+
+    /* ------------------------------------------------------------------
+       Page assembly.
+       ------------------------------------------------------------------ */
+    function buildPage(view, layout) {
+      var isGrid = view === "grid";
+      var page = h("main", {
+        class: "page mock-page " + (layout === "proposed" ? "layout-proposed" : "layout-current"),
+        "data-page": view + "-" + layout,
+        "data-view": view
+      });
+
+      page.appendChild(h("header", { class: "mock-head" }, [
+        h("div", null, [
+          h("div", { class: "page-eyebrow", text: "Story: The Fifth Cabinet" }),
+          h("div", { class: "page-title-row" }, [
+            h("h1", { class: "page-title", text: isGrid ? "Appearance grid" : "Scene matrix" }),
+            h("span", {
+              class: "title-count",
+              "data-title-count": "1",
+              "aria-label": isGrid ? CAST.length + " characters" : SCENES.length + " scenes",
+              text: isGrid ? String(CAST.length) : String(SCENES.length)
+            })
+          ]),
+          h("p", {
+            class: "page-description",
+            text: isGrid
+              ? "Every character in The Fifth Cabinet at once: recorded appearances and prose mentions are separate layers."
+              : "Every scene in The Fifth Cabinet at once, in the order the story tells them, with the facts already recorded about each one."
+          })
+        ])
+      ]));
+
+      var card = h("section", { class: "surface-card" });
+      if (isGrid) {
+        card.appendChild(h("h2", { text: "Legend" }));
+        card.appendChild(h("ul", { class: "appearance-grid-legend" }, [
+          h("li", null, [mark("present"), "Recorded appearance: a stored character link or a line of dialogue."]),
+          h("li", null, [mark("mention"), "Prose mention: a name written in an element. A mention is not an appearance."])
+        ]));
+      }
+      if (layout === "proposed") card.appendChild(buildToolbar(view, layout));
+
+      var frame = h("div", {
+        class: "table-frame " + (isGrid ? "appearance-grid-scroll" : "scene-matrix-scroll"),
+        role: "region",
+        tabindex: "0",
+        "aria-label": isGrid
+          ? "Scrollable appearance grid for The Fifth Cabinet."
+          : "Scrollable scene matrix for The Fifth Cabinet."
+      }, [isGrid ? gridTable() : matrixTable()]);
+
+      card.appendChild(h("div", { class: "table-shell" }, [
+        frame,
+        h("span", { class: "edge-cue edge-cue--end", "aria-hidden": "true" })
+      ]));
+      page.appendChild(card);
+
+      var empty = h("div", { class: "empty-block", hidden: "hidden" }, [
+        h("div", { class: "empty-state" }, [
+          h("span", { class: "empty-icon", "aria-hidden": "true", text: "▦" }),
+          h("h2", { class: "empty-title", text: "No scenes yet" }),
+          h("p", {
+            class: "empty-description",
+            text: isGrid ? "Add the first scene to start the grid." : "Add the first scene to start the matrix."
+          })
+        ])
+      ]);
+      empty.hidden = true;
+      page.appendChild(empty);
+
+      return page;
+    }
+
+    ["grid", "matrix"].forEach(function (view) {
+      ["current", "proposed"].forEach(function (layout) {
+        screenEl.appendChild(buildPage(view, layout));
+      });
+    });
+
+    /* ------------------------------------------------------------------
+       Review state, scroll positioning, and edge cues.
+       ------------------------------------------------------------------ */
+    var review = { layout: "current", view: "grid", state: "top", theme: "light", width: "desktop" };
+    var allowed = {
+      layout: ["current", "proposed"],
+      view: ["grid", "matrix"],
+      state: ["top", "scrolled", "jumped", "empty"],
+      theme: ["light", "dark"],
+      width: ["desktop", "phone"]
+    };
+    var params = new URLSearchParams(window.location.search);
+    Object.keys(allowed).forEach(function (key) {
+      if (allowed[key].indexOf(params.get(key)) !== -1) review[key] = params.get(key);
+    });
+
+    function activePage() {
+      return screenEl.querySelector('.mock-page[data-page="' + review.view + "-" + review.layout + '"]');
+    }
+
+    function setPressed(selector, attribute, value) {
+      document.querySelectorAll(selector).forEach(function (button) {
+        button.setAttribute("aria-pressed", String(button.getAttribute(attribute) === value));
+      });
+    }
+
+    function clearTarget(page) {
+      page.querySelectorAll(".is-target, .is-target-col").forEach(function (cell) {
+        cell.classList.remove("is-target");
+        cell.classList.remove("is-target-col");
+      });
+    }
+
+    function setStatus(page, text) {
+      var status = page.querySelector("[data-jump-status]");
+      if (!status) return;
+      status.textContent = text;
+      status.hidden = !text;
+    }
+
+    function setSelect(page, value) {
+      var select = page.querySelector("[data-jump-select]");
+      if (select) select.value = value;
+    }
+
+    function pageOffsetTop(element) {
+      return element.getBoundingClientRect().top - screenEl.getBoundingClientRect().top + screenEl.scrollTop;
+    }
+
+    function columnScroll(frame, table, column) {
+      var header = table.querySelector('thead th[data-col="' + column + '"]');
+      if (!header) return 0;
+      var nameWidth = table.querySelector("tbody th").getBoundingClientRect().width;
+      var left = header.getBoundingClientRect().left - frame.getBoundingClientRect().left + frame.scrollLeft;
+      return Math.max(0, left - nameWidth - 12);
+    }
+
+    function scrollRowIntoView(table, row) {
+      var tr = table.querySelector('tr[data-row="' + row + '"]');
+      if (!tr) return;
+      // The same offset in both layouts: the proposed header row sticks at the
+      // top of the scrollport, so the row still lands below it.
+      screenEl.scrollTop = Math.max(0, pageOffsetTop(tr) - 72);
+    }
+
+    function placeFrameTop(frame) {
+      if (review.layout !== "proposed") return;
+      var page = frame.closest(".mock-page");
+      // Keep the navigator itself in view: it is the control being judged.
+      var anchor = page.querySelector(".analytics-nav-block") || frame;
+      screenEl.scrollTop = Math.max(0, pageOffsetTop(anchor) - 16);
+    }
+
+    function markColumn(page, column) {
+      var table = page.querySelector("table");
+      table.querySelectorAll('[data-col="' + column + '"]').forEach(function (cell) {
+        cell.classList.add("is-target-col");
+      });
+    }
+
+    function markRow(page, row) {
+      var tr = page.querySelector('tr[data-row="' + row + '"]');
+      if (tr) tr.classList.add("is-target");
+    }
+
+    function updateCues(page) {
+      var frame = page.querySelector(".table-frame");
+      var shell = page.querySelector(".table-shell");
+      if (!frame || !shell) return;
+
+      var atEnd = frame.scrollLeft + frame.clientWidth >= frame.scrollWidth - 1;
+      shell.setAttribute("data-edge", atEnd ? "" : "end");
+
+      var hint = page.querySelector("[data-scroll-hint]");
+      if (!hint) return;
+
+      var frameRect = frame.getBoundingClientRect();
+      var screenRect = screenEl.getBoundingClientRect();
+      var moreColumns = 0;
+      var moreRows = 0;
+      page.querySelectorAll("thead th[data-col]").forEach(function (th) {
+        if (th.cellIndex === 0) return;
+        if (th.getBoundingClientRect().right > frameRect.right - 2) moreColumns += 1;
+      });
+      page.querySelectorAll("tbody tr[data-row]").forEach(function (tr) {
+        if (tr.getBoundingClientRect().bottom > screenRect.bottom - 2) moreRows += 1;
+      });
+
+      var parts = [];
+      if (moreColumns) {
+        var columnNoun = review.view === "grid"
+          ? (moreColumns === 1 ? " scene" : " scenes")
+          : (moreColumns === 1 ? " column" : " columns");
+        parts.push(moreColumns + " more" + columnNoun + " to the right");
+      }
+      if (moreRows) {
+        var rowNoun = review.view === "grid"
+          ? (moreRows === 1 ? " character" : " characters")
+          : (moreRows === 1 ? " scene" : " scenes");
+        parts.push(moreRows + " more" + rowNoun + " below");
+      }
+      if (!parts.length) parts.push("all of it is in view");
+
+      hint.textContent = parts.join(" · ");
+    }
+
+    function jumpTo(page, kind, index) {
+      var table = page.querySelector("table");
+      var frame = page.querySelector(".table-frame");
+      if (!table || !frame) return;
+
+      clearTarget(page);
+      placeFrameTop(frame);
+
+      if (kind === "char") {
+        markRow(page, index);
+        frame.scrollLeft = 0;
+        scrollRowIntoView(table, index);
+        setStatus(page, "Jumped to " + CAST[index] + ".");
+      }
+      if (kind === "scene") {
+        // In the grid a Scene is a column; in the matrix it is a row.
+        if (review.view === "grid") {
+          markColumn(page, index);
+          frame.scrollLeft = columnScroll(frame, table, index);
+        } else {
+          markRow(page, index);
+          scrollRowIntoView(table, index);
+        }
+        setStatus(page, "Jumped to Scene " + (index + 1) + " · " + SCENES[index].name + ".");
+      }
+      if (kind === "section") {
+        var first = SCENES.findIndex(function (scene) { return scene.section === index; });
+        if (first === -1) return;
+        if (review.view === "grid") {
+          markColumn(page, first);
+          frame.scrollLeft = columnScroll(frame, table, first);
+        } else {
+          markRow(page, first);
+          scrollRowIntoView(table, first);
+        }
+        setStatus(page, "Jumped to " + SECTIONS[index].label + " · first scene " + (first + 1) + ".");
+      }
+      updateCues(page);
+    }
+
+    function applyState(page) {
+      clearTarget(page);
+      setStatus(page, "");
+      setSelect(page, "start");
+
+      var table = page.querySelector("table");
+      var frame = page.querySelector(".table-frame");
+      screenEl.scrollTop = 0;
+      if (!table || !frame) return;
+      frame.scrollLeft = 0;
+      frame.scrollTop = 0;
+
+      if (review.state === "top") {
+        updateCues(page);
+        return;
+      }
+
+      if (review.state === "scrolled") {
+        if (review.view === "grid") {
+          frame.scrollLeft = columnScroll(frame, table, 18);
+          scrollRowIntoView(table, 13);
+        } else {
+          frame.scrollLeft = columnScroll(frame, table, 4);
+          scrollRowIntoView(table, 18);
+        }
+      }
+
+      if (review.state === "jumped") {
+        if (review.view === "grid") {
+          jumpTo(page, "scene", 22);
+          setSelect(page, "scene-22");
+        } else {
+          jumpTo(page, "scene", 28);
+          setSelect(page, "scene-28");
+        }
+        return;
+      }
+
+      updateCues(page);
+    }
+
+    function measure() {
+      if (review.state === "empty") {
+        document.querySelector("[data-measurements]").textContent =
+          "Both layouts show the same empty state, so there is no table to measure. Each view's empty state is unchanged.";
+        return;
+      }
+
+      var pages = screenEl.querySelectorAll('.mock-page[data-view="' + review.view + '"]');
+      pages.forEach(function (page) { page.style.display = "block"; });
+
+      var current = screenEl.querySelector('.mock-page[data-page="' + review.view + '-current"]');
+      var proposed = screenEl.querySelector('.mock-page[data-page="' + review.view + '-proposed"]');
+      var currentFrame = current.querySelector(".table-frame");
+      var currentTable = current.querySelector("table");
+
+      var pageStyle = window.getComputedStyle(current);
+      var contentWidth = Math.round(
+        current.clientWidth - parseFloat(pageStyle.paddingLeft) - parseFloat(pageStyle.paddingRight)
+      );
+      var tableWidth = Math.round(currentTable.getBoundingClientRect().width);
+      var tableHeight = Math.round(currentTable.getBoundingClientRect().height);
+      var regionWidth = Math.round(currentFrame.clientWidth);
+      var navHeight = Math.round(proposed.querySelector(".analytics-nav").getBoundingClientRect().height);
+      var across = (tableWidth / regionWidth).toFixed(1);
+
+      pages.forEach(function (page) { page.style.display = ""; });
+
+      document.querySelector("[data-measurements]").textContent =
+        "At " + contentWidth + " px of content width: the table is " + tableWidth + " px wide and " +
+        tableHeight + " px tall, inside a " + regionWidth + " px region — " + across +
+        " screens across — and the current page keeps only the name column at the left. The proposed " +
+        "navigator adds " + navHeight + " px above the table and keeps the header row at the top of " +
+        "the page while the table scrolls; the table itself is the same size and is not capped.";
+    }
+
+    function updateMeta() {
+      document.querySelector("[data-url]").textContent =
+        "/universes/meridian/stories/the-fifth-cabinet/" +
+        (review.view === "grid" ? "appearances" : "scene_matrix");
+      document.querySelector("[data-width-label]").textContent =
+        review.width === "phone" ? "Phone width" : "Desktop width";
+    }
+
+    function render() {
+      root.setAttribute("data-layout", review.layout);
+      root.setAttribute("data-view", review.view);
+      root.setAttribute("data-theme", review.theme);
+      root.setAttribute("data-width", review.width);
+      root.setAttribute("data-state", review.state);
+
+      setPressed("[data-set-layout]", "data-set-layout", review.layout);
+      setPressed("[data-set-view]", "data-set-view", review.view);
+      setPressed("[data-set-state]", "data-set-state", review.state);
+      setPressed("[data-set-theme]", "data-set-theme", review.theme);
+      setPressed("[data-set-width]", "data-set-width", review.width);
+
+      var page = activePage();
+      var empty = review.state === "empty";
+      page.querySelector(".surface-card").hidden = empty;
+      page.querySelector(".empty-block").hidden = !empty;
+      // The real page header counts what the view holds; an empty Story holds 0.
+      var titleCount = empty ? 0 : (review.view === "grid" ? CAST.length : SCENES.length);
+      var titleBadge = page.querySelector("[data-title-count]");
+      titleBadge.textContent = String(titleCount);
+      titleBadge.setAttribute("aria-label",
+        titleCount + " " + (review.view === "grid"
+          ? (titleCount === 1 ? "character" : "characters")
+          : (titleCount === 1 ? "scene" : "scenes")));
+
+      applyState(page);
+      measure();
+      updateMeta();
+
+      try {
+        window.history.replaceState(
+          null, "",
+          "?layout=" + review.layout + "&view=" + review.view + "&state=" + review.state +
+          "&theme=" + review.theme + "&width=" + review.width
+        );
+      } catch (error) {
+        // A local file opened without a server can refuse history changes. The
+        // page still works; the address simply does not record the review state.
+      }
+    }
+
+    /* ------------------------------------------------------------------
+       Wiring.
+       ------------------------------------------------------------------ */
+    document.querySelectorAll("[data-set-layout]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        review.layout = button.getAttribute("data-set-layout");
+        render();
+      });
+    });
+    document.querySelectorAll("[data-set-view]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        review.view = button.getAttribute("data-set-view");
+        render();
+      });
+    });
+    document.querySelectorAll("[data-set-state]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        review.state = button.getAttribute("data-set-state");
+        render();
+      });
+    });
+    document.querySelectorAll("[data-set-theme]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        review.theme = button.getAttribute("data-set-theme");
+        render();
+      });
+    });
+    document.querySelectorAll("[data-set-width]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        review.width = button.getAttribute("data-set-width");
+        render();
+      });
+    });
+
+    // A reader's own jump is live, and it does not change the review state: the
+    // prototype keeps showing the same layout and the same table.
+    screenEl.addEventListener("change", function (event) {
+      var select = event.target.closest("[data-jump-select]");
+      if (!select) return;
+      var page = select.closest(".mock-page");
+      var value = select.value;
+      if (value === "start") {
+        clearTarget(page);
+        setStatus(page, "");
+        screenEl.scrollTop = 0;
+        var frame = page.querySelector(".table-frame");
+        frame.scrollLeft = 0;
+        frame.scrollTop = 0;
+        updateCues(page);
+        return;
+      }
+      var parts = value.split("-");
+      jumpTo(page, parts[0], parseInt(parts[1], 10));
+    });
+
+    screenEl.addEventListener("scroll", function () {
+      updateCues(activePage());
+    });
+    screenEl.addEventListener("scroll", function (event) {
+      var frame = event.target.closest(".table-frame");
+      if (frame) updateCues(frame.closest(".mock-page"));
+    }, true);
+
+    // Links are mock links: they must not navigate or throw the mock window.
+    document.addEventListener("click", function (event) {
+      if (event.target.closest("a")) event.preventDefault();
+    });
+
+    render();
+  })();
+</script>
+</body>
+</html>

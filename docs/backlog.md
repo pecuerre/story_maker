@@ -212,15 +212,6 @@ The main opportunity is to make the next task easier to find and reduce competin
 losing the information writers need. Priorities are suggested, not commitments; evaluate each item on
 its own alongside the browser baseline follow-ups.
 
-85. **Help readers navigate large analytics views.**
-
-   The [Appearance grid](../app/views/appearances/show.html.erb) and
-   [Scene matrix](../app/views/scene_matrices/show.html.erb) already have accessible tables and
-   scrollable regions, but wide Stories can require substantial horizontal exploration. Test visible
-   scroll cues and a way to narrow or jump to a Character, Scene, or Section. Decide whether a narrowed
-   view should share the list's filters; keep the full-table equivalent, explicit layer meanings, and
-   print behavior. Assess with realistic data before choosing a control.
-
 100. **Review the linked row names and row menus with a screen reader.**
 
    The owner's reader check confirmed that writers click the record name, and accepted the dark-theme

@@ -1,0 +1,159 @@
+// The navigator above the Appearance grid and the Scene matrix. The two tables
+// keep their own layout; this file paints the shared control, the live readout,
+// the scroll cue, and the mark a jump leaves on its target.
+.analytics-nav {
+  align-items: flex-end;
+  border-bottom: 1px solid var(--bs-border-color);
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem 1.25rem;
+  justify-content: space-between;
+  margin-bottom: .75rem;
+  padding-bottom: .75rem;
+}
+
+.analytics-nav-jump {
+  display: flex;
+  flex: 1 1 22rem;
+  flex-direction: column;
+  gap: .1875rem;
+  min-width: 0;
+}
+
+.analytics-nav-jump .form-label {
+  margin-bottom: 0;
+}
+
+.analytics-nav-select {
+  max-width: 26rem;
+}
+
+.analytics-nav-readout {
+  flex: 0 1 auto;
+  min-width: 0;
+  text-align: right;
+}
+
+// The totals are the page's counts; the hint under them is what is outside the
+// frame at this scroll position, which the controller keeps current.
+.analytics-nav-summary {
+  font-size: .8125rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  margin: 0;
+}
+
+.analytics-nav-hint {
+  color: var(--bs-secondary-color);
+  font-size: .71875rem;
+  font-variant-numeric: tabular-nums;
+  margin: .0625rem 0 0;
+}
+
+.analytics-nav-status {
+  background: var(--um-primary-soft);
+  border-left: 2px solid var(--bs-primary);
+  font-size: .75rem;
+  line-height: 1.45;
+  margin: 0 0 .625rem;
+  padding: .3125rem .5625rem;
+}
+
+// The frame scrolls sideways; this gradient says so and disappears at the last
+// column. It is decoration for a sighted pointer reader, so it is hidden from
+// assistive technology by the markup and it never takes a click.
+.analytics-table-shell {
+  position: relative;
+}
+
+.analytics-scroll-cue {
+  background: linear-gradient(to left, var(--um-scroll-cue), transparent);
+  border-radius: 0 var(--bs-border-radius) var(--bs-border-radius) 0;
+  bottom: 0;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  right: 0;
+  top: 0;
+  transition: opacity .12s linear;
+  width: 2.125rem;
+  z-index: 5;
+}
+
+.analytics-table-shell[data-edge="end"] .analytics-scroll-cue {
+  opacity: 1;
+}
+
+// A jump tints the whole row it found. The hover variant is repeated because a
+// row under the pointer would otherwise take its hover paint back.
+.appearance-grid tbody tr.is-jump-target > *,
+.appearance-grid tbody tr.is-jump-target:hover > *,
+.scene-matrix tbody tr.is-jump-target > *,
+.scene-matrix tbody tr.is-jump-target:hover > * {
+  background: var(--um-primary-soft);
+}
+
+// A Scene is a column in the grid, so its mark is a pair of edges rather than a
+// tint across every cell: the two marks in a cell stay as legible as they were.
+.appearance-grid .is-jump-target-column {
+  box-shadow: inset 2px 0 0 var(--bs-primary), inset -2px 0 0 var(--bs-primary);
+}
+
+.appearance-grid thead th.is-jump-target-column {
+  background: var(--um-primary-soft);
+  color: var(--bs-body-color);
+}
+
+.appearance-grid thead th.is-jump-target-column .appearance-grid-position {
+  background: var(--bs-primary);
+  border-color: var(--bs-primary);
+  color: var(--um-on-primary);
+}
+
+@media (max-width: 767.98px) {
+  .analytics-nav {
+    align-items: stretch;
+  }
+
+  .analytics-nav-jump {
+    flex-basis: 100%;
+  }
+
+  .analytics-nav-select {
+    max-width: none;
+  }
+
+  .analytics-nav-readout {
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .analytics-scroll-cue {
+    transition: none;
+  }
+}
+
+// Paper has no scroll position and nothing to choose, so the navigator, its
+// status, the cue, and the mark a jump left behind all go. The table prints as
+// the whole Story, exactly as it did before the navigator existed.
+@media print {
+  .analytics-nav,
+  .analytics-nav-status,
+  .analytics-scroll-cue {
+    display: none;
+  }
+
+  .appearance-grid tr.is-jump-target > *,
+  .scene-matrix tr.is-jump-target > * {
+    background: transparent;
+  }
+
+  .appearance-grid .is-jump-target-column {
+    box-shadow: none;
+  }
+
+  .appearance-grid thead th.is-jump-target-column {
+    background: transparent;
+  }
+}

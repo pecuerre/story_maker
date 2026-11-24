@@ -18,7 +18,9 @@
     description: t("appearances.empty.no_characters_description"),
     icon: "table" %>
 <% else %>
-  <section class="surface-card p-3 p-md-4" aria-labelledby="appearance-grid-legend-title">
+  <section class="surface-card p-3 p-md-4" aria-labelledby="appearance-grid-legend-title"
+    data-controller="analytics-navigation"
+    data-analytics-navigation-view-value="grid">
     <h2 class="h5" id="appearance-grid-legend-title"><%= t("appearances.legend.title") %></h2>
     <ul class="appearance-grid-legend list-inline mb-3">
       <li class="list-inline-item">
@@ -31,57 +33,71 @@
       </li>
     </ul>
 
-    <div class="appearance-grid-scroll" role="region" tabindex="0"
-      aria-label="<%= t("appearances.scroll_label", story: @story.name) %>">
-      <table class="appearance-grid">
-        <caption class="visually-hidden"><%= t("appearances.caption", story: @story.name) %></caption>
-        <thead>
-          <tr>
-            <th scope="col"><%= t("appearances.character_column") %></th>
-            <% @grid.scenes.each do |scene| %>
-              <th scope="col">
-              <%= link_to universe_story_scene_path(story_id: @story, id: scene),
-                class: "appearance-grid-scene-link",
-                aria: { label: t("appearances.scene_link", position: scene.position + 1, name: scene.name) },
-                data: {
-                  controller: "popover",
-                  popover_content_value: appearance_scene_popover_body(scene, @section_paths),
-                  popover_placement_value: "bottom",
-                  bs_trigger: "hover focus",
-                  bs_custom_class: "custom-popover appearance-grid-popover"
-                } do %>
-                <span class="appearance-grid-position"><%= scene.position + 1 %></span>
-                <%# The name is kept for paper: a popover has no print equivalent,
-                    and a printed grid with bare numbers could not be read. %>
-                <span class="appearance-grid-scene-print" aria-hidden="true"><%= scene.name %></span>
-              <% end %>
-            </th>
-            <% end %>
-          </tr>
-        </thead>
-        <tbody>
-          <% @grid.characters.each do |character| %>
+    <%= render "shared/analytics_navigator",
+      jump_id: "appearance_grid_jump",
+      characters: @grid.characters,
+      scenes: @grid.scenes,
+      sections: analytics_jump_sections(@grid.scenes, @section_paths),
+      summary: t("appearances.jump_summary",
+        characters: count_with_label(@grid.characters.size, "character"),
+        scenes: count_with_label(@grid.scenes.size, "scene")) %>
+
+    <div class="analytics-table-shell" data-analytics-navigation-target="shell">
+      <div class="appearance-grid-scroll" role="region" tabindex="0"
+        aria-label="<%= t("appearances.scroll_label", story: @story.name) %>"
+        data-analytics-navigation-target="frame">
+        <table class="appearance-grid" data-analytics-navigation-target="table">
+          <caption class="visually-hidden"><%= t("appearances.caption", story: @story.name) %></caption>
+          <thead>
             <tr>
-              <th scope="row">
-                <%= link_to character.name, universe_character_path(universe_slug: Current.universe.slug, id: character),
-                  class: "appearance-grid-character-link" %>
-              </th>
+              <th scope="col"><%= t("appearances.character_column") %></th>
               <% @grid.scenes.each do |scene| %>
-                <% state = @grid.state_for(character, scene) %>
-                <td class="appearance-grid-cell appearance-grid-cell--<%= state %>">
-                  <% if state == :present || state == :both %>
-                    <span class="appearance-mark appearance-mark--present" aria-hidden="true"></span>
-                  <% end %>
-                  <% if state == :mention || state == :both %>
-                    <span class="appearance-mark appearance-mark--mention" aria-hidden="true"></span>
-                  <% end %>
-                  <span class="visually-hidden"><%= t("appearances.states.#{state}") %></span>
-                </td>
+                <th scope="col" data-jump-column="<%= scene.id %>">
+                <%= link_to universe_story_scene_path(story_id: @story, id: scene),
+                  class: "appearance-grid-scene-link",
+                  aria: { label: t("appearances.scene_link", position: scene.position + 1, name: scene.name) },
+                  data: {
+                    controller: "popover",
+                    popover_content_value: appearance_scene_popover_body(scene, @section_paths),
+                    popover_placement_value: "bottom",
+                    bs_trigger: "hover focus",
+                    bs_custom_class: "custom-popover appearance-grid-popover"
+                  } do %>
+                  <span class="appearance-grid-position"><%= scene.position + 1 %></span>
+                  <%# The name is kept for paper: a popover has no print equivalent,
+                      and a printed grid with bare numbers could not be read. %>
+                  <span class="appearance-grid-scene-print" aria-hidden="true"><%= scene.name %></span>
+                <% end %>
+              </th>
               <% end %>
             </tr>
-          <% end %>
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            <% @grid.characters.each do |character| %>
+              <tr data-jump-row="<%= character.id %>">
+                <th scope="row">
+                  <%= link_to character.name, universe_character_path(universe_slug: Current.universe.slug, id: character),
+                    class: "appearance-grid-character-link" %>
+                </th>
+                <% @grid.scenes.each do |scene| %>
+                  <% state = @grid.state_for(character, scene) %>
+                  <td class="appearance-grid-cell appearance-grid-cell--<%= state %>"
+                    data-jump-column="<%= scene.id %>">
+                    <% if state == :present || state == :both %>
+                      <span class="appearance-mark appearance-mark--present" aria-hidden="true"></span>
+                    <% end %>
+                    <% if state == :mention || state == :both %>
+                      <span class="appearance-mark appearance-mark--mention" aria-hidden="true"></span>
+                    <% end %>
+                    <span class="visually-hidden"><%= t("appearances.states.#{state}") %></span>
+                  </td>
+                <% end %>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+      <span class="analytics-scroll-cue" aria-hidden="true"></span>
     </div>
   </section>
 <% end %>

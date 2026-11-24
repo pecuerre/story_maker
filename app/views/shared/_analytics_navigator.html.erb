@@ -1,0 +1,70 @@
+<%# The navigator shared by the Appearance grid and the Scene matrix.
+    It is a read: a plain select with no form, no mutation, and no URL state.
+    The server renders every option and the counts beside it; the
+    `analytics-navigation` controller only scrolls, marks the target, and fills
+    the live readout as the table moves.
+
+    `characters` is passed only by the grid, where a Character is a row. Both
+    views pass `scenes`; the matrix's rows are Scenes, so the same options jump
+    to a row there and to a column in the grid. `sections` carries the first
+    Scene of each group, because a Section is not on the page itself. %>
+<% characters = local_assigns.fetch(:characters, []) %>
+<% sections = local_assigns.fetch(:sections, []) %>
+
+<%# A select that cannot jump is worse than no select. Every option, the
+    readout, and the target mark are built by the controller, so without
+    JavaScript the page is the same whole Story it was before the navigator. %>
+<noscript>
+  <style>.analytics-nav, .analytics-nav-status, .analytics-scroll-cue { display: none; }</style>
+</noscript>
+
+<div class="analytics-nav">
+  <div class="analytics-nav-jump">
+    <label class="form-label" for="<%= jump_id %>"><%= t("analytics_navigation.jump_label") %></label>
+    <select class="form-select analytics-nav-select" id="<%= jump_id %>"
+      data-analytics-navigation-target="select"
+      data-action="change->analytics-navigation#jump">
+      <option value="start"><%= t("analytics_navigation.start") %></option>
+
+      <% if characters.any? %>
+        <optgroup label="<%= t("analytics_navigation.characters_group", count: characters.size) %>">
+          <% characters.each do |character| %>
+            <option value="character-<%= character.id %>"
+              data-jump-kind="character"
+              data-jump-id="<%= character.id %>"
+              data-jump-name="<%= character.name %>"><%= character.name %></option>
+          <% end %>
+        </optgroup>
+      <% end %>
+
+      <optgroup label="<%= t("analytics_navigation.scenes_group", count: scenes.size) %>">
+        <% scenes.each do |scene| %>
+          <option value="scene-<%= scene.id %>"
+            data-jump-kind="scene"
+            data-jump-id="<%= scene.id %>"
+            data-jump-name="<%= scene.name %>"
+            data-jump-position="<%= scene.position + 1 %>"><%= t("analytics_navigation.scene_option", position: scene.position + 1, name: scene.name) %></option>
+        <% end %>
+      </optgroup>
+
+      <% if sections.any? %>
+        <optgroup label="<%= t("analytics_navigation.sections_group") %>">
+          <% sections.each do |entry| %>
+            <option value="section-<%= entry[:section_id] || "ungrouped" %>"
+              data-jump-kind="section"
+              data-jump-id="<%= entry[:scene].id %>"
+              data-jump-position="<%= entry[:scene].position + 1 %>"
+              data-jump-section="<%= entry[:label] %>"><%= t("analytics_navigation.section_option", section: entry[:label], position: entry[:scene].position + 1) %></option>
+          <% end %>
+        </optgroup>
+      <% end %>
+    </select>
+  </div>
+
+  <div class="analytics-nav-readout">
+    <p class="analytics-nav-summary"><%= summary %></p>
+    <p class="analytics-nav-hint" data-analytics-navigation-target="hint"></p>
+  </div>
+</div>
+
+<p class="analytics-nav-status" data-analytics-navigation-target="status" role="status" aria-live="polite" hidden></p>

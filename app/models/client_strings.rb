@@ -156,9 +156,24 @@ module ClientStrings
     scenes.move.up
   ].freeze
 
+  # The keys the analytics navigator reads: what is still outside the frame, and
+  # the sentence it announces after a jump. The counts, option labels, and totals
+  # are server-rendered and do not travel here.
+  ANALYTICS_NAVIGATION = %w[
+    analytics_navigation.all_in_view
+    analytics_navigation.jumped_character
+    analytics_navigation.jumped_scene
+    analytics_navigation.jumped_section
+    analytics_navigation.more_characters_below
+    analytics_navigation.more_columns_right
+    analytics_navigation.more_scenes_below
+    analytics_navigation.more_scenes_right
+  ].freeze
+
   # Every key any shipped controller reads, deduplicated and sorted so a diff is
-  # a diff of the set rather than of the order four lists happen to be in.
-  KEYS = (TAXONOMY_TREE + PHOTO_CROP + MODAL_FORM + SEARCH + SCENE_TURNS).uniq.sort.freeze
+  # a diff of the set rather than of the order the lists happen to be in.
+  KEYS = (TAXONOMY_TREE + PHOTO_CROP + MODAL_FORM + SEARCH + SCENE_TURNS + ANALYTICS_NAVIGATION)
+    .uniq.sort.freeze
 
   # The record types whose `base` error the flat-list modal reads as a sentence.
   #

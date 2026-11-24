@@ -3432,6 +3432,39 @@ en:
       title: "No scenes yet"
       writable_description: "Add the first scene to start the matrix."
       read_only_description: "This story has no scenes to show yet."
+    jump_summary: "%{scenes} × %{columns}"
+    jump_fact_columns:
+      one: "%{count} fact column"
+      other: "%{count} fact columns"
+
+  # The navigator shared by the Appearance grid and the Scene matrix. Every
+  # option and the totals are rendered by the server; the hint and the jump
+  # status are composed in the browser from these keys, so they travel with the
+  # client-strings blob.
+  analytics_navigation:
+    jump_label: "Jump to"
+    start: "Start of the table"
+    characters_group: "Characters (%{count})"
+    scenes_group: "Scenes (%{count})"
+    sections_group: "Sections"
+    scene_option: "Scene %{position} · %{name}"
+    section_option: "%{section} · first scene %{position}"
+    more_scenes_right:
+      one: "%{count} more scene to the right"
+      other: "%{count} more scenes to the right"
+    more_columns_right:
+      one: "%{count} more column to the right"
+      other: "%{count} more columns to the right"
+    more_characters_below:
+      one: "%{count} more character below"
+      other: "%{count} more characters below"
+    more_scenes_below:
+      one: "%{count} more scene below"
+      other: "%{count} more scenes below"
+    all_in_view: "All of it is in view."
+    jumped_character: "Jumped to %{name}."
+    jumped_scene: "Jumped to Scene %{position} · %{name}."
+    jumped_section: "Jumped to %{section} · first scene %{position}."
 
   # The read-only Story-wide appearance grid. Recorded presence and prose
   # mentions are two layers drawn with different marks, never one merged state;
@@ -3445,6 +3478,7 @@ en:
     character_column: "Character"
     scene_link: "Scene %{position}: %{name}"
     scene_popover_scene: "Scene: (%{position}) %{name}"
+    jump_summary: "%{characters} × %{scenes}"
     legend:
       title: "Legend"
       present: "Recorded appearance: a stored character link or a line of dialogue."

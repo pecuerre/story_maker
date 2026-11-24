@@ -80,6 +80,38 @@ class AppearancesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".appearance-grid thead .appearance-grid-scene-print", text: "First scene", count: 1
   end
 
+  test "the grid offers a jump control over its characters, scenes, and sections" do
+    get appearances_path
+
+    assert_response :success
+    assert_select "section[data-controller='analytics-navigation'][data-analytics-navigation-view-value='grid']"
+    assert_select ".analytics-nav-summary", text: "3 characters × 2 scenes"
+    assert_select ".analytics-table-shell .analytics-scroll-cue", count: 1
+    assert_select "table.appearance-grid[data-analytics-navigation-target='table']"
+    assert_select ".appearance-grid-scroll[data-analytics-navigation-target='frame']"
+
+    assert_select "#appearance_grid_jump" do
+      assert_select "optgroup[label=?]", "Characters (3)" do
+        assert_select "option[data-jump-kind='character']", count: 3
+        assert_select "option[value=?]", "character-#{@mira.id}", text: "Mira"
+      end
+      assert_select "optgroup[label=?]", "Scenes (2)" do
+        assert_select "option[value=?]", "scene-#{@first.id}", text: "Scene 1 · First scene"
+      end
+      assert_select "optgroup[label=?]", "Sections" do
+        # The child Section holds the first Scene; the parent holds none of its
+        # own, and Ungrouped is the group that is not a Section.
+        assert_select "option[value=?]",
+          "section-#{@sequence.id}", text: "Act One / The Long Night · first scene 1"
+        assert_select "option[value='section-ungrouped']", text: "Ungrouped · first scene 2"
+      end
+    end
+
+    assert_select "th[data-jump-column=?]", @first.id
+    assert_select "td[data-jump-column=?]", @first.id
+    assert_select "tr[data-jump-row=?]", @mira.id
+  end
+
   test "the grid is read-only" do
     get appearances_path
 
@@ -87,15 +119,20 @@ class AppearancesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".appearance-grid form", count: 0
     assert_select ".appearance-grid button", count: 0
     assert_select ".appearance-grid input", count: 0
+    # The jump control is a read: a select, not a form, and it changes nothing
+    # on the server.
+    assert_select ".analytics-nav select", count: 1
+    assert_select ".analytics-nav form", count: 0
   end
 
-  test "a guest can read the grid of a public universe" do
+  test "a guest can read the grid and its jump control of a public universe" do
     sign_out
 
     get appearances_path
 
     assert_response :success
     assert_select ".appearance-grid", count: 1
+    assert_select ".analytics-nav select", count: 1
   end
 
   test "a story with no scenes gets the empty state rather than an empty table" do
@@ -105,6 +142,7 @@ class AppearancesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select ".empty-title", text: "No scenes yet"
     assert_select ".appearance-grid", count: 0
+    assert_select ".analytics-nav", count: 0
   end
 
   test "a story with scenes but no presence or mentions gets the no-character empty state" do
@@ -115,6 +153,7 @@ class AppearancesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select ".empty-title", text: "No characters appear or are mentioned in Bare story yet"
     assert_select ".appearance-grid", count: 0
+    assert_select ".analytics-nav", count: 0
   end
 
   test "the story overview offers the grid" do

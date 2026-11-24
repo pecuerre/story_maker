@@ -8,6 +8,13 @@
   border-radius: var(--bs-border-radius);
   max-width: 100%;
   overflow-x: auto;
+  // The same reason as the appearance grid's frame: `clip` keeps this element
+  // from becoming the vertical scrollport, so the header row can stick below the
+  // fixed navbar while the page scrolls. `contain: paint` keeps the table's
+  // width from widening the document, which the same combination otherwise does
+  // in Chrome. Without support the header scrolls and the table is unchanged.
+  overflow-y: clip;
+  contain: paint;
   overscroll-behavior-inline: contain;
 }
 
@@ -36,12 +43,17 @@
   border-bottom: 0;
 }
 
+// The header row stays below the fixed navbar while the page scrolls, so a
+// count is always read with the header that names it.
 .scene-matrix thead th {
   background: var(--bs-tertiary-bg);
   color: var(--bs-secondary-color);
   font-size: .75rem;
   font-weight: 600;
+  position: sticky;
+  top: var(--um-navbar-height);
   white-space: nowrap;
+  z-index: 2;
 }
 
 // The Scene column stays at the left edge while the fact columns scroll.
@@ -60,7 +72,7 @@
 
 .scene-matrix thead th:first-child {
   background: var(--bs-tertiary-bg);
-  z-index: 2;
+  z-index: 4;
 }
 
 .scene-matrix tbody tr:hover th,
@@ -105,6 +117,7 @@
 @media print {
   .scene-matrix-scroll {
     border-color: #000;
+    contain: none;
     overflow: visible;
   }
 
@@ -117,6 +130,8 @@
     padding: .2rem .3rem;
   }
 
+  // Paper has no fixed navbar and no scrollport: every sticky offset is reset.
+  .scene-matrix thead th,
   .scene-matrix thead th:first-child,
   .scene-matrix tbody th {
     background: transparent;

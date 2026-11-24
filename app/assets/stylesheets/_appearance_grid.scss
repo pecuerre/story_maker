@@ -21,6 +21,18 @@
   border-radius: var(--bs-border-radius);
   max-width: 100%;
   overflow-x: auto;
+  // `clip` deliberately does not make this element the vertical scrollport.
+  // The page scrolls the table, so the header row can stick below the fixed
+  // navbar while the Character column sticks to the frame's left edge. A
+  // browser without `clip` falls back to a scrolling frame and simply loses the
+  // sticky header, leaving every row and column in place.
+  overflow-y: clip;
+  // Chrome otherwise reports the table's width as the document's scrollable
+  // width when the vertical axis is `clip`, which adds a page-wide horizontal
+  // scrollbar on a phone. Paint containment keeps that overflow inside the
+  // frame without turning it into a vertical scrollport, so the sticky header
+  // still works.
+  contain: paint;
   overscroll-behavior-inline: contain;
 }
 
@@ -48,6 +60,9 @@
   border-bottom: 0;
 }
 
+// The header row stays below the fixed navbar while the page scrolls, so a cell
+// always has its Scene number. The two sticky edges meet at the corner: the
+// header row above the body rows, the Character column above the cells.
 .appearance-grid thead th {
   background: var(--bs-tertiary-bg);
   color: var(--bs-secondary-color);
@@ -55,18 +70,22 @@
   font-weight: 600;
   min-width: 3rem;
   padding-inline: .35rem;
+  position: sticky;
+  top: var(--um-navbar-height);
   vertical-align: bottom;
   white-space: normal;
+  z-index: 2;
 }
 
-// The corner stays put with the Character column while the Scene columns scroll.
+// The corner stays put with the Character column while the Scene columns scroll,
+// and above both frozen edges while the page scrolls.
 .appearance-grid thead th:first-child {
   background: var(--bs-tertiary-bg);
   left: 0;
   min-width: 11rem;
   position: sticky;
   text-align: left;
-  z-index: 2;
+  z-index: 4;
 }
 
 .appearance-grid tbody th {
@@ -175,6 +194,7 @@
 @media print {
   .appearance-grid-scroll {
     border-color: #000;
+    contain: none;
     overflow: visible;
   }
 
@@ -199,9 +219,13 @@
     padding: .2rem .3rem;
   }
 
+  // Paper has no fixed navbar and no scrollport: every sticky offset is reset so
+  // no cell is painted twice or left behind at the page edge.
+  .appearance-grid thead th,
   .appearance-grid thead th:first-child,
   .appearance-grid tbody th {
     background: transparent;
+    position: static;
   }
 
   .appearance-grid tr {

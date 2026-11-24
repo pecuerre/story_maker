@@ -698,15 +698,19 @@ The matrix's rows, columns, and read-only contract are in
 
 - A real `<table>` inside a `.scene-matrix-scroll` region with `tabindex="0"` and an accessible name.
   The Scene column is sticky at the left and carries the same 1-based bordered position pill the
-  Scenes list uses; the fact columns wrap rather than forcing the page wider.
+  Scenes list uses; the fact columns wrap rather than forcing the page wider. The grid's
+  `overflow-y: clip` and `contain: paint` frame keeps the header row below the navbar while the page
+  scrolls.
 - The Scene title opens Scene Details and each linked Event opens its own page. The three count
   columns are plain right-aligned numbers under headers that name what they count, so a figure is
   never a bare number without its subject.
 - An absent fact is secondary-colored words — **No tags**, **No point of view recorded**, **No
   in-world time recorded**, **No events linked** — never an empty cell. Tag badges keep their taxonomy
   colors.
-- The page adds no buttons, forms, or hover actions. Print removes the sticky offset, avoids breaking
-  a row across pages, and shrinks the type, so a Story can be read on paper as well as on screen.
+- The page adds no buttons, forms, or hover actions. It carries the grid's `.analytics-nav`,
+  `.analytics-scroll-cue`, and row tint; only the live readout's nouns change (fact columns and
+  Scenes). Print removes the sticky offset and those additions, avoids breaking a row across pages,
+  and shrinks the type, so a Story can be read on paper as well as on screen.
 
 ### Appearance grid
 
@@ -714,13 +718,20 @@ The grid's rows, layers, and read-only contract are in
 [features/appearances.md](features/appearances.md); the painted shape:
 
 - A real `<table>` inside a `.appearance-grid-scroll` region with `tabindex="0"` and an accessible
-  name, exactly as the Map's scroll region is reachable. The Character column is sticky at the left;
-  Scene headers keep their `(position, id)` order and are the position pill alone, so a column is as
-  narrow as its cell. Pointing at or focusing a pill opens the shared `custom-popover` with no title:
-  each Section level from the root on its own line, then `Scene: (N) name`, and
-  `.appearance-grid-popover .popover-body` uses `white-space: pre-line` so the server's newlines are
-  the line breaks. The pill is the link to Scene Details, and its accessible name is the whole Scene
-  sentence.
+  name, exactly as the Map's scroll region is reachable. `overflow-y: clip` and `contain: paint` keep
+  the frame a sideways scrollport, so the header row sticks below the fixed navbar while the page
+  scrolls and the Character column stays at the left. Scene headers keep their `(position, id)` order
+  and are the position pill alone, so a column is as narrow as its cell. Pointing at or focusing a
+  pill opens the shared `custom-popover` with no title: each Section level from the root on its own
+  line, then `Scene: (N) name`, and `.appearance-grid-popover .popover-body` uses
+  `white-space: pre-line` so the server's newlines are the line breaks. The pill is the link to Scene
+  Details, and its accessible name is the whole Scene sentence.
+- `.analytics-nav` above the table holds the **Jump to** select, the totals, and the live readout;
+  `.analytics-nav-status` sits under it with a primary-soft fill and a primary left rule and is
+  `role="status"`. `.analytics-scroll-cue` is a 2.125rem gradient on the frame's right edge, shown
+  only while `data-edge="end"`; it is a tint of `--um-scroll-cue`, which has a light and a dark value.
+  A jump tints a row with `--um-primary-soft`, or draws a pair of primary edges around a Scene column
+  and fills its position pill, so the marks themselves are never repainted.
 - A recorded appearance is `.appearance-mark--present`, a filled square. A prose mention is
   `.appearance-mark--mention`, a dashed outline. A cell can hold both marks, and they always sit side
   by side rather than stacking in a narrow column; the legend names the two layers rather than
@@ -728,9 +739,10 @@ The grid's rows, layers, and read-only contract are in
 - The legend sits above the table, outside the scroll region, and carries the sentence that a mention
   is not an appearance. Empty cells have a visually hidden **Not present** label; the table has a
   caption, column headers, and row headers for keyboard and screen-reader navigation.
-- Print removes the sticky offsets, keeps the marks as black fill and black dashes, and avoids
-  breaking a row across pages. A popover has no print equivalent, so the printed header restores the
-  Scene name under its position. The grid adds no buttons or forms; its one hover affordance is the
+- Print removes the sticky offsets, the navigator, its status, the cue, and the jump tint; keeps the
+  marks as black fill and black dashes; and avoids breaking a row across pages. A popover has no print
+  equivalent, so the printed header restores the Scene name under its position. The grid table adds no
+  buttons or forms; the navigator above it is a read-only select, and its one hover affordance is the
   header popover, which only repeats the Scene's own facts.
 
 ### Scenes-per-character chart
@@ -806,7 +818,10 @@ the shell's rails, breakpoints, drawers, and 200% zoom. The
 where the states are a selected story, no story, and a guest. The
 [export-scope comparison](prototypes/export_scope_prototype.html) applies it to two downloadable
 outputs on one page, where the states are the three printable scopes and the question is which output
-a button produces.
+a button produces. The
+[analytics-navigation comparison](prototypes/analytics_navigation_prototype.html) applies it to two
+read-only tables of the same Story, where the states are the start, a scrolled position, a jump, and
+the empty Story.
 
 - Copy the built values from `_theme.scss` and the real view markup. A prototype is a hand-built
   mock, not a running Rails page, but it must not introduce a second palette or a simplified

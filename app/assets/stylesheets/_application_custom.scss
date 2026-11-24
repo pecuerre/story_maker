@@ -27,6 +27,10 @@
   --um-row-hover: #faf7f0;
   --um-surface-veil: rgba(255, 253, 248, .62);
   --um-tag-badge-border: rgba(30, 29, 26, .16);
+  // The analytics tables' right-edge cue. It is a tint of the page's ink rather
+  // than a surface color, so it reads as content continuing under the edge in
+  // both themes.
+  --um-scroll-cue: rgba(30, 29, 26, .16);
   --um-control-border: #8c8371;
   --bs-card-bg: #fffdf8;
   // Sidebar scopes: the universe context/Bible, the current story/workspace, and the
@@ -80,6 +84,7 @@
   --um-row-hover: #242019;
   --um-surface-veil: rgba(30, 28, 24, .62);
   --um-tag-badge-border: rgba(236, 231, 220, .18);
+  --um-scroll-cue: rgba(236, 231, 220, .16);
   --um-control-border: #8b8272;
   --bs-card-bg: #1e1c18;
   --um-scope-universe: #9db7dd;

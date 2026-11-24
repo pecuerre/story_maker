@@ -75,6 +75,34 @@ class SceneMatricesControllerTest < ActionDispatch::IntegrationTest
       text: "The beginning - 2026-09-11 09:00"
   end
 
+  test "the matrix offers a jump control over its scenes and sections" do
+    get matrix_path
+
+    assert_response :success
+    assert_select "section[data-controller='analytics-navigation'][data-analytics-navigation-view-value='matrix']"
+    assert_select ".analytics-nav-summary", text: "3 scenes × 8 fact columns"
+    assert_select ".analytics-table-shell .analytics-scroll-cue", count: 1
+    assert_select "table.scene-matrix[data-analytics-navigation-target='table']"
+    assert_select ".scene-matrix-scroll[data-analytics-navigation-target='frame']"
+
+    assert_select "#scene_matrix_jump" do
+      assert_select "optgroup[label=?]", "Characters (3)", count: 0
+      assert_select "optgroup[label=?]", "Scenes (3)" do
+        assert_select "option[value=?]", "scene-#{scenes(:scene_one).id}",
+          text: "Scene 1 · Scene one"
+      end
+      assert_select "optgroup[label=?]", "Sections" do
+        assert_select "option[value=?]",
+          "section-#{sections(:section_one).id}", text: "Section one · first scene 1"
+        assert_select "option[value=?]",
+          "section-#{sections(:section_two).id}", text: "Section one / Section two · first scene 2"
+        assert_select "option[value='section-ungrouped']", text: "Ungrouped · first scene 3"
+      end
+    end
+
+    assert_select "tr[data-jump-row=?]", scenes(:scene_one).id
+  end
+
   test "the matrix is read-only" do
     get matrix_path
 
@@ -82,6 +110,9 @@ class SceneMatricesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".scene-matrix form", count: 0
     assert_select ".scene-matrix button", count: 0
     assert_select ".scene-matrix input", count: 0
+    # The jump control is a read: a select, not a form.
+    assert_select ".analytics-nav select", count: 1
+    assert_select ".analytics-nav form", count: 0
   end
 
   test "a guest can read the matrix of a public universe" do
@@ -91,6 +122,7 @@ class SceneMatricesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select ".scene-matrix", count: 1
+    assert_select ".analytics-nav select", count: 1
   end
 
   test "a story with no scenes gets the empty state rather than an empty table" do
@@ -101,6 +133,7 @@ class SceneMatricesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select ".empty-title", text: "No scenes yet"
     assert_select ".scene-matrix", count: 0
+    assert_select ".analytics-nav", count: 0
   end
 
   test "another universe's story is a 404" do

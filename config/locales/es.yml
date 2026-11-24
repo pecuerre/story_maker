@@ -3356,6 +3356,39 @@ es:
       title: "Aún no hay escenas"
       writable_description: "Añade la primera escena para empezar la matriz."
       read_only_description: "Esta historia aún no tiene escenas que mostrar."
+    jump_summary: "%{scenes} × %{columns}"
+    jump_fact_columns:
+      one: "%{count} columna de datos"
+      other: "%{count} columnas de datos"
+
+  # El navegador compartido por la cuadrícula de apariciones y la matriz de
+  # escenas. El servidor renderiza todas las opciones y los totales; la pista y
+  # el estado del salto se componen en el navegador a partir de estas claves, así
+  # que viajan con el bloque de cadenas del cliente.
+  analytics_navigation:
+    jump_label: "Ir a"
+    start: "Inicio de la tabla"
+    characters_group: "Personajes (%{count})"
+    scenes_group: "Escenas (%{count})"
+    sections_group: "Secciones"
+    scene_option: "Escena %{position} · %{name}"
+    section_option: "%{section} · primera escena %{position}"
+    more_scenes_right:
+      one: "%{count} escena más a la derecha"
+      other: "%{count} escenas más a la derecha"
+    more_columns_right:
+      one: "%{count} columna más a la derecha"
+      other: "%{count} columnas más a la derecha"
+    more_characters_below:
+      one: "%{count} personaje más abajo"
+      other: "%{count} personajes más abajo"
+    more_scenes_below:
+      one: "%{count} escena más abajo"
+      other: "%{count} escenas más abajo"
+    all_in_view: "Todo está a la vista."
+    jumped_character: "Se saltó a %{name}."
+    jumped_scene: "Se saltó a la escena %{position} · %{name}."
+    jumped_section: "Se saltó a %{section} · primera escena %{position}."
 
   # Los nombres de los atributos que leen los formularios y los mensajes de
   # error de esta rebanada. Ver la explicación equivalente en `en.yml`.
@@ -3654,6 +3687,7 @@ es:
     character_column: "Personaje"
     scene_link: "Escena %{position}: %{name}"
     scene_popover_scene: "Escena: (%{position}) %{name}"
+    jump_summary: "%{characters} × %{scenes}"
     legend:
       title: "Leyenda"
       present: "Aparición registrada: un enlace de personaje guardado o una línea de diálogo."

@@ -305,7 +305,8 @@ a table: one row per Scene in `(position, id)` order and one column for each fac
 stores on it — Section path, Scene Tags, point of view, in-world time, linked Events, Element count,
 word count, and participant count. It is the table counterpart to the Appearance grid, reached from
 the **Scene matrix** entry in the Story analytics block of the left sidebar, and it is a **read**: no
-form, no mutation route, no CSRF surface, no stored result, and no JavaScript.
+form, no mutation route, no CSRF surface, and no stored result. Its only script is the shared
+`analytics-navigation` controller, which scrolls and marks a jump and changes no row.
 
 - **Rows and columns are the whole Story.** There is no filter, sort, or pagination: a narrowed matrix
   is not the Story at once, and `Scene#position` stays the only order. Section grouping is a column,
@@ -323,6 +324,11 @@ form, no mutation route, no CSRF surface, no stored result, and no JavaScript.
 - **Every row links out rather than editing in place.** The Scene title opens Scene Details, and each
   linked Event opens its own Universe page. The page never becomes a second editor with its own
   validation; writing stays on the ordinary draft-backed Scene form.
+- **The matrix carries the Appearance grid's navigator.** **Jump to** lists its Scenes and the
+  Sections that hold one; a Scene or Section goes to its row. The frame scrolls sideways, the header
+  row stays below the fixed navbar, and the live readout counts what is outside the viewport. The
+  control, its refusal to narrow, and its print behavior are documented once with
+  [the grid](appearances.md#navigating-a-wide-grid).
 - **Access follows the Story.** A guest may read a public Universe's matrix, a private Universe keeps
   its owner/membership rule, and another Universe's Story is a `404`. An empty Story says **No scenes
   yet**, with the writer's copy offering the first Scene and the read-only copy not doing so.

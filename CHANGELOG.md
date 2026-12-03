@@ -38,6 +38,14 @@ Labels used below, in the order their groups appear:
 - `chore` — tests, fixtures, seed data, dependency, CI, or maintenance work
 - `planned` — a documented future direction; not implemented in that entry
 
+## 2026-12-03
+
+### docs
+
+- **Claude Code entry point.** A root `CLAUDE.md` imports `AGENTS.md` and adds only Claude-specific working notes on navigating the docs, verifying, and handing off.
+- **Documentation-against-code review.** Eleven verified findings joined `docs/known_quirks.md`, including silent data loss in two modal editors, missing JSON guards on seven tag controllers, and stale living docs.
+- **Review recommendations.** Thirteen items joined `docs/backlog.md`: trash and restore, API token issuance, account provisioning, direct-mode history, structured routes, invented calendars, and documentation index tests.
+
 ## 2026-11-24
 
 ### added

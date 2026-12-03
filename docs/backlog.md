@@ -45,7 +45,7 @@ These items are deliberately **LATER** by default. Use the owner's **NOW / LATER
 before expanding a feature task; the DataFactor report is directional evidence, not an automatic
 work order.
 
-The highest number this file has used is 99. The list below keeps the numbers it already had and never
+The highest number this file has used is 113. The list below keeps the numbers it already had and never
 reuses one. It was triaged on 2026-10-25: two Scene ideas had already been delivered and left the
 list, the rest became numbered items, and each item records what exists today and what its next step
 depends on. The competitor survey on 2026-10-27 turned the four `check <site>` notes into items
@@ -220,6 +220,115 @@ its own alongside the browser baseline follow-ups.
    that the taxonomy create/edit modal's focus, errors, and save order read correctly. This is the
    focused follow-up to the broader accessibility validation in item 96; schedule it much later, after
    the other UI/UX findings are triaged.
+
+### Documentation and code review — 2026-12-03
+
+Recommendations from a review that read the living documentation against the source. Verified
+defects from the same review are in [known_quirks.md](known_quirks.md); the items below are
+improvements, missing concepts, and decisions, each **LATER** until the owner says otherwise.
+
+101. **A trash view and a real restore.**
+
+   Soft delete is the only delete the interface offers, yet nothing in the application can undo one
+   (see the known quirk about restoring soft-deleted records). **Needs a design:** a per-universe
+   trash listing recently deleted records with who and when, a restore that walks the same
+   `soft_deletes` list the delete walked, an answer for the references an Event or Section delete
+   nulled (store them, or warn that restore cannot bring them back), the slug-collision rule for a
+   universe whose address was taken meanwhile, and who may restore (admin, or the deleting author).
+   A retention policy that hard-purges old trash is the other half, and it settles the import
+   accumulation quirk too.
+
+102. **Issue, scope, and expire API tokens.**
+
+   The bearer-token API exists but no token can be minted outside a console. **Needs a design:** a
+   create action on the existing token page that shows the secret once, a per-token universe list
+   chosen from universes the owner can write, an optional expiry, and a read/write scope. Because a
+   token is high-entropy random data, an HMAC-SHA256 digest is enough and avoids bcrypt's per-request
+   cost; `last_used_at` can be written at most once a minute, the way `Session#last_used_at` already is.
+
+103. **Account provisioning, invitations, and account self-service.**
+
+   There is no sign-up, no invitation, no account page, and `db/seeds/` is empty, so a fresh
+   production deployment has no user and no interface to create one; `platform_admin` can only be set
+   in a console. Memberships can only name users who already exist. **Needs a product decision**
+   (open sign-up, invite-only, or operator-created accounts) plus the minimum self-service: change
+   name, e-mail, and password, and delete or export one's own account. A guarded, idempotent
+   bootstrap task for the first platform admin would unblock a deployment on its own.
+
+104. **One access level for whole-universe exports.**
+
+   The admin-only Universe backup is gated because it "carries the whole core dataset", while the
+   story-interchange download — every Story, Character, Faction, Location, Item, canon rule, Scene,
+   and Plot of the universe — is readable by any guest of a public universe and any read member of a
+   private one. Each reader can already see those records page by page, so this may be correct, but
+   the two answers should be one documented decision, together with whether a per-IP rate limit is
+   enough for an archive assembled in memory.
+
+105. **Change history in `direct` universes.**
+
+   Every history surface — the universe history, Collaborators, and the per-record timeline idea in
+   item 58 — reads closed drafts, so the default `direct` mode records no history at all and cannot
+   answer "who changed this, and when". **Needs a model decision:** a lightweight append-only audit row
+   per direct mutation (actor, record, action, changed column names), or a rule that history is a
+   draft-based-mode feature and the UI says so.
+
+106. **Live refresh for `direct` writes.**
+
+   `LiveUpdates` publishes a universe refresh only when a draft is applied, so two people editing a
+   `direct` universe see each other's changes only on their next navigation. The existing refresh
+   signal and its unsent-work guard would carry a direct write unchanged; the decision is the
+   broadcast rate (debounce per universe) rather than the mechanism.
+
+107. **Structured distances and durations on Routes.**
+
+   The vision's core promise includes "how far apart two places are" and how long a journey takes,
+   but `routes.distance` and `routes.duration` are free text, so nothing can compare a journey with
+   the time between two Scenes. **Needs a model decision:** an optional numeric value plus a unit
+   (keeping the free text as the author's display), and what a unit means in an invented world.
+
+108. **A geography and travel-time continuity check.**
+
+   The analyzers in items 42–44 cover knowledge, causality, and prose, but not the first
+   contradiction the vision names: characters who teleport. With Scene datetimes, Scene Locations,
+   presence, and structured Routes (item 107), a read-only check can report a Character present in two
+   places at overlapping in-world times, or arriving faster than any recorded Route allows. It writes
+   into the continuity inbox of item 49 and never edits a Scene.
+
+109. **Invented calendars and imprecise in-world dates.**
+
+   Every in-world time — Scene `datetime`, Event start and end, Relation and Ownership dates — is a
+   Gregorian `datetime`, so Shire Reckoning, a twelve-moon year, "spring of the third year", or
+   "before the war" cannot be stored except as a fake modern date. **Needs an ADR:** a per-universe
+   calendar definition and a stored precision (year, season, day, minute) that the Timeline,
+   narrative-order comparison, and filters read, with Gregorian as the default calendar.
+
+110. **Pagination or windowing for large universes.**
+
+   [list_filters.md](features/list_filters.md#what-this-contract-does-not-decide) leaves pagination open, and
+   today every list, tree, details-page section, the Appearance grid, the Scene matrix, and the
+   Timeline load every row; the Network already caps itself. **Needs measurements first:** seed a
+   universe at the size a long series reaches, record page times and query counts, and page only the
+   surfaces that measurably need it, keeping the filter's canonical-query rule.
+
+111. **Replace the unscoped class-level slug finder.**
+
+   The `HasSlug` `method_missing` finder (see its known quirk) serves `db/data` references and tests.
+   An explicit `Model.by_slug!(slug, within: universe_or_story)` used by the loader and fixtures would
+   remove the cross-universe lookup and the silent typo path; `method_missing` can then raise.
+
+112. **Make `bin/dev` tolerate a missing search engine.**
+
+   Wrap the `meilisearch` Procfile line in a small script that prints how to install it and then
+   sleeps instead of exiting, or move the engine to an opt-in `Procfile.search`, so the documented
+   "search is optional" stays true for a new contributor (see its known quirk).
+
+113. **Let the documentation tests catch index drift too.**
+
+   `test/docs_test.rb` checks links, anchors, heading ownership, and changelog length, but not the
+   indexes this review found stale. Assert that `docs/adr/README.md` lists every ADR file, that the
+   backlog's "highest number" sentence matches its largest item number, and that `data_model.md`'s
+   stated schema version equals `db/schema.rb`'s. Each is a one-line read and turns a silent drift
+   into a failing test.
 
 ## FUTURE WORK
 

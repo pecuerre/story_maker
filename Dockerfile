@@ -16,7 +16,7 @@
 # anything, so an ARG beside it would be ignored silently. `test/deployment/pin_consistency_test.rb`
 # asserts this version is the one in `mise.toml`, because a Ruby bump has to move the version and the
 # digest together. Dependabot's `docker` ecosystem updates both.
-FROM docker.io/library/ruby:3.4.12-slim@sha256:dd852d6dd55f5d283839e940aeb0394bb5f5a4f51295a4eee545f732c46d1b41 AS base
+FROM docker.io/library/ruby:4.0.10-slim@sha256:ccc3afdcf3fdf474e7faea6b82ee071e5744c1c045bbf126cc9ecd407f8ce0df AS base
 
 # Rails app lives here
 WORKDIR /rails

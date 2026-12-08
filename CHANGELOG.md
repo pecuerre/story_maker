@@ -40,8 +40,13 @@ Labels used below, in the order their groups appear:
 
 ## 2026-12-08
 
+### docs
+
+- **Visual design section order.** Search-box and shell paragraphs that had drifted under the held-update notice in `docs/visual_design.md` moved back to their own sections; no wording changed.
+
 ### planned
 
+- **Visual design critique.** A rendered review of the built Index direction added backlog items 118–130: Story overview layout, a copy budget, Scenes list columns, scope hue, navbar, type scale, tag chips, board cards, and the tools rail.
 - **Backlog additions.** The three loose FUTURE WORK notes became items 114–116, and the matching Location chronology read joined them as item 117; both analytics reads are sliced into research, design, and implementation.
 
 ## 2026-12-03

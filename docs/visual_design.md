@@ -243,6 +243,12 @@ Page links keep `.active` and `aria-current="page"` only on the page they point 
 issues no query of its own — it renders from what the page already knows and asks the engine only for
 what a reader types.
 
+The navbar renders no placeholder links, and neither does the right utility sidebar: every entry
+there is a real destination. A destination that does not exist yet is an `aria-disabled` span painted
+in the flat disabled gray, never a link to a missing route; which entries are currently waiting, and
+the rules that keep navigation honest, are in
+[features/navigation.md](features/navigation.md#navigation-entries-are-honest-about-what-exists).
+
 ### Search
 
 The painted treatment only. The behaviour, the rules, and the reasons behind each decision are in
@@ -264,6 +270,32 @@ are the white overlay composited onto the bar's color in Sass, because CSS canno
 onto the surface beneath it. What the browser still owns is left to the browser: a dropdown styled in
 every detail would be a custom listbox, which would cost the plain GET form that works without
 scripting.
+
+The navbar is dark in both themes, so the box's colors are declared once and are **not** re-tinted by
+`data-bs-theme` — a widget that changed palette with the page theme inside an always-dark bar would
+look borrowed from the page it sits above. The results panel is a raised dark surface with a shadow,
+scrolled to 24rem, and painted above the actions to its right.
+
+The panel is one listbox holding two labelled groups — **Go to** for navigation destinations and
+**Results** for records — separated by a hairline, with an uppercase group heading and a kind badge
+(`Character`, `Scene element`, `Character tag`) on every row, the record's context underneath, and a
+one-line excerpt. **Both kinds of row wear the same row treatment**, because the panel, not the page,
+paints them: the bar's near-white text, the same padding, the same radius, the same hover and
+keyboard-cursor tint. The matched run in a title is `<mark>`ed wherever the title is, in the
+full-strength amber with the app's own dark on top of it. A panel with nothing to show says so in
+muted text: "No matches for …" or "Search is not available."
+
+**See all results** appears only when there is an answer to open, and is the panel's **footer**:
+the dropdown and the link are one box with one surface, the list scrolls inside a 24rem cap, and
+the link sits in flow beneath the results, divided from them by a hairline.
+
+The same dropdown is rendered on the search results page, and that copy is the **ordinary**
+theme-aware form control: the caller states which surface it sits on, so the bar's dark treatment
+never reaches a page that follows the theme. On the results page the content uses the ordinary
+theme-aware surfaces: a `content-surface` form block, an uppercase group heading in the secondary
+color, kind badges and titles in a row, and `Previous` / `Next` with a `Page N` position. A
+truncated list always says "Showing 12 of 40 matches" — a short list that looks complete is how a
+reader concludes a universe is smaller than it is.
 
 ### The draft indicator
 
@@ -319,38 +351,6 @@ sits on its own and the **Reload** button beside it is the primary outline, with
 It is hidden with a modifier class rather than the `hidden` attribute, because the element's own
 `display: flex` would win against the attribute's `display: none` and the notice would be permanently
 visible on every page.
-
-The navbar is dark in both themes, so the box's colors are declared once and are **not** re-tinted by
-`data-bs-theme` — a widget that changed palette with the page theme inside an always-dark bar would
-look borrowed from the page it sits above. The results panel is a raised dark surface with a shadow,
-scrolled to 24rem, and painted above the actions to its right.
-
-The panel is one listbox holding two labelled groups — **Go to** for navigation destinations and
-**Results** for records — separated by a hairline, with an uppercase group heading and a kind badge
-(`Character`, `Scene element`, `Character tag`) on every row, the record's context underneath, and a
-one-line excerpt. **Both kinds of row wear the same row treatment**, because the panel, not the page,
-paints them: the bar's near-white text, the same padding, the same radius, the same hover and
-keyboard-cursor tint. The matched run in a title is `<mark>`ed wherever the title is, in the
-full-strength amber with the app's own dark on top of it. A panel with nothing to show says so in
-muted text: "No matches for …" or "Search is not available."
-
-**See all results** appears only when there is an answer to open, and is the panel's **footer**:
-the dropdown and the link are one box with one surface, the list scrolls inside a 24rem cap, and
-the link sits in flow beneath the results, divided from them by a hairline.
-
-The same dropdown is rendered on the search results page, and that copy is the **ordinary**
-theme-aware form control: the caller states which surface it sits on, so the bar's dark treatment
-never reaches a page that follows the theme. On the results page the content uses the ordinary
-theme-aware surfaces: a `content-surface` form block, an uppercase group heading in the secondary
-color, kind badges and titles in a row, and `Previous` / `Next` with a `Page N` position. A
-truncated list always says "Showing 12 of 40 matches" — a short list that looks complete is how a
-reader concludes a universe is smaller than it is.
-
-The navbar renders no placeholder links, and neither does the right utility sidebar: every entry
-there is a real destination. A destination that does not exist yet is an `aria-disabled` span painted
-in the flat disabled gray, never a link to a missing route; which entries are currently waiting, and
-the rules that keep navigation honest, are in
-[features/navigation.md](features/navigation.md#navigation-entries-are-honest-about-what-exists).
 
 ### Responsive behavior
 

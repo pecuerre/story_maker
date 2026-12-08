@@ -45,14 +45,14 @@ These items are deliberately **LATER** by default. Use the owner's **NOW / LATER
 before expanding a feature task; the DataFactor report is directional evidence, not an automatic
 work order.
 
-The highest number this file has used is 117. The list below keeps the numbers it already had and never
+The highest number this file has used is 130. The list below keeps the numbers it already had and never
 reuses one. It was triaged on 2026-10-25: two Scene ideas had already been delivered and left the
 list, the rest became numbered items, and each item records what exists today and what its next step
 depends on. The competitor survey on 2026-10-27 turned the four `check <site>` notes into items
 49–60; that day's second triage turned the five loose notes into items 61–67 and folded prose
 highlighting into the mention index. Loose notes still belong under FUTURE WORK until they are
 triaged into this list. The three loose notes left there were triaged on 2026-12-08 into items
-114–116; the matching Location chronology joined them as item 117.
+114–116; the matching Location chronology joined them as item 117. The visual design critique on 2026-12-08 added items 118–130.
 
 ### Wait for Deployment
 
@@ -408,6 +408,161 @@ three slices as item 114.
    model/request/system coverage, and the owning document and changelog. Derive both surfaces from
    one query object if slice 1 chooses that, so the Character and Location chronologies cannot
    disagree.
+
+### Visual design critique — 2026-12-08
+
+A UI and graphic-design critique of the **built** Index direction, made by rendering the `dark`
+universe at 1440 CSS pixels in Light and Dark and at 390 on three pages, on the owner's Linux
+machine. It compares the screens with the [brief](visual_design_brief.md),
+[ADR 0047](adr/0047-adopt-index-as-the-visual-direction.md), and
+[visual_design.md](visual_design.md). It is one reviewer's judgement, not user testing. Nothing here
+is approved. An item with more than one reasonable shape starts as a
+[comparison prototype](visual_design.md#comparison-prototypes).
+
+The direction is right and largely delivered: warm paper and ink, serif titles, one solid primary
+per header, hairline list rows, scope-coloured rail headings, and honest empty states. The gap is
+that several screens still read as **boxes plus instructions** rather than the reference atlas the
+brief describes. The first four items close most of that gap.
+
+118. **Story overview: from card dashboard to reference page.**
+
+   The overview is five bordered cards in a two-column grid. One card is nested inside another (Trope
+   references). Every card has a kicker that repeats its title (**SECTION TREE / Section tree
+   preview**, **RECENTLY EDITED / Recently edited sections**). The grid leaves the right column half
+   empty beside the long Section tree. The Sections, Plots, and Scenes counts appear three times: the
+   left rail, the structure card, and the Inspector. **Recently edited** lists **Episode 3** twice
+   without the parent path that tells them apart. The brief says headings are not boxes and that the
+   page should not be a dashboard. **Slice 1:** a comparison prototype of a single-column page with
+   hairline-ruled sections, serif `h2` headings and no repeated kickers, the counts once, full Section
+   paths, and the tropes as a plain list. **Slice 2:** build it and update `visual_design.md`.
+
+119. **A copy budget: move teaching text out of the reading surface.**
+
+   Density is undone by explanatory prose more than by spacing. Each filter block opens with a
+   three-line paragraph. Scene Details puts a help sentence under almost every fact. The Tags tree
+   opens with a boxed paragraph that explains the row menu. The Scene board opens with a four-line
+   paragraph. The Edit Scene form has a help paragraph under every field, and the tools rail opens
+   with a five-line **Universe tools** paragraph. Proposal: at most one sentence of orientation per
+   page. Rules that matter only once (filtering does not change records; narrative order is not
+   chronology) move behind the info popover the tag details card already uses, or into the empty
+   state. `form-text` stays only where it prevents a mistake. Both locales change together.
+   **Needs the owner's decision** on which sentences are load-bearing; then one slice per page
+   family.
+
+120. **Scenes list: from pill soup to aligned columns.**
+
+   A Scene row carries six pill-shaped objects with the same weight: position, status, Section path,
+   Element count, Character count, and tags. **Draft**, **Final**, and **Revised** look exactly like
+   a count, so status cannot be scanned. Count pills elsewhere wrap their text in parentheses inside
+   the pill (`(2 relations)`), which brackets the text twice. Proposal for `lg` and above: a quiet
+   grid with the position, the title and summary, the Section path as plain secondary text, the
+   status as a word with a small shape glyph (not hue alone), and the counts as tabular numerals with
+   their icons and no pill. Tags stay last. Below `lg` the row stacks as today. This is the Ledger
+   borrowing that ADR 0047 left open. **Slice 1:** prototype the current and proposed row with
+   filtered and empty states. **Slice 2:** build it, and drop the parentheses from every
+   `.record-count`.
+
+121. **Scene Details identity facts match the other details pages.**
+
+   Character Details shows facts as a label at the left and a value at the right. Scene Details
+   renders its own `scenes/_show_identity` list: labels sit above values at desktop width, the card
+   starts with an empty band, the text runs flush to the card edge, and each fact carries a help
+   sentence. The doc says Scene Details uses the same hairline list. Proposal: render the Scene facts
+   through `shared/_detail_facts` with the shared spacing, and move the help copy under item 119.
+   A small change; no prototype needed unless the photo layout changes.
+
+122. **Stacked navigation strips and the phone header.**
+
+   Edit Scene shows two tab strips one above the other (**Scenes / Scene board**, then **Scene Details
+   / Events / …**). The Tags page stacks a segmented control on seven tabs, beside a rail that already
+   names the scope. On a phone the Characters tabs wrap and leave **Family Nielsen** alone on a second
+   line. The phone header has four navigation triggers (the navbar toggler, **Menu**, **Switch**, and
+   **Tools**), and the scope sits on its own right-aligned line. Proposal: one strip per page (the
+   record's own tabs win on a record page). On phones, tab strips scroll horizontally with an edge
+   cue instead of wrapping, and the workspace bar becomes one row that shows the scope as text and
+   holds the three triggers as icon-plus-label buttons. Prototype at 390 and 768 in both languages.
+
+123. **Separate the universe scope hue from the primary.**
+
+   The universe scope `#244a7c` and the primary `#1d4f7a` are nearly the same ink blue. The **Universe
+   Bible** heading, the active rail row, every link, and the primary button therefore read as one
+   colour, and the scope hue loses the job `visual_design.md` gives it. Story crimson and tools green
+   do not have this problem. Proposal: move the universe scope to a hue clearly apart from the
+   primary, such as a muted violet-indigo or slate-teal. Measure it at 4.5:1 text on the rail in both
+   themes. Small token change; show it in the existing workspace-widths prototype or a palette
+   swatch page before changing the token.
+
+124. **Navbar: warm it and quiet its controls.**
+
+   The navbar's `#20242a` is the only cool blue-grey in a warm palette, so it reads as borrowed from
+   another product. In Dark its `#101216` is almost the canvas `#171613`, so the bar loses its edge.
+   The bell and **Account** are outlined boxes with carets, which gives them more weight than the
+   search box. Proposal: a warm ink bar (around `#23201b` Light and `#0f0e0c` Dark) with a hairline
+   bottom rule in Dark, and the bell and account as borderless icon buttons that show a fill only on
+   hover or focus. Keep the white serif wordmark. Check the search field's composited colours,
+   which are derived from the bar colour in Sass.
+
+125. **Typography: a monotonic scale, tabular figures, and the serif fallback.**
+
+   `_theme.scss` sets `$h3-font-size` to `.9375rem`, the body size, while `$h4-font-size` is
+   `1.1875rem`. An `h3` is therefore smaller than an `h4`, and `h2` equals `h4`. Counts in pills,
+   tables, and the chart are proportional figures, so columns do not align. On this Linux machine
+   `fc-match` resolves the serif stack to P052 (a Palatino clone) or Georgia, so the owner never sees
+   the Iowan design the direction was judged in. Proposal: a monotonic scale (for example 30 / 22 /
+   18 / 15 px for `h1`–`h4`), `font-variant-numeric: tabular-nums` on every count and numeric
+   column, and a separate decision on whether to self-host one open-licence variable serif (Source
+   Serif 4 or Literata, one woff2 file with `font-display: swap`). The serif decision reverses the
+   brief's no-web-font constraint, so it **needs an ADR and the owner's decision**. The scale and
+   figures do not.
+
+126. **Tag chips as the Index direction specified.**
+
+   Index specified tag chips as hairline rectangles. The build paints them as filled, fully rounded
+   pills in the author's colour. Saturated author colours (**Nuclear Plant** orange, **Turning point**
+   red, which sits close to danger) are the loudest objects on the Scenes and Characters lists, and
+   they glare in Dark. Proposal: a hairline chip with a square swatch of the author's colour and text
+   in the body colour. The colour stays data, legibility no longer depends on the author's pair, and
+   the tag editor's contrast warning becomes unnecessary for the chip. Prototype it with pale, dark,
+   and saturated tags in both themes.
+
+127. **Scene board cards lead with the scene, not the controls.**
+
+   On a board card, the **Narrative order** label, two arrow buttons, and **Change section only**
+   take three times the height of the Scene's title. The title is sans at body size while the column
+   heading is a larger serif. A parent Section with no direct Scenes (**Season 1 (0 scenes)**) takes a
+   full-width column. At 1440 the two rails leave room for about two and a half columns. Proposal:
+   the title first and largest. The writer controls go on one compact row of labelled icon buttons
+   whose accessible names keep today's wording; the native `<details>` stays. Empty parent columns
+   become narrow. The board page opens with the tools rail collapsed. Prototype it.
+
+128. **Buttons and form controls: small paint fixes.**
+
+   The row menu toggle shows both an ellipsis and a caret, which is two signs for one menu. On
+   Character Details the pencil icon touches the **Edit character** label because a gap is missing.
+   Form fields on Edit Scene are filled darker than the card they sit in, which on paper reads as
+   disabled. Fields are conventionally one step lighter than their surface. The photo field leaves
+   about 60px of empty space beneath it when no photo is chosen. In Dark, the active rail row is a
+   heavier slab than the same row in Light. Each is a token or class fix, checked in both themes.
+   This could be one slice beside item 116.
+
+129. **Tools rail: earn its width.**
+
+   The right rail holds four links, a counter, and the Inspector. Its first block is a paragraph that
+   explains the Inspector, and the Inspector repeats counts the page or the left rail already shows.
+   It takes 204px on every page, including the board and the analytics grids, which need the width.
+   Proposal: remove the intro paragraph (item 119), show the Inspector only when it adds a fact the
+   page does not show, and remember the rail's collapsed state per browser so a writer can keep it
+   closed. Read the [workspace-width comparison](prototypes/workspace_widths_prototype.html) before
+   prototyping, because it covers the rail breakpoints.
+
+130. **Demo photos that look like data, not decoration.**
+
+   The `dark` universe's demo photos are flat violet-to-blue gradients. On Character and Story pages
+   they are the most saturated object on screen and read as the decorative gradient the brief
+   excludes, so the identity card is judged against a misleading image. Proposal: replace
+   `db/photos/dark/*` with representative, licence-clean images (a portrait, a landscape, an
+   object), or neutral illustrated placeholders. Then reset the local database as `AGENTS.md`
+   describes. Development data only.
 
 ## FUTURE WORK
 

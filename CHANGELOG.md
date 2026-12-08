@@ -38,6 +38,12 @@ Labels used below, in the order their groups appear:
 - `chore` — tests, fixtures, seed data, dependency, CI, or maintenance work
 - `planned` — a documented future direction; not implemented in that entry
 
+## 2026-12-08
+
+### planned
+
+- **Backlog additions.** The three loose FUTURE WORK notes became items 114–116, and the matching Location chronology read joined them as item 117; both analytics reads are sliced into research, design, and implementation.
+
 ## 2026-12-03
 
 ### docs

@@ -45,13 +45,14 @@ These items are deliberately **LATER** by default. Use the owner's **NOW / LATER
 before expanding a feature task; the DataFactor report is directional evidence, not an automatic
 work order.
 
-The highest number this file has used is 113. The list below keeps the numbers it already had and never
+The highest number this file has used is 117. The list below keeps the numbers it already had and never
 reuses one. It was triaged on 2026-10-25: two Scene ideas had already been delivered and left the
 list, the rest became numbered items, and each item records what exists today and what its next step
 depends on. The competitor survey on 2026-10-27 turned the four `check <site>` notes into items
 49–60; that day's second triage turned the five loose notes into items 61–67 and folded prose
 highlighting into the mention index. Loose notes still belong under FUTURE WORK until they are
-triaged into this list.
+triaged into this list. The three loose notes left there were triaged on 2026-12-08 into items
+114–116; the matching Location chronology joined them as item 117.
 
 ### Wait for Deployment
 
@@ -330,18 +331,85 @@ improvements, missing concepts, and decisions, each **LATER** until the owner sa
    stated schema version equals `db/schema.rb`'s. Each is a one-line read and turns a silent drift
    into a failing test.
 
+### Backlog triage — 2026-12-08
+
+The three loose notes that were still under FUTURE WORK became numbered items in this triage. The
+Character journey is the only one of those three large enough to need phases; the other two are
+small. Item 117 was added the same day: the Location half of the same chronology idea, with the same
+three slices as item 114.
+
+114. **Character journey timeline.**
+
+   A per-Character read that answers the first question in [vision.md](vision.md): where a Character
+   has been, who they met, and when. It would order the Story's Scenes by in-world `datetime` rather
+   than narrative position and, for each Scene the Character is present in, name the Location, the
+   other Characters present or speaking, and the linked Event. Nothing new needs storing: Scene dates
+   and positions, Scene Locations, the `SceneParticipants` union the
+   [Appearance grid](features/appearances.md) already reads, Dialogue speakers, and Event links carry
+   it. It is not the per-record change timeline (item 58), which is edit history rather than the
+   Character's own story.
+
+   **Slice 1 — research and questions, no code.** Settle what "met" means (present in the same
+   Scene, a Dialogue exchange, or a stated Relation), whether the journey covers the selected Story
+   or the Character's whole Universe (the Character is Universe-owned), how a Scene with no
+   `datetime` is placed, how a Scene with several Locations reads, and whether Event dates order or
+   override a Scene's own date. Also decide its access: a read on Character details follows the
+   universe rule, while the Narrative order entry sends a guest to sign in. Write the answers into a
+   new `docs/features/` document or an ADR before any view work.
+
+   **Slice 2 — design, no view code.** Choose the shape (vertical timeline, table, or map overlay) in
+   a static [comparison prototype](visual_design.md#comparison-prototypes) that covers the empty
+   states, a Scene with no date, guest and read-only views, both themes, and both widths. The table is
+   the accessible equivalent, not a fallback.
+
+   **Slice 3 — implementation.** Build the chosen read on the home slice 1 picked, with its table
+   equivalent and a deterministic order. Add model, request, and system coverage, and update the
+   owning feature document and the changelog. Structured [Routes](features/routes.md) distances and
+   invented calendars make it richer but are not needed for the first delivery.
+
+115. **Read-only Story overview empty copy.**
+
+   An empty Story's cast card still says "Add the first scene to begin" and its Section-tree card
+   says "Add the first one to begin" to a guest or read-only member, who can add neither. Give those
+   cards a read-only description, the way the Sections workspace already has
+   `read_only_empty_description`, and add the Spanish copy. **Single slice:** copy, locale, and a view
+   or request test; no design decision.
+
+116. **Photo file-button hover.**
+
+   Bootstrap fills the photo field's `::file-selector-button` on hover from `--bs-secondary-bg`,
+   which carries the same value as `--bs-tertiary-bg` in both themes (`#28241e` Dark, `#ece8dd`
+   Light), so hovering the picker changes nothing. A visible hover needs a fill that differs from the
+   tertiary surface. **Slice 1:** choose that fill against the other form controls in both themes and
+   in the empty and chosen states. **Slice 2:** apply it and extend the existing browser case that
+   reads the field's fill and label contrast in both themes.
+
+117. **Location chronology timeline.**
+
+   The Location half of item 114: a read that puts the Story's Scenes linked to one place in in-world
+   chronological order and, for each, names who was there and why, the author's
+   `SceneLocation.role`, and the Events the Scene depicts. The raw answer already exists in
+   [Who is here](features/locations.md#who-is-here), but that section reads in narrative order, has no
+   dates or Events, and answers from `LocationPresence` scoped to the current Story. The place is a
+   Universe record, so the same Story-versus-Universe question applies.
+
+   **Slice 1 — research and questions, no code.** Reuse item 114's decisions on the chronology axis,
+   undated Scenes, multi-Location Scenes, and access. Location-specific questions: whether a Scene
+   linked to a child Location counts toward its ancestors, whether an Event's dates can place a Scene
+   that has no `datetime`, and whether Factions are shown as they are now or left out because a
+   present membership is not a historical fact. Decide whether this and item 114 should be one shared
+   "record chronology" read rather than two parallel ones.
+
+   **Slice 2 — design, no view code.** Share item 114's comparison prototype and chosen shape where
+   possible, adding the Location states: a place with no Scenes, a Scene with no date, a Scene linked
+   to several places, and an Event whose dates fall outside its Scene's date.
+
+   **Slice 3 — implementation.** Build the read with a table equivalent, deterministic ordering,
+   model/request/system coverage, and the owning document and changelog. Derive both surfaces from
+   one query object if slice 1 chooses that, so the Character and Location chronologies cannot
+   disagree.
+
 ## FUTURE WORK
 
 Loose ideas that have not been triaged live here, in any format. When one is taken up, it is
 analyzed like the list above, given the next number, and moved under PENDING WORK.
-
-- **Read-only Story overview empty copy.** An empty Story's cast card still says "Add the first
-  scene to begin" and its Section-tree card says "Add the first one to begin" to a guest or read-only
-  member, who can add neither. Give those cards a read-only description, the way the Sections
-  workspace already has `read_only_empty_description`, and add the Spanish copy.
-
-- **Photo file-button hover.** Bootstrap fills the photo field's `::file-selector-button` on hover
-  from `--bs-secondary-bg`, which carries the same value as `--bs-tertiary-bg` in both themes
-  (`#28241e` Dark, `#ece8dd` Light), so hovering the picker changes nothing. A visible hover needs
-  a fill that differs from the tertiary surface, chosen against whatever the other form controls
-  do, and the empty and chosen states in both themes.

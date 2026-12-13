@@ -290,6 +290,18 @@ summary:focus-visible {
   .navbar-scope-switcher .navbar-context { max-width: 8rem; }
 }
 
+// A name is data and can be long, so the account button truncates it the way the
+// scope names do rather than pushing the bell out of the row. The menu beneath it
+// prints the account's email in full, and the name's own `title` carries it too.
+.navbar-account-name {
+  display: inline-block;
+  max-width: 8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
 .navbar-account-label {
   max-width: 14rem;
   overflow: hidden;

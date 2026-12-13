@@ -170,6 +170,23 @@ request coverage parallel while avoiding SQLite and browser-test contention. Use
 when a local parallel run reports `SQLite3::BusyException`; Rails honours them over the default in
 `test/test_helper.rb`.
 
+### Browser suite cadence
+
+`bin/rails test:system` is **manual and sporadic**. It is not part of `bin/rails test`, it is
+commented out in `bin/ci`, and the GitHub `system-test` job runs only when the workflow is
+dispatched by hand. It drives a real browser, so it is the one check measured in minutes rather than
+seconds — 12 m 18 s serial on 2026-12-13, against 2 m 17 s for the whole request suite — and most
+changes do not touch a browser-visible flow. Run it before handing off a change to views, Stimulus,
+or a journey that only a browser can show, and run it serially: eight browser workers produced 84
+spurious failures where the same suite was green one at a time.
+
+The last full run is recorded on the next line. `SystemTestCadence` parses that line, and every
+`bin/rails test` prints the elapsed days once the record is a week old, so a green suite still
+reports a browser half nobody has looked at. Keep it current after a green run; the reader depends
+on the shape, not the prose after the date.
+
+Last full browser suite run: 2026-12-13 (259 tests, 4,887 assertions, green, `PARALLEL_WORKERS=1`, 737.6 s)
+
 ### Test coverage
 
 Coverage is measured on every run and gated in CI. It is required from `test/coverage_helper.rb`
@@ -393,10 +410,11 @@ routed and `bun.lock` is already committed and used with `--frozen-lockfile` in 
 
 The current CI baseline runs RuboCop, Brakeman, Bundler Audit, Importmap Audit, `bun audit` over the
 committed lockfile, Minitest with a line/branch coverage gate, checked-in development-data manifest
-checks, a from-zero migration run, a browser smoke suite, and a production-image build/boot check
-against `/up` that also inspects the image for leftover test and build artifacts. Structured request
-and error logging is implemented and needs no CI job: it is a middleware and an initializer that
-run in every environment, covered by `test/integration/request_log_middleware_test.rb` and
+checks, a from-zero migration run, a browser smoke suite on manual dispatch, and a production-image
+build/boot check against `/up` that also inspects the image for leftover test and build artifacts.
+Structured request and error logging is implemented and needs no CI job: it is a middleware and an
+initializer that run in every environment, covered by
+`test/integration/request_log_middleware_test.rb` and
 `test/lib/error_tracking_test.rb`. Optional error **forwarding** is off unless
 `ERROR_TRACKING_DSN` is set, and no CI job exercises it against a real collector — do not claim it
 does.
@@ -1103,7 +1121,7 @@ only coverage of the engine's own contract — that it accepts our document ids,
 appliable, that a filter works once they are — and every one of those was found to be wrong at least
 once while this was built.
 
-## CI (`.github/workflows/ci.yml`, runs on PR + push to main)
+## CI (`.github/workflows/ci.yml`, runs on PR + push to main; the browser job is manual)
 
 The test jobs install the pinned Bun version and run `bun install --frozen-lockfile` before
 starting Rails, so CSS builds use the same dependency graph as local development. That version comes
@@ -1118,7 +1136,7 @@ from `mise.toml` and is repeated in each job's `bun-version:`; see
 | `js-check` | `bun run lint:js`, `bun run test:js` |
 | `test` | `bin/rails db:test:prepare test` with `CI=1` (the coverage gate), then `UNIVERSE=dark bin/rails db:demo:check` and `UNIVERSE=lotr bin/rails db:demo:check`; uploads the `coverage` artifact from `tmp/coverage` |
 | `migrations-from-zero` | `bin/rails db:drop`, `bin/rails db:create`, `schema_migration.create_table`, `bin/rails db:migrate` as four separate processes, then a guard that the migrations ran, `bin/rails db:migrate:status`, and `git diff --exit-code db/schema.rb` |
-| `system-test` | `bin/rails db:test:prepare test:system` (browser-based smoke tests; uploads screenshots on failure). No `CI`, so it writes its own report to `tmp/coverage-system` and gates nothing |
+| `system-test` | Manual `workflow_dispatch` only; `bin/rails db:test:prepare test:system` (browser-based smoke tests; uploads screenshots on failure). No `CI`, so it writes its own report to `tmp/coverage-system` and gates nothing. [Browser suite cadence](#browser-suite-cadence) is why it is not per-push |
 | `production-boot` | `docker build` the production image, assert the image carries no test or build artifacts, run it with throwaway environment variables, and require `GET /up` to answer `200`. Fails within 120 seconds, and prints the container log on failure |
 
 `CI=1` is set explicitly in the `test` job rather than relying on GitHub Actions' own `CI`, because a

@@ -371,21 +371,24 @@ class NavigationTest < ActionDispatch::IntegrationTest
 
     # A guest gets the account menu and no bell: there is nothing in a notifications
     # list addressed to somebody with no account, and asking would cost a query.
+    # The button says the way in, because that is the state a guest is in.
     assert_select "nav .navbar-actions .dropdown", 1
     assert_select "nav .dropdown .notification-menu", 0
-    assert_select "nav .dropdown button", text: "Account"
+    assert_select "nav .navbar-account .dropdown-toggle", text: "Log in"
+    assert_select "nav .navbar-account .navbar-account-name", count: 0
     assert_select "nav .dropdown a[href=?]", settings_path, text: /Settings/
     assert_select "nav .dropdown a[href=?]", new_session_path, text: "Log in"
     assert_select "nav .dropdown button", text: "Log out", count: 0
   end
 
-  test "a signed-in account menu holds settings and logout but no login" do
+  test "a signed-in account menu names the reader and holds settings and logout" do
     get universes_url
 
     # The account menu is one of the navbar's two dropdowns, so this asserts inside
     # it rather than counting the navbar's menus — the bell's own rules are
     # `notifications_controller_test.rb`'s and `review_workflow_test.rb`'s.
     assert_select "nav .navbar-actions .dropdown", 2
+    assert_select "nav .navbar-account .navbar-account-name", text: users(:user_one).name
     assert_select "nav .dropdown .navbar-account-label", text: users(:user_one).email_address
     assert_select "nav .dropdown a[href=?]", settings_path, text: /Settings/
     assert_select "nav .dropdown a[href=?]", new_session_path, count: 0

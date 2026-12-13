@@ -48,3 +48,14 @@ module ActiveSupport
     include SearchTestHelper
   end
 end
+
+# The browser suite is manual and sporadic (`docs/development.md`, "Browser suite
+# cadence"), so a green request suite says nothing about it. This reports the age of
+# the last recorded browser run once it is a week old, and says nothing before that.
+# It warns instead of failing on purpose: a red suite has to mean broken code, not a
+# calendar. `SystemTestCadence` is the only reader of the recorded date.
+Minitest.after_run do
+  warning = SystemTestCadence.reminder
+
+  warn("\n#{warning}\n") if warning
+end

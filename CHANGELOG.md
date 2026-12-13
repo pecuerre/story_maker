@@ -38,6 +38,18 @@ Labels used below, in the order their groups appear:
 - `chore` — tests, fixtures, seed data, dependency, CI, or maintenance work
 - `planned` — a documented future direction; not implemented in that entry
 
+## 2026-12-13
+
+### changed
+
+- **Browser suite is manual.** `bin/rails test:system` no longer runs on every push: the CI `system-test` job runs only on a manual `workflow_dispatch`, and `bin/ci` keeps it as a commented step.
+- **Account button states the session.** The top bar's account button now reads **Log in** for a guest and the signed-in reader's own name instead of **Account** in both states; a long name truncates at 8rem and the menu beneath it is unchanged.
+
+### chore
+
+- **Browser suite age reminder.** `SystemTestCadence` reads the last full browser run recorded in `docs/development.md`, and `bin/rails test` prints the elapsed days once that record is more than a week old.
+- **Recorded browser run.** `docs/development.md` records the 2026-12-13 full browser run (259 tests, green, serial, 737.6 s).
+
 ## 2026-12-08
 
 ### docs

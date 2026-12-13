@@ -55,10 +55,14 @@
 
       <%# One menu plus one bell: the account dropdown is the top bar's actions, and
           the notifications bell sits beside it because what happened to you while you
-          were elsewhere is not something to go looking for under "Account". Settings is
-          platform-level, so it lives inside the account menu rather than beside it,
-          and a guest sees the same menu with Log in as its first entry and no bell,
-          because there is nothing there addressed to a guest. %>
+          were elsewhere is not something to go looking for under the account menu.
+          Settings is platform-level, so it lives inside the account menu rather than
+          beside it, and a guest sees the same menu with Log in as its first entry and
+          no bell, because there is nothing there addressed to a guest.
+          **The button states whether this browser is signed in**: a guest reads
+          `Log in`, and a reader with an account reads their own name, because two
+          states that look identical are two states a reader has to open the menu to
+          tell apart. %>
       <div class="navbar-actions ms-auto mt-3 mt-lg-0 d-flex align-items-center gap-2">
         <%# The actions row is inside the collapsed menu below `lg`, so this copy
             is hidden there even while the menu is open; the mobile copy beside
@@ -67,12 +71,22 @@
         <%= render "layouts/notifications" %>
 
         <% on_settings_page = controller_name == "settings" %>
-        <div class="dropdown">
-          <button class="btn btn-outline-light btn-sm dropdown-toggle<%= ' active' if on_settings_page %>",
+        <div class="dropdown navbar-account">
+          <button class="btn btn-outline-light btn-sm dropdown-toggle d-inline-flex align-items-center gap-1<%= ' active' if on_settings_page %>",
             type="button",
             data-bs-toggle="dropdown",
             aria-expanded="false"<% if on_settings_page %> aria-current="page"<% end %>>
-            <%= t("layouts.account") %>
+            <% if Current.user.present? %>
+              <i class="bi bi-person-circle" aria-hidden="true"></i>
+              <%# The name is the label; the word this button used to read is kept for
+                  assistive technology, which otherwise hears an unexplained person's
+                  name where every other control says what it opens. %>
+              <span class="visually-hidden"><%= t("layouts.account") %>:</span>
+              <span class="navbar-account-name" title="<%= Current.user.name %>"><%= Current.user.name %></span>
+            <% else %>
+              <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+              <%= t("layouts.log_in") %>
+            <% end %>
           </button>
           <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
             <% if Current.user.present? %>

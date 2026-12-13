@@ -14,7 +14,9 @@ CI.run do
   step "Checks: LOTR development data", "env RAILS_ENV=test UNIVERSE=lotr bin/rails db:demo:check"
   step "Migrations: From-zero check", "env RAILS_ENV=test bin/rails db:drop db:create db:migrate && git diff --exit-code db/schema.rb"
 
-  # Optional: Run system tests
+  # Deliberately not a step: the browser suite is manual and sporadic
+  # (`docs/development.md`, "Browser suite cadence"). Run `bin/rails test:system` by
+  # hand, serially, when the change needs a browser.
   # step "Tests: System", "bin/rails test:system"
 
   # Optional: set a green GitHub commit status to unblock PR merge.

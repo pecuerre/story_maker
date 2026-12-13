@@ -64,7 +64,7 @@ class SettingsLocaleTest < ActionDispatch::IntegrationTest
     assert_select ".access-notice", text: /acceso/i if response.body.include?("access-notice")
     # The workspace chrome is translated, not just the settings page.
     assert_select "nav.workspace-navigation h3", text: "Biblia del universo"
-    assert_select "nav.navbar .dropdown button", text: "Cuenta"
+    assert_select "nav.navbar .dropdown a[href=?]", settings_path, text: "Ajustes"
   end
 
   test "a theme and a language can be saved together and both stick" do

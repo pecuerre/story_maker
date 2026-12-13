@@ -368,7 +368,13 @@ named development universe.
   `no_html_sink_test.js` unless it is a reviewed, commented exception. A new mutation path also
   belongs in `test/controllers/csrf_mutation_test.rb` or `test/system/csrf_token_test.rb`, because
   the request suite does not verify CSRF tokens.
-- Do not claim exhaustive UI coverage from the system-test job: it currently covers the initial
+- `bin/rails test:system` is **manual and sporadic**: it is not part of `bin/rails test`, it is
+  commented out in `bin/ci`, and the GitHub `system-test` job runs only on a manual
+  `workflow_dispatch`. The request suite prints how long it has been since the last recorded browser
+  run once that record is a week old (`SystemTestCadence`, recorded in
+  [`docs/development.md`](docs/development.md#browser-suite-cadence)); when that line appears, tell
+  the owner and ask whether to run it. Update the recorded line after a green run.
+- Do not claim exhaustive UI coverage from the browser suite: it currently covers the initial
   smoke journeys only.
 
 ## Scope, safety, and completion

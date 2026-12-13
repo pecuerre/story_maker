@@ -9,6 +9,10 @@ on:
   pull_request:
   push:
     branches: [ main ]
+  # The browser suite is manual and sporadic (`docs/development.md`, "Browser suite
+  # cadence"). Dispatching this workflow runs every job, including `system-test`;
+  # pushes and pull requests run everything else and skip it.
+  workflow_dispatch:
 
 jobs:
   scan_ruby:
@@ -236,7 +240,13 @@ jobs:
       - name: Verify the checked-in schema matches the migrations
         run: git diff --exit-code db/schema.rb
 
+  # Manual only, deliberately. The request suite is the per-push gate; this job
+  # drives a real browser serially and takes about twelve minutes, so it runs when
+  # someone decides a change needs it -- a view, a Stimulus controller, or a journey
+  # only a browser can show -- rather than on every pull request. `docs/development.md`
+  # owns the policy, the serial setting, and the recorded date of the last run.
   system-test:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
 
     # services:

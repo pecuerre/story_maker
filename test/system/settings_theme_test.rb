@@ -16,7 +16,7 @@ class SettingsThemeTest < ApplicationSystemTestCase
     light_background = background_color("body")
     assert_equal "light", theme_attribute
 
-    click_button "Account"
+    open_account_menu
     click_link "Settings"
 
     assert_current_path settings_path
@@ -73,7 +73,7 @@ class SettingsThemeTest < ApplicationSystemTestCase
     universe = universes(:universe_one)
 
     visit universe_url(universe)
-    click_button "Account"
+    open_account_menu
     click_link "Settings"
 
     assert_current_path settings_path

@@ -6,15 +6,15 @@ class AuthenticationTest < ApplicationSystemTestCase
 
     sign_in_via_form(user)
 
-    assert_selector "button", text: "Account"
-    click_button "Account"
+    assert_selector ".navbar-account .navbar-account-name", text: user.name
+    open_account_menu
     assert_selector ".navbar-account-label", text: user.email_address
     click_on "Log out"
 
     assert_current_path new_session_path
     assert_selector "h1", text: "Sign in"
-    # A guest's account menu is the same dropdown, with Log in inside it.
-    click_button "Account"
+    # A guest's account button says so, and the same menu holds the way in.
+    click_button "Log in"
     assert_selector ".dropdown-menu a", text: "Log in"
   end
 
@@ -25,7 +25,7 @@ class AuthenticationTest < ApplicationSystemTestCase
     visit universe_url(universe)
     assert_selector "h1", text: universe.name
 
-    click_button "Account"
+    open_account_menu
     within ".dropdown-menu" do
       click_link "Log in"
     end

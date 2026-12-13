@@ -74,11 +74,14 @@ and says why below.
   it, are in [conventions.md](../conventions.md#notifications); the figure also moves under a reader
   who is on another page, through the reader stream described in
   [Real-time updates](../conventions.md#real-time-updates).
-- **Account** — the other action, a dropdown rendered for every visitor. A signed-in reader
-  sees their email, **Settings**, and **Log out**; a reader with the platform flag also sees
-  **Import**, because replacing a universe is platform administration rather than a page inside one;
-  a guest sees **Log in** and **Settings**. The menu button carries `.active` and
-  `aria-current="page"` on the settings page.
+- **Account** — the other action, a dropdown rendered for every visitor, whose **button states
+  whether this browser is signed in**: a guest reads **Log in**, and a signed-in reader reads their own
+  name, so the two states are told apart without opening the menu. The name is truncated at `8rem`
+  with the full value in `title`, like the scope names, so a long name cannot push the bell out of
+  the row. A signed-in reader sees their email, **Settings**, and **Log out**; a reader with the
+  platform flag also sees **Import**, because replacing a universe is platform administration rather
+  than a page inside one; a guest sees **Log in** and **Settings**. The menu button carries `.active`
+  and `aria-current="page"` on the settings page.
 - **Settings** — the platform settings page (`/settings`), inside the account menu in
   `.navbar-actions`, and rendered for every visitor including a guest, because its preferences belong
   to the browser rather than to a universe. It is deliberately **not** a **Configuration** link in

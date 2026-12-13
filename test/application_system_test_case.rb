@@ -91,7 +91,16 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
       assert_field "Password", with: password
       click_button "Sign in"
       assert_current_path root_path
-      assert_selector "button", text: "Account"
+      assert_selector ".navbar-account .navbar-account-name", text: user.name
+    end
+
+    # The account menu's toggle, addressed by its wrapper rather than by its label:
+    # the label is the reader's own name once signed in and `Log in` for a guest,
+    # and a signed-in reader's navbar carries the notifications bell as a second
+    # `.dropdown-toggle` in the same actions row.
+    def open_account_menu
+      find(".navbar-account .dropdown-toggle").click
+      assert_selector ".navbar-account .dropdown-menu.show", visible: :visible, wait: MENU_WAIT
     end
 
     # Polled rather than asserted with a selector, because the answer that makes

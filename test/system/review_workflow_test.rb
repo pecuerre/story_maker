@@ -395,7 +395,7 @@ class ReviewWorkflowTest < ApplicationSystemTestCase
     # The account menu's own control, which is a `button_to` inside a fixed navbar —
     # `test/system/settings_start_page_test.rb` reaches it the same way.
     def sign_out_via_account
-      click_button "Account"
+      open_account_menu
       page.execute_script("document.querySelector('form.button_to button').click()")
       assert_selector "h1", text: "Sign in"
       assert_equal new_session_path, current_path

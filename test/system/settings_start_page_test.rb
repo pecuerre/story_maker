@@ -109,7 +109,7 @@ class SettingsStartPageTest < ApplicationSystemTestCase
     end
 
     def sign_out
-      click_button "Account"
+      open_account_menu
       click_on "Log out"
       assert_selector "h1", text: "Sign in"
       assert_equal new_session_path, current_path

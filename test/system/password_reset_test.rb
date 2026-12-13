@@ -37,7 +37,7 @@ class PasswordResetTest < ApplicationSystemTestCase
     click_button "Sign in"
 
     assert_current_path root_path
-    assert_selector "button", text: "Account"
+    assert_selector ".navbar-account .navbar-account-name", text: @user.name
     assert @user.reload.authenticate("a-brand-new-password")
     assert_not @user.reload.authenticate("password")
   end

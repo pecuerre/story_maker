@@ -103,8 +103,9 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     get settings_url
 
     # Settings lives inside the account menu, so the menu button carries the
-    # current-page marker rather than a standalone settings link.
-    assert_select "nav .dropdown button[aria-current=page]", text: "Account"
+    # current-page marker rather than a standalone settings link. This reader is a
+    # guest, so the button states the way in rather than an account.
+    assert_select "nav .navbar-account .dropdown-toggle[aria-current=page]", text: "Log in"
     assert_select "nav .dropdown a[href=?]", settings_path, text: /Settings/
 
     get universes_url

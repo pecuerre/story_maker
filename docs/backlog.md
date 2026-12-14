@@ -123,14 +123,6 @@ triaged into this list. The three loose notes left there were triaged on 2026-12
 
 ### Next Items
 
-45. **Timeline pan/zoom.**
-
-   `timeline_controller.js` only draws edges between nodes; the pan/zoom the early docs described
-   was never built, and the docs were corrected on 2026-09-29 to say so. **Needs UI design, not a
-   defect fix:** a draggable/zoomable viewport changes how layer markers and node circles read,
-   needs a keyboard and touch path, and the SVG edges must stay aligned under the transform. Worth
-   doing only when a universe's event count makes the wrapped layout genuinely hard to read.
-
 54. **Scene archive and custom status labels.**
 
    Scenes now carry a fixed draft/revised/final status, shown on the list and details page, filterable,

@@ -38,6 +38,17 @@ Labels used below, in the order their groups appear:
 - `chore` — tests, fixtures, seed data, dependency, CI, or maintenance work
 - `planned` — a documented future direction; not implemented in that entry
 
+## 2026-12-14
+
+### added
+
+- **Timeline pan/zoom.** The Timeline now sits in a bounded viewport with drag and pinch panning, 80–160% zoom from toolbar, keyboard, and Ctrl/⌘ wheel, steady 40px nodes and markers, and SVG edges that stay aligned under the shared transform.
+
+### docs
+
+- **Timeline pan/zoom comparison.** A static prototype compares the current wrapped Timeline with a bounded pan/zoom viewport that keeps node and marker sizes steady, aligns SVG edges, and offers keyboard, touch, and toolbar paths, measured across small, crowded, and empty states at both widths.
+- **Timeline pan/zoom acceptance.** The prototype records the owner's acceptance, and the events and conventions docs describe the built viewport; the item leaves the backlog.
+
 ## 2026-12-13
 
 ### added

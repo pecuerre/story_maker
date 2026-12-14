@@ -1645,8 +1645,10 @@ subsystems it shares helpers and Stimulus controllers with.
 - `photo_crop_controller.js` — the square photo editor, which serves all three page patterns from one
   implementation. It is described in [features/photos.md](features/photos.md), including the rule
   that it must stay a **named** class export.
-- `timeline_controller.js` — redraws the edges between Timeline nodes on resize, and opens each
-  node's Bootstrap popover. It is not a pan/zoom surface: the Timeline is a static layered view.
+- `timeline_controller.js` — draws and resizes the edges between Timeline nodes, opens each node's
+  Bootstrap popover, and owns the bounded pan/zoom viewport: drag, pinch, `Ctrl`/`⌘` wheel, toolbar
+  buttons, and keyboard pan/zoom/reset around one transformed canvas. Its toolbar and help copy are
+  server-rendered, so it reads no client strings.
 - `popover_controller.js` — a Bootstrap popover on a control that is not otherwise interactive, used
   by the info button beside a tag's `scope:` line. Its title and content are Stimulus values rendered
   by the server rather than client-side literals, for the reason in

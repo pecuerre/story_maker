@@ -361,6 +361,13 @@ class WorkspaceLocaleTest < ActionDispatch::IntegrationTest
     # The node renders only the record's id, so its accessible name is the
     # translated chrome around the same title the popover header shows.
     assert_select ".timeline-node[aria-label=?]", "Mostrar detalles del suceso: The beginning"
+    assert_select ".timeline-toolbar-hint", text: /Arrastra o usa las flechas para desplazarte/
+    assert_select ".timeline-zoom-controls[aria-label=?]", "Vista de la cronología"
+    assert_select ".timeline-zoom-button[aria-label=?]", "Reducir"
+    assert_select ".timeline-zoom-button[aria-label=?]", "Ampliar"
+    assert_select "button[data-action='timeline#resetView']", text: "Restablecer vista"
+    assert_select ".timeline-viewport[aria-label=?]", "Vista de la cronología"
+    assert_select "#timeline-viewport-help", text: /los signos \+ y − para cambiar el zoom/
   end
 
   test "an empty timeline says why it is empty, by access level" do

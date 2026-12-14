@@ -2,6 +2,128 @@
   position: relative;
 }
 
+.timeline-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem .75rem;
+  margin-bottom: .625rem;
+}
+
+.timeline-toolbar-hint {
+  flex: 1 1 15rem;
+  margin: 0;
+  color: var(--bs-secondary-color);
+  font-size: .75rem;
+  line-height: 1.4;
+}
+
+.timeline-zoom-controls {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  margin-left: auto;
+}
+
+.timeline-zoom-button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--um-control-border);
+  border-radius: var(--bs-border-radius-sm);
+  background: transparent;
+  color: var(--bs-body-color);
+  font: inherit;
+  font-size: 1.125rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.timeline-zoom-button:hover {
+  background: var(--um-hover-bg);
+}
+
+.timeline-zoom-button:focus-visible {
+  outline: 2px solid var(--bs-primary);
+  outline-offset: 2px;
+}
+
+.timeline-zoom-readout {
+  min-width: 3.25rem;
+  text-align: center;
+  color: var(--bs-body-color);
+  font-size: .75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline-viewport {
+  --timeline-max-height: 460px;
+  position: relative;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  background: var(--bs-body-bg);
+}
+
+.timeline-viewport.is-ready {
+  overflow: hidden;
+  // The +2px on both sides accounts for the border at border-box sizing, so
+  // the inner viewport is the chosen 460px or 380px.
+  height: min(calc(var(--timeline-max-height) + 2px), calc(var(--timeline-content-height, 0px) + 2px));
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.timeline-viewport.is-ready.is-panning {
+  cursor: grabbing;
+}
+
+.timeline-viewport:focus-visible {
+  outline: 2px solid var(--bs-primary);
+  outline-offset: 2px;
+}
+
+.timeline-canvas {
+  width: 100%;
+  transform-origin: 0 0;
+}
+
+// The built dashed spine sits 2.125rem left of the track; keep that gutter
+// inside the clipped viewport so the spine and markers stay visible.
+.timeline-canvas .timeline-track {
+  width: calc(100% - 2.125rem);
+  margin-left: 2.125rem;
+}
+
+// Hold circles and layer dots at their built screen size while zooming: the
+// canvas transform moves rows and edges, the inverse scale keeps controls steady.
+.timeline-canvas .timeline-node,
+.timeline-canvas .timeline-dot {
+  transform: scale(var(--inv, 1));
+  transform-origin: center;
+}
+
+@media (max-width: 767.98px) {
+  .timeline-viewport {
+    --timeline-max-height: 380px;
+  }
+
+  .timeline-toolbar-hint {
+    flex-basis: 100%;
+  }
+
+  .timeline-zoom-button {
+    width: 40px;
+    height: 40px;
+  }
+}
+
 .timeline-track {
   position: relative;
   padding-left: 2.5rem;
@@ -92,6 +214,7 @@
 
 .timeline-edge {
   stroke-width: 2;
+  vector-effect: non-scaling-stroke;
 }
 
 .timeline-edge-sequence {

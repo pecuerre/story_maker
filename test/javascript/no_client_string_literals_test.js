@@ -120,6 +120,12 @@ const ALLOWED = [
   { file: "search_controller.js", needle: "Enter" },
   { file: "search_controller.js", needle: "Escape" },
   { file: "search_controller.js", needle: "Tab" },
+  // The Timeline viewport's own keyboard pan, zoom, and reset keys.
+  { file: "timeline_controller.js", needle: "ArrowLeft" },
+  { file: "timeline_controller.js", needle: "ArrowRight" },
+  { file: "timeline_controller.js", needle: "ArrowUp" },
+  { file: "timeline_controller.js", needle: "ArrowDown" },
+  { file: "timeline_controller.js", needle: "Home" },
   // `taxonomy_tree_controller.js` asks for the same JSON the search box asks
   // for, over the same request the two editors share.
   { file: "taxonomy_tree_controller.js", needle: "Accept" }

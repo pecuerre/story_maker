@@ -38,6 +38,23 @@ class TimelineControllerTest < ActionDispatch::IntegrationTest
     assert_select "button.timeline-node[data-bs-trigger*=?]", "click"
   end
 
+  test "the timeline renders its pan and zoom viewport with labelled controls" do
+    get universe_timeline_url(universe_slug: @universe.slug)
+
+    assert_response :success
+    assert_select ".timeline-toolbar-hint", text: /Drag or arrow keys to pan/
+    assert_select ".timeline-zoom-controls[role=group][aria-label=?]", "Timeline view"
+    assert_select "button.timeline-zoom-button[data-action='timeline#zoomOut'][aria-label=?]", "Zoom out"
+    assert_select "button.timeline-zoom-button[data-action='timeline#zoomIn'][aria-label=?]", "Zoom in"
+    assert_select "button[data-action='timeline#resetView']", text: "Reset view"
+    assert_select ".timeline-zoom-readout[role=status][aria-live=polite]", text: "100%"
+    assert_select ".timeline-viewport[tabindex=0][role=group]" \
+      "[aria-roledescription=?][aria-label=?][aria-describedby=timeline-viewport-help]",
+      "pan and zoom timeline", "Timeline viewport"
+    assert_select "#timeline-viewport-help", text: /arrow keys to pan/
+    assert_select ".timeline-viewport > .timeline-canvas > .timeline-track[data-timeline-target=track]"
+  end
+
   # The Timeline is the second tab of the Event workspace rather than a page of its
   # own, so the strip below its header is the same one the Events list renders and
   # the Timeline tab is the active one. Both facts are asserted on both pages,

@@ -821,7 +821,10 @@ outputs on one page, where the states are the three printable scopes and the que
 a button produces. The
 [analytics-navigation comparison](prototypes/analytics_navigation_prototype.html) applies it to two
 read-only tables of the same Story, where the states are the start, a scrolled position, a jump, and
-the empty Story.
+the empty Story. The
+[Timeline pan/zoom comparison](prototypes/timeline_pan_zoom_prototype.html) applies it to a layered
+Timeline, where the states are a short timeline, a crowded one, and empty, and compares the static
+wrapped rows with a bounded pan/zoom viewport that keeps node and marker sizes steady.
 
 - Copy the built values from `_theme.scss` and the real view markup. A prototype is a hand-built
   mock, not a running Rails page, but it must not introduce a second palette or a simplified

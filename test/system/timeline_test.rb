@@ -21,11 +21,14 @@ class TimelineTest < ApplicationSystemTestCase
     # event it stands for rather than by that number.
     assert_equal "Show event details: #{@event.title}", node["aria-label"]
 
-    # Tabbing forwards from the control just before the timeline lands on the
-    # node, which is what makes it reachable without a pointer. That control is the
-    # last link of the workspace's tab strip, because the strip sits between the
-    # page header and the timeline now that the Timeline is one of its tabs.
+    # Tabbing forwards from the control just before the timeline passes through
+    # the zoom toolbar and the viewport itself before landing on the node, which
+    # is what makes the node reachable without a pointer. The link is the last
+    # of the workspace's tab strip, because the strip sits between the page
+    # header and the timeline now that the Timeline is one of its tabs.
     page.all("nav[aria-label='Event workspace'] a").last.send_keys(:tab)
+    assert_equal "Zoom out", page.evaluate_script("document.activeElement.getAttribute('aria-label')")
+    4.times { page.driver.browser.action.send_keys(:tab).perform }
     assert_equal node[:id], page.evaluate_script("document.activeElement.id")
 
     # Focus alone opens the popover, the keyboard path a hover-only trigger
@@ -100,6 +103,62 @@ class TimelineTest < ApplicationSystemTestCase
 
     assert_selector ".empty-title"
     assert_no_selector "button.timeline-node"
+    assert_no_selector ".timeline-viewport"
+  end
+
+  test "the timeline viewport zooms, pans, and resets with its buttons and the keyboard" do
+    base = Time.zone.parse("2026-10-01 09:00")
+    16.times do |index|
+      @universe.events.create!(title: "Later event #{index}", start_datetime: base + index.hours)
+    end
+    @universe.events.create!(
+      title: "The very end",
+      start_datetime: base + 30.hours,
+      after_event: @event
+    )
+
+    sign_in_via_form(@user)
+    visit universe_timeline_path(universe_slug: @universe.slug)
+    assert_selector ".timeline-viewport.is-ready"
+
+    assert_selector ".timeline-zoom-readout", text: "100%"
+    assert_equal 460, page.evaluate_script("document.querySelector('.timeline-viewport').clientHeight")
+    assert_operator page.evaluate_script("document.querySelector('.timeline-track').offsetHeight"), :>, 460
+
+    find("button[data-action='timeline#zoomIn']").click
+    assert_selector ".timeline-zoom-readout", text: "110%"
+    assert_operator page.evaluate_script("document.querySelector('.timeline-node').getBoundingClientRect().width"), :>, 39.5
+
+    transform = -> { page.evaluate_script("document.querySelector('.timeline-canvas').style.transform") }
+    before_pan = transform.call
+    viewport = find(".timeline-viewport")
+    page.execute_script("arguments[0].focus()", viewport.native)
+    viewport.send_keys(:arrow_down)
+    refute_equal before_pan, transform.call
+
+    alignment = page.evaluate_script(<<~JS, @event.id)
+      (function (eventId) {
+        var line = document.querySelector(".timeline-edge")
+        var svg = line.ownerSVGElement
+        var matrix = svg.getScreenCTM()
+        var point = svg.createSVGPoint()
+        point.x = parseFloat(line.getAttribute("x1"))
+        point.y = parseFloat(line.getAttribute("y1"))
+        point = point.matrixTransform(matrix)
+        var node = document.getElementById("timeline-event-" + eventId)
+        var rect = node.getBoundingClientRect()
+        return {
+          dx: Math.abs(point.x - (rect.left + rect.width / 2)),
+          dy: Math.abs(point.y - (rect.top + rect.height / 2))
+        }
+      })(arguments[0])
+    JS
+    assert_operator alignment["dx"], :<, 1
+    assert_operator alignment["dy"], :<, 1
+
+    find("button[data-action='timeline#resetView']").click
+    assert_selector ".timeline-zoom-readout", text: "100%"
+    assert_equal "translate(0px, 0px) scale(1)", transform.call
   end
 
   private

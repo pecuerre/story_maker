@@ -27,36 +27,63 @@
       icon: "calendar-range" %>
   <% else %>
     <div class="surface-card p-3 p-md-4">
-      <div class="timeline-track" data-timeline-target="track">
-        <svg class="timeline-svg" data-timeline-target="svg"></svg>
-        <% @layers.each do |layer| %>
-          <% next if layer.empty? %>
-          <div class="timeline-layer">
-            <div class="timeline-layer-marker">
-              <span class="timeline-dot"></span>
-            </div>
-            <div class="timeline-layer-events">
-              <% layer.each do |event| %>
-                <button type="button"
-                  class="timeline-node"
-                  id="timeline-event-<%= event.id %>"
-                  data-timeline-target="node"
-                  data-event-id="<%= event.id %>"
-                  style="background-color: <%= event.event_tags.first&.bgcolor || '#d3d3d3' %>; color: <%= event.event_tags.first&.fgcolor || '#000000' %>;"
-                  aria-label="<%= event_node_aria_label(event) %>"
-                  data-bs-toggle="popover"
-                  data-bs-trigger="hover focus click"
-                  data-bs-custom-class="custom-popover"
-                  data-bs-html="true"
-                  data-bs-placement="right"
-                  data-bs-title="<%= event_popover_title(event) %>"
-                  data-bs-content="<%= event_popover_content(event) %>">
-                  <%= event.id %>
-                </button>
-              <% end %>
-            </div>
+      <div class="timeline-toolbar">
+        <p class="timeline-toolbar-hint"><%= t("timeline.pan_zoom.hint") %></p>
+        <div class="timeline-zoom-controls" role="group" aria-label="<%= t("timeline.pan_zoom.view_label") %>">
+          <button type="button" class="timeline-zoom-button"
+            data-action="timeline#zoomOut"
+            aria-label="<%= t("timeline.pan_zoom.zoom_out") %>">&minus;</button>
+          <span class="timeline-zoom-readout" data-timeline-target="zoomReadout"
+            role="status" aria-live="polite"><%= t("timeline.pan_zoom.readout", percent: 100) %></span>
+          <button type="button" class="timeline-zoom-button"
+            data-action="timeline#zoomIn"
+            aria-label="<%= t("timeline.pan_zoom.zoom_in") %>">+</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm"
+            data-action="timeline#resetView"><%= t("timeline.pan_zoom.reset") %></button>
+        </div>
+      </div>
+
+      <p class="visually-hidden" id="timeline-viewport-help"><%= t("timeline.pan_zoom.viewport_help") %></p>
+      <div class="timeline-viewport"
+        data-timeline-target="viewport"
+        tabindex="0"
+        role="group"
+        aria-roledescription="<%= t("timeline.pan_zoom.viewport_roledescription") %>"
+        aria-label="<%= t("timeline.pan_zoom.viewport_label") %>"
+        aria-describedby="timeline-viewport-help">
+        <div class="timeline-canvas" data-timeline-target="canvas">
+          <div class="timeline-track" data-timeline-target="track">
+            <svg class="timeline-svg" data-timeline-target="svg" aria-hidden="true"></svg>
+            <% @layers.each do |layer| %>
+              <% next if layer.empty? %>
+              <div class="timeline-layer">
+                <div class="timeline-layer-marker">
+                  <span class="timeline-dot"></span>
+                </div>
+                <div class="timeline-layer-events">
+                  <% layer.each do |event| %>
+                    <button type="button"
+                      class="timeline-node"
+                      id="timeline-event-<%= event.id %>"
+                      data-timeline-target="node"
+                      data-event-id="<%= event.id %>"
+                      style="background-color: <%= event.event_tags.first&.bgcolor || '#d3d3d3' %>; color: <%= event.event_tags.first&.fgcolor || '#000000' %>;"
+                      aria-label="<%= event_node_aria_label(event) %>"
+                      data-bs-toggle="popover"
+                      data-bs-trigger="hover focus click"
+                      data-bs-custom-class="custom-popover"
+                      data-bs-html="true"
+                      data-bs-placement="right"
+                      data-bs-title="<%= event_popover_title(event) %>"
+                      data-bs-content="<%= event_popover_content(event) %>">
+                      <%= event.id %>
+                    </button>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
           </div>
-        <% end %>
+        </div>
       </div>
     </div>
   <% end %>

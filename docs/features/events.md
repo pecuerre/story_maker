@@ -117,8 +117,8 @@ sentence is a `shared/_content_intro` below the strip, like every other workspac
 3. Longest-path layering assigns rows: no known predecessor → top row; otherwise at least one row below
    all predecessors.
 4. The view renders `@layers`/`@edges`; `timeline_controller.js` redraws the edges between nodes on
-   resize, and the node popovers carry content from `TimelineHelper#event_popover_content` (dates,
-   tags, relations, description).
+   resize, keeps them on the transformed canvas of the pan/zoom viewport, and the node popovers carry
+   content from `TimelineHelper#event_popover_content` (dates, tags, relations, description).
 
 **The three date passes are pairwise, and the cycle test is not run per pair.** The reachability walk
 that refuses an edge only has anything to refuse when the dates contradict something: on a timeline
@@ -150,6 +150,22 @@ conflict, is owned by [Scenes](scenes.md#narrative-order-beside-the-timeline).
   screen reader would otherwise announce as a bare number, so it carries an `aria-label` built from the
   same `event_popover_title` the popover header uses. The popover trigger is `hover focus click`,
   because a touch pointer never hovers.
-- The view is **static**: there is no pan, zoom, or transform. A Timeline is a layered view, not a map.
+- The view sits in a bounded **pan/zoom viewport**. It grows to the wrapped track when the track is
+  shorter than the cap, and caps at 460px on desktop and 380px below Bootstrap's `md` breakpoint. The
+  viewport is a focusable named group with a server-rendered description of its keys; the toolbar's
+  hint, zoom buttons, live readout, and Reset view button use the `timeline.pan_zoom.*` keys. The
+  controller itself reads no client strings.
+- The layers, layer markers, and SVG edge layer share one canvas transform, so edges stay attached
+  to node centres at every zoom and pan. Nodes and layer dots counter-scale to keep their built 40px
+  and 12px screen sizes, so ids stay legible and the node never shrinks below its target size. The
+  canvas carries the built 2.125rem spine gutter inside the clipped frame so the spine stays visible.
+- Zoom runs from 80% to 160% around the viewport centre or pointer anchor; panning is clamped to the
+  content edges; **Reset view** returns to 100% at the top-left. Drag with a mouse, pen, or one
+  finger, pinch with two fingers, use the toolbar buttons, or focus the viewport and use arrow keys
+  to pan (Shift for a larger step), `+`/`-` to zoom, and `0` or `Home` to reset. `Ctrl`/`⌘` + wheel
+  zooms around the pointer. A drag suppresses the click that would otherwise open a node.
+- The accepted comparison prototype is
+  [timeline_pan_zoom_prototype.html](../prototypes/timeline_pan_zoom_prototype.html); its small,
+  crowded, and empty states and measurements remain the visual record of the choice.
 - A timeline node keeps the color stored on the record, because that is author data rather than a
   theme token. See [visual_design.md](../visual_design.md).

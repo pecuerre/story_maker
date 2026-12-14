@@ -3223,6 +3223,16 @@ es:
     empty_writable_description: "Añade sucesos con fechas o relacionados entre sí y vuelve aquí para ver su orden."
     empty_read_only_description: "Los sucesos de este universo aparecerán en la cronología en cuanto se hayan añadido."
     node_aria_label: "Mostrar detalles del suceso: %{event}"
+    pan_zoom:
+      hint: "Arrastra o usa las flechas para desplazarte · pellizca o pulsa + / − para ampliar"
+      view_label: "Vista de la cronología"
+      viewport_label: "Vista de la cronología"
+      viewport_roledescription: "cronología con desplazamiento y zoom"
+      viewport_help: "Vista de la cronología con desplazamiento y zoom. Usa los botones de zoom o, cuando la vista tenga el foco, las flechas para desplazarte, los signos + y − para cambiar el zoom y 0 para restablecerla."
+      zoom_out: "Reducir"
+      zoom_in: "Ampliar"
+      readout: "%{percent}%"
+      reset: "Restablecer vista"
     popover:
       dates: "Fechas:"
       tag: "Etiqueta:"

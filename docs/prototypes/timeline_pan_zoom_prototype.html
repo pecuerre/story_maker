@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-layout="current" data-state="small" data-width="desktop">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Universe Maker — Timeline pan/zoom comparison</title>
+<style>
+  /* ============================================================
+     Review chrome. Not part of either layout.
+     ============================================================ */
+  :root { --review-h: 52px; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  [hidden] { display: none !important; }
+  body {
+    background: #e5e2db;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .reviewbar {
+    position: sticky; top: 0; z-index: 100; min-height: var(--review-h);
+    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+    padding: 8px 16px; background: #14171a; color: #edf0f2;
+    font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .reviewbar strong { font-size: 14px; letter-spacing: .01em; }
+  .reviewbar .sep { width: 1px; height: 22px; background: #394047; }
+  .reviewbar .group { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .reviewbar .group-label {
+    color: #aab4bc; font-size: 11px; text-transform: uppercase;
+    letter-spacing: .08em; margin-right: 2px;
+  }
+  .reviewbar button {
+    appearance: none; border: 1px solid #3c454d; background: #20262b; color: #e8edf0;
+    border-radius: 4px; padding: 5px 9px; font: inherit; cursor: pointer;
+  }
+  .reviewbar button:hover { background: #2b3339; }
+  .reviewbar button[aria-pressed="true"] {
+    background: #e8edf0; border-color: #e8edf0; color: #15191c; font-weight: 650;
+  }
+  .reviewbar .note { margin-left: auto; color: #9aa5ad; font-size: 11.5px; }
+
+  .urlbar {
+    display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+    padding: 8px 16px; background: #f3f1ec; color: #4c4a44;
+    border-bottom: 1px solid #d3ccbc; font-size: 12px;
+  }
+  .urlbar .urlbar-label {
+    font-size: 10px; font-weight: 700; letter-spacing: .09em;
+    text-transform: uppercase; color: #6d675c;
+  }
+  .urlbar code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px; overflow-wrap: anywhere; color: #1e1d1a;
+  }
+  .urlbar .urlbar-note { margin-left: auto; color: #6d675c; font-size: 11px; }
+
+  /* ============================================================
+     Built Index tokens (app/assets/stylesheets/_theme.scss).
+     ============================================================ */
+  html {
+    --bg: #f6f4ee; --surface: #fffdf8; --surface-2: #ece8dd;
+    --text: #1e1d1a; --muted: #5f5a50;
+    --border: #d3ccbc; --control-border: #8c8371;
+    --primary: #1d4f7a; --primary-strong: #173f61; --primary-soft: #e4edf5;
+    --on-primary: #ffffff; --hover: #efebe2; --row-hover: #faf7f0;
+    --warning: #835600;
+    --danger: #a32626;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua",
+      Georgia, "Times New Roman", serif;
+    color-scheme: light;
+  }
+  html[data-theme="dark"] {
+    --bg: #171613; --surface: #1e1c18; --surface-2: #28241e;
+    --text: #ece7dc; --muted: #b3ab9b;
+    --border: #3d382e; --control-border: #8b8272;
+    --primary: #9cc0e0; --primary-strong: #c7ddf0; --primary-soft: #22384b;
+    --on-primary: #0d2237; --hover: #26221c; --row-hover: #242019;
+    --warning: #ddb05c;
+    --danger: #f09999;
+    color-scheme: dark;
+  }
+
+  .stage { padding: 24px 16px 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .stage-caption {
+    align-self: center; color: #57534a; font-size: 11.5px; letter-spacing: .02em;
+  }
+  .mock {
+    width: min(1000px, 100%);
+    background: var(--bg); color: var(--text);
+    border: 1px solid #b5ae9f; border-radius: 6px;
+    box-shadow: 0 14px 44px rgba(25, 23, 19, .16);
+    overflow: hidden;
+    container-type: inline-size;
+    font-size: 15px; line-height: 1.5;
+  }
+  html[data-width="phone"] .mock { width: min(390px, 100%); }
+
+  .mock a { color: var(--primary); text-decoration: none; }
+  .mock a:hover { text-decoration: underline; }
+  .mock h1, .mock h2, .mock p { margin-top: 0; }
+  .visually-hidden {
+    position: absolute !important; width: 1px; height: 1px; padding: 0;
+    margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+
+  /* Page header and workspace strip (shared/_page_header, shared/_content_tabs). */
+  .page { padding: 26px 28px 34px; }
+  .mock-head {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 16px; padding-bottom: 14px; margin-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .mock-head > div:first-child { flex: 1 1 18rem; min-width: 0; }
+  .page-eyebrow {
+    margin-bottom: 4px; color: var(--muted);
+    font-size: 10.5px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase;
+  }
+  .page-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .page-title {
+    margin: 0; font-family: var(--serif); font-size: 30px; font-weight: 600;
+    line-height: 1.18; letter-spacing: -.012em;
+  }
+  .title-count {
+    display: inline-flex; align-items: center; padding: 1px 8px;
+    border: 1px solid var(--border); border-radius: 999px;
+    color: var(--muted); font-size: 11.5px; font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .page-description {
+    max-width: 64ch; margin: 6px 0 0; color: var(--muted);
+    font-family: var(--serif); font-size: 15px; line-height: 1.5;
+  }
+  .content-intro {
+    margin: -.5rem 0 1.25rem; color: var(--muted);
+    font-family: var(--serif); font-size: 14px; line-height: 1.5;
+  }
+  .page-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .tabs {
+    display: flex; gap: 2px; margin: 0 0 20px;
+    border-bottom: 1px solid var(--border); overflow-x: auto;
+  }
+  .tabs a {
+    display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px;
+    border-bottom: 2px solid transparent; color: var(--muted); font-size: 12.5px;
+    white-space: nowrap;
+  }
+  .tabs a.active { border-bottom-color: var(--primary); color: var(--primary-strong); font-weight: 650; }
+  .tabs a:hover { color: var(--text); text-decoration: none; }
+
+  /* Controls, built Bootstrap values. */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 31px; padding: 0 12px; border: 1px solid transparent;
+    border-radius: 4px; font: inherit; font-size: 12.8px; font-weight: 650;
+    line-height: 1; cursor: pointer; white-space: nowrap;
+    background: var(--primary); color: var(--on-primary);
+  }
+  .btn:hover { filter: brightness(1.05); text-decoration: none; }
+  .btn-outline { background: transparent; border-color: var(--control-border); color: var(--text); }
+  .btn-outline:hover { background: var(--hover); }
+  .btn-sm { min-height: 26px; padding: 0 7px; font-size: 11.5px; }
+  .mock a:focus-visible, .btn:focus-visible, button:focus-visible {
+    outline: 2px solid var(--primary); outline-offset: 2px;
+  }
+
+  /* Layout / state visibility. */
+  .layout { display: none; }
+  html[data-layout="current"] .layout-current,
+  html[data-layout="proposed"] .layout-proposed { display: block; }
+  html[data-measure] .layout-current,
+  html[data-measure] .layout-proposed { display: block !important; }
+
+  .surface-card {
+    padding: 16px;
+    border: 1px solid var(--border); border-radius: 4px;
+    background: var(--surface);
+  }
+  @container (min-width: 700px) {
+    .surface-card { padding: 24px; }
+  }
+
+  /* ============================================================
+     Timeline, copied from app/assets/stylesheets/_timeline.scss.
+     ============================================================ */
+  .timeline-track {
+    position: relative;
+    padding-left: 2.5rem;
+  }
+  .timeline-svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    overflow: visible;
+    z-index: 1;
+  }
+  .timeline-layer {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+  }
+  .timeline-layer-marker {
+    position: absolute;
+    left: -2.5rem;
+    top: 0.75rem;
+    width: 2.5rem;
+    display: flex;
+    justify-content: center;
+  }
+  .timeline-dot {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    background-color: var(--primary);
+    display: block;
+  }
+  .timeline-track::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -2.125rem;
+    width: 0;
+    border-left: 2px dashed var(--border);
+  }
+  .timeline-layer-events {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    position: relative;
+    z-index: 2;
+  }
+  .timeline-node {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: rgba(0, 0, 0, 0.75);
+    border: 1px solid var(--border);
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .timeline-node:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  .timeline-edge {
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+  .timeline-edge-sequence { stroke: var(--primary); }
+  .timeline-edge-simultaneous {
+    stroke: var(--warning);
+    stroke-dasharray: 4 3;
+  }
+  .timeline-arrow-head-sequence { fill: var(--primary); }
+  .timeline-arrow-head-simultaneous { fill: var(--warning); }
+
+  /* ============================================================
+     Proposed pan/zoom viewport.
+     ============================================================ */
+  .timeline-toolbar {
+    display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 8px 12px; margin-bottom: 10px;
+  }
+  .timeline-hint {
+    flex: 1 1 15rem; margin: 0; color: var(--muted);
+    font-size: 12px; line-height: 1.4;
+  }
+  .timeline-zoom-controls {
+    display: flex; align-items: center; gap: 6px; margin-left: auto;
+  }
+  .zoom-btn {
+    width: 32px; height: 32px; padding: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--control-border); border-radius: 4px;
+    background: var(--surface); color: var(--text);
+    font: inherit; font-size: 18px; line-height: 1; cursor: pointer;
+  }
+  .zoom-btn:hover { background: var(--hover); }
+  .zoom-readout {
+    min-width: 3.25rem; text-align: center;
+    color: var(--text); font-size: 12px; font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .timeline-viewport {
+    position: relative; overflow: hidden;
+    border: 1px solid var(--border); border-radius: 4px;
+    background: var(--bg);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .timeline-viewport.is-panning { cursor: grabbing; }
+  .timeline-viewport:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .timeline-canvas {
+    width: 100%;
+    transform-origin: 0 0;
+  }
+  /* The built dashed spine sits 2.125rem left of the track; keep that gutter
+     inside the clipped viewport so the spine and markers stay visible. */
+  .timeline-canvas .timeline-track {
+    width: calc(100% - 2.125rem);
+    margin-left: 2.125rem;
+  }
+  /* Keep circles and layer dots at their built screen size while zooming:
+     the canvas transform moves rows and edges, the inverse scale holds the
+     controls steady so ids stay legible and the node stays a 40px target. */
+  .timeline-canvas .timeline-node,
+  .timeline-canvas .timeline-dot {
+    transform: scale(var(--inv, 1));
+    transform-origin: center;
+  }
+
+  /* Empty state (shared/_empty_state). */
+  .empty-state {
+    padding: clamp(2rem, 6vw, 4rem) 1.25rem;
+    border: 1px solid var(--border); border-radius: 4px;
+    background: rgba(255, 253, 248, .62);
+    text-align: center;
+  }
+  html[data-theme="dark"] .empty-state { background: rgba(30, 28, 24, .62); }
+  .empty-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 2.5rem; height: 2.5rem; margin-bottom: .75rem;
+    border-radius: 50%; background: var(--primary-soft); color: var(--primary);
+    font-size: 1rem;
+  }
+  .empty-title { margin: 0 0 .375rem; font-family: var(--serif); font-size: 18px; font-weight: 600; }
+  .empty-description {
+    max-width: 36rem; margin: 0 auto; color: var(--muted);
+    font-family: var(--serif); font-size: .875rem;
+  }
+
+  @container (max-width: 600px) {
+    .page { padding: 20px 16px 28px; }
+    .mock-head { flex-direction: column; align-items: stretch; }
+    .mock-head > div:first-child { flex: 0 0 auto; }
+    .page-title { font-size: 24px; }
+    .timeline-hint { flex-basis: 100%; }
+    .zoom-btn { width: 40px; height: 40px; }
+    .empty-state { padding: 30px 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+
+  /* ============================================================
+     Review notes below the stage. Chrome, not page design.
+     ============================================================ */
+  .notes {
+    max-width: 1000px; margin: 0 auto 40px; padding: 20px 24px;
+    background: var(--surface); color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px;
+  }
+  .notes h2 {
+    margin: 0 0 8px; font-family: var(--serif); font-size: 18px; font-weight: 600;
+  }
+  .notes h2:not(:first-child) { margin-top: 22px; }
+  .notes p, .notes li { font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+  .notes p { margin: 0 0 10px; }
+  .notes ul { margin: 0 0 10px; padding-left: 20px; }
+  .notes li + li { margin-top: 4px; }
+  .notes strong { color: var(--text); }
+  .notes code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px; color: var(--text);
+  }
+  .notes .measurement {
+    padding: 10px 12px; border: 1px solid var(--border);
+    border-left: 3px solid var(--primary); border-radius: 4px;
+    color: var(--text); font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+
+<div class="reviewbar">
+  <strong>Timeline pan/zoom · comparison</strong>
+  <span class="sep"></span>
+  <div class="group" role="group" aria-label="Layout">
+    <span class="group-label">Layout</span>
+    <button type="button" data-set-layout="current" aria-pressed="true">Current</button>
+    <button type="button" data-set-layout="proposed" aria-pressed="false">Proposed</button>
+  </div>
+  <span class="sep"></span>
+  <div class="group" role="group" aria-label="Timeline state">
+    <span class="group-label">State</span>
+    <button type="button" data-set-state="small" aria-pressed="true">Small (5)</button>
+    <button type="button" data-set-state="crowded" aria-pressed="false">Crowded (45)</button>
+    <button type="button" data-set-state="empty" aria-pressed="false">Empty</button>
+  </div>
+  <span class="sep"></span>
+  <div class="group" role="group" aria-label="Theme">
+    <span class="group-label">Theme</span>
+    <button type="button" data-set-theme="light" aria-pressed="true">Light</button>
+    <button type="button" data-set-theme="dark" aria-pressed="false">Dark</button>
+  </div>
+  <span class="sep"></span>
+  <div class="group" role="group" aria-label="Width">
+    <span class="group-label">Width</span>
+    <button type="button" data-set-width="desktop" aria-pressed="true">Desktop</button>
+    <button type="button" data-set-width="phone" aria-pressed="false">Phone</button>
+  </div>
+  <span class="note">Review mockup · accepted 2026-12-14 · not production</span>
+</div>
+
+<div class="urlbar">
+  <span class="urlbar-label">GET</span>
+  <code data-url>/u/meridian/timeline</code>
+  <span class="urlbar-note">same address in both layouts</span>
+</div>
+
+<div class="stage">
+  <span class="stage-caption" data-width-label>Desktop width</span>
+
+  <div class="mock" id="mock">
+    <main class="page">
+      <header class="mock-head">
+        <div>
+          <div class="page-eyebrow">Universe Bible</div>
+          <div class="page-title-row">
+            <h1 class="page-title">Timeline</h1>
+            <span class="title-count" data-total-badge aria-label="5 events">5</span>
+          </div>
+        </div>
+        <div class="page-actions">
+          <button class="btn" type="button">Add event</button>
+        </div>
+      </header>
+
+      <nav class="tabs" aria-label="Event workspace">
+        <a href="#">Events</a>
+        <a class="active" href="#" aria-current="page">Timeline</a>
+      </nav>
+
+      <p class="content-intro">See how events are ordered from dates and explicit before, after, and simultaneous relationships.</p>
+
+      <!-- ================= CURRENT LAYOUT ================= -->
+      <div class="layout layout-current">
+        <div class="state-block" data-state-block="small">
+          <div class="surface-card timeline-surface">
+            <div class="timeline-track">
+              <svg class="timeline-svg" aria-hidden="true"></svg>
+            </div>
+          </div>
+        </div>
+        <div class="state-block" data-state-block="crowded" hidden>
+          <div class="surface-card timeline-surface">
+            <div class="timeline-track">
+              <svg class="timeline-svg" aria-hidden="true"></svg>
+            </div>
+          </div>
+        </div>
+        <div class="state-block" data-state-block="empty" hidden>
+          <div class="empty-state">
+            <span class="empty-icon" aria-hidden="true">▤</span>
+            <h2 class="empty-title">No events to place on the timeline</h2>
+            <p class="empty-description">Add events with dates or relationships to each other, then return here to see their order.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= PROPOSED LAYOUT ================= -->
+      <div class="layout layout-proposed">
+        <p id="timeline-viewport-help" class="visually-hidden">Timeline pan and zoom viewport. Use the zoom buttons or, when this viewport has focus, the arrow keys to pan, plus and minus to zoom, and 0 to reset the view.</p>
+
+        <div class="state-block" data-state-block="small">
+          <div class="surface-card timeline-surface">
+            <div class="timeline-toolbar">
+              <p class="timeline-hint">Drag or arrow keys to pan · pinch or + / − to zoom</p>
+              <div class="timeline-zoom-controls" role="group" aria-label="Timeline view">
+                <button type="button" class="zoom-btn" data-zoom-out aria-label="Zoom out">−</button>
+                <span class="zoom-readout" role="status" aria-live="polite">100%</span>
+                <button type="button" class="zoom-btn" data-zoom-in aria-label="Zoom in">+</button>
+                <button type="button" class="btn btn-outline btn-sm" data-zoom-reset>Reset view</button>
+              </div>
+            </div>
+            <div class="timeline-viewport" tabindex="0" role="group"
+              aria-roledescription="pan and zoom timeline" aria-label="Timeline viewport"
+              aria-describedby="timeline-viewport-help">
+              <div class="timeline-canvas">
+                <div class="timeline-track">
+                  <svg class="timeline-svg" aria-hidden="true"></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="state-block" data-state-block="crowded" hidden>
+          <div class="surface-card timeline-surface">
+            <div class="timeline-toolbar">
+              <p class="timeline-hint">Drag or arrow keys to pan · pinch or + / − to zoom</p>
+              <div class="timeline-zoom-controls" role="group" aria-label="Timeline view">
+                <button type="button" class="zoom-btn" data-zoom-out aria-label="Zoom out">−</button>
+                <span class="zoom-readout" role="status" aria-live="polite">100%</span>
+                <button type="button" class="zoom-btn" data-zoom-in aria-label="Zoom in">+</button>
+                <button type="button" class="btn btn-outline btn-sm" data-zoom-reset>Reset view</button>
+              </div>
+            </div>
+            <div class="timeline-viewport" tabindex="0" role="group"
+              aria-roledescription="pan and zoom timeline" aria-label="Timeline viewport"
+              aria-describedby="timeline-viewport-help">
+              <div class="timeline-canvas">
+                <div class="timeline-track">
+                  <svg class="timeline-svg" aria-hidden="true"></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="state-block" data-state-block="empty" hidden>
+          <div class="empty-state">
+            <span class="empty-icon" aria-hidden="true">▤</span>
+            <h2 class="empty-title">No events to place on the timeline</h2>
+            <p class="empty-description">Add events with dates or relationships to each other, then return here to see their order.</p>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="notes">
+  <h2>What this comparison tests</h2>
+  <p>The Timeline pan/zoom item asked whether a draggable, zoomable viewport helps once a universe's event count makes the wrapped Timeline genuinely hard to read. The owner accepted this direction on 2026-12-14 and it is now built; <strong>Current</strong> here remains the earlier static Timeline for comparison: every row wraps to the card width and the page grows as tall as the event count requires. <strong>Proposed</strong> puts the same wrapped Timeline in a bounded viewport with a toolbar. Both are hand-built mocks of the real markup, not a running Rails page.</p>
+
+  <h2>Proposed interaction</h2>
+  <ul>
+    <li><strong>One transformed canvas.</strong> The layers, the layer markers, and the SVG edge layer share a single transform, so arrows stay attached to node centres at every zoom and pan. Nodes and layer dots counter-scale to keep their built 40px and 12px screen sizes, so ids stay legible and the node never shrinks below its current target size.</li>
+    <li><strong>Zoom and pan.</strong> Zoom runs from 80% to 160% around a centre or pointer anchor; panning is clamped to the content edges. The minimum leaves enough row gap for the constant-size 40px nodes, and the maximum separates crowded rows. <strong>Reset view</strong> returns to 100% at the top-left.</li>
+    <li><strong>Pointer, touch, and keyboard paths.</strong> Drag with a mouse, pen, or one finger; pinch with two fingers; use the labelled <strong>−</strong>, <strong>+</strong>, and <strong>Reset view</strong> buttons; or focus the viewport and use arrow keys to pan, <code>+</code> / <code>−</code> to zoom, and <code>0</code> or <code>Home</code> to reset. <code>Ctrl</code>/<code>⌘</code> + wheel also zooms around the pointer. Dragging suppresses the click that would otherwise open a node.</li>
+    <li><strong>Accessible frame.</strong> The viewport is a focusable named group with a description of its keys; zoom controls have accessible names and a polite zoom readout; the 40px node buttons keep their existing labels, focus ring, and popovers. Nothing depends on drag alone.</li>
+    <li><strong>Height adapts to the content.</strong> The viewport grows to the wrapped track when it already fits (small state) and caps at 460px on desktop or 380px on a phone (crowded state). The empty state renders exactly as it does today, without a toolbar or viewport.</li>
+  </ul>
+
+  <h2>Preserved in both layouts</h2>
+  <ul>
+    <li>The page header, Event workspace tabs, intro sentence, surface card, 40px circular nodes, tag colours, layer markers, dashed spine, and arrow marker classes come from the built view and <code>_timeline.scss</code>. The proposed viewport carries the built 2.125rem spine gutter inside its clipped frame so the spine and markers stay visible; at phone width that narrows the wrapped track slightly, which the measurements reflect.</li>
+    <li>Node text is still the record id, with the event title as the accessible name; author tag colours stay on the nodes in both themes.</li>
+    <li>The empty Timeline keeps the same sentence and the same absence of a surface or controls.</li>
+    <li>No application view, stylesheet, controller, or test changed for this comparison; the accepted implementation followed it on 2026-12-14.</li>
+  </ul>
+
+  <h2>Measured at this width</h2>
+  <p class="measurement" data-measurements>Measuring…</p>
+  <p>Heights are read from this page's own DOM at the selected width and state, with the proposed viewport at its initial 100% view. On a small Timeline the proposal costs one toolbar row; on a crowded Timeline the fixed viewport is much shorter than the full page. Font fallback and browser zoom vary the numbers slightly.</p>
+</div>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var review = { layout: 'current', state: 'small', theme: 'light', width: 'desktop' };
+    var view = { zoom: 1, tx: 0, ty: 0 };
+    var ZOOM_MIN = 0.8;
+    var ZOOM_MAX = 1.6;
+    var ZOOM_STEP = 0.1;
+
+    var eventPalette = [
+      { bg: '#dbe7f3', fg: '#1d3b57' },
+      { bg: '#f1dfc0', fg: '#4a2f00' },
+      { bg: '#d9ead9', fg: '#1d4a2d' },
+      { bg: '#f3d6d6', fg: '#5a1d1d' },
+      { bg: '#e5dff2', fg: '#3a2a5e' }
+    ];
+
+    var smallTimeline = {
+      layers: [
+        [ { id: 101, title: 'The Meridian Charter is sealed', color: 0 } ],
+        [
+          { id: 102, title: 'The first winter crossing', color: 1 },
+          { id: 103, title: 'The harbour lights go out', color: 1 }
+        ],
+        [ { id: 104, title: 'The council names a successor', color: 2 } ],
+        [ { id: 105, title: 'The fifth cabinet is opened', color: 4 } ]
+      ],
+      edges: [
+        { from: 101, to: 102, kind: 'sequence' },
+        { from: 103, to: 104, kind: 'sequence' },
+        { from: 104, to: 105, kind: 'sequence' },
+        { from: 102, to: 103, kind: 'simultaneous' }
+      ]
+    };
+
+    var crowdedTitles = [
+      'The Meridian Charter is signed',
+      'The first winter crossing',
+      'The harbour lights go out',
+      'The council names a successor',
+      'The fifth cabinet is opened',
+      'A ship arrives without a manifest',
+      'The eastern road is closed',
+      'The last bell of the old tower',
+      'The river floods the lower quarter',
+      'The archive buys a sealed ledger',
+      'The northern gate is rebuilt',
+      'The observatory records a comet',
+      'The salt market opens',
+      'The bridge at Alder is repaired',
+      'The magistrate resigns',
+      'The lighthouse keeper disappears',
+      'The treaty with the hill clans',
+      'The first printing press arrives',
+      'The harbour wall is breached',
+      'The council splits over the levy',
+      'The night watch is doubled',
+      'The survey of the western marshes',
+      'A fire in the map room',
+      'The guild elects its first master',
+      'The winter fair returns',
+      'The eastern lighthouse is lit',
+      'The secret ballot is counted',
+      'The old bridge collapses',
+      'The copper mine is reopened',
+      'The plague ship is turned away',
+      'The charter is read aloud',
+      'The river changes course',
+      'The granary is sealed',
+      'The astronomers publish their tables',
+      'The toll road is opened',
+      "The bell-founder's workshop burns",
+      'The council meets in secret',
+      'The southern harbour freezes',
+      'The first railway survey',
+      'The customs house is moved',
+      'The treaty is renewed',
+      'The new market hall opens',
+      'The great flood of Meridian',
+      'The archive is moved to the keep',
+      'The fifth cabinet is sealed again'
+    ];
+    var crowdedSizes = [3, 5, 2, 8, 2, 4, 1, 4, 2, 5, 2, 2, 3, 2];
+    var crowdedLayers = [];
+    var nextId = 201;
+    var titleIndex = 0;
+    crowdedSizes.forEach(function (size) {
+      var layer = [];
+      for (var i = 0; i < size; i++) {
+        var id = nextId++;
+        layer.push({
+          id: id,
+          title: crowdedTitles[titleIndex++],
+          color: (id - 201) % eventPalette.length
+        });
+      }
+      crowdedLayers.push(layer);
+    });
+
+    var crowdedTimeline = {
+      layers: crowdedLayers,
+      edges: [
+        { from: 201, to: 204, kind: 'sequence' },
+        { from: 202, to: 209, kind: 'sequence' },
+        { from: 203, to: 209, kind: 'sequence' },
+        { from: 204, to: 211, kind: 'sequence' },
+        { from: 208, to: 217, kind: 'sequence' },
+        { from: 211, to: 219, kind: 'sequence' },
+        { from: 212, to: 221, kind: 'sequence' },
+        { from: 218, to: 225, kind: 'sequence' },
+        { from: 219, to: 226, kind: 'sequence' },
+        { from: 220, to: 230, kind: 'sequence' },
+        { from: 225, to: 232, kind: 'sequence' },
+        { from: 229, to: 237, kind: 'sequence' },
+        { from: 237, to: 239, kind: 'sequence' },
+        { from: 238, to: 241, kind: 'sequence' },
+        { from: 241, to: 244, kind: 'sequence' },
+        { from: 201, to: 202, kind: 'simultaneous' },
+        { from: 211, to: 212, kind: 'simultaneous' },
+        { from: 214, to: 215, kind: 'simultaneous' },
+        { from: 232, to: 233, kind: 'simultaneous' }
+      ]
+    };
+
+    var timelines = { small: smallTimeline, crowded: crowdedTimeline };
+    var pointers = new Map();
+    var drag = null;
+    var pinch = null;
+    var suppressClick = false;
+
+    // Review state is in the query string so a screenshot can name it.
+    var allowed = {
+      layout: ['current', 'proposed'],
+      state: ['small', 'crowded', 'empty'],
+      theme: ['light', 'dark'],
+      width: ['desktop', 'phone']
+    };
+    var params = new URLSearchParams(window.location.search);
+    Object.keys(allowed).forEach(function (key) {
+      if (allowed[key].indexOf(params.get(key)) !== -1) review[key] = params.get(key);
+    });
+
+    function renderTimelines() {
+      document.querySelectorAll('[data-state-block]').forEach(function (block) {
+        var state = block.getAttribute('data-state-block');
+        var track = block.querySelector('.timeline-track');
+        if (!track || !timelines[state] || track.getAttribute('data-rendered')) return;
+        var layoutEl = block.closest('.layout');
+        var layoutName = layoutEl.classList.contains('layout-proposed') ? 'proposed' : 'current';
+        timelines[state].layers.forEach(function (layer) {
+          var layerEl = document.createElement('div');
+          layerEl.className = 'timeline-layer';
+          var marker = document.createElement('div');
+          marker.className = 'timeline-layer-marker';
+          var dot = document.createElement('span');
+          dot.className = 'timeline-dot';
+          marker.appendChild(dot);
+          var events = document.createElement('div');
+          events.className = 'timeline-layer-events';
+          layer.forEach(function (item) {
+            var palette = eventPalette[item.color];
+            var node = document.createElement('button');
+            node.type = 'button';
+            node.className = 'timeline-node';
+            node.id = 'timeline-event-' + layoutName + '-' + state + '-' + item.id;
+            node.setAttribute('data-event-id', String(item.id));
+            node.style.backgroundColor = palette.bg;
+            node.style.color = palette.fg;
+            node.setAttribute('aria-label', 'Show event details: ' + item.title);
+            node.textContent = String(item.id);
+            events.appendChild(node);
+          });
+          layerEl.appendChild(marker);
+          layerEl.appendChild(events);
+          track.appendChild(layerEl);
+        });
+        track.setAttribute('data-rendered', '1');
+      });
+    }
+
+    function markerDefs() {
+      return '' +
+        '<defs>' +
+          '<marker id="timeline-arrow-sequence" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">' +
+            '<path d="M 0 0 L 10 5 L 0 10 z" class="timeline-arrow-head timeline-arrow-head-sequence"></path>' +
+          '</marker>' +
+          '<marker id="timeline-arrow-simultaneous" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">' +
+            '<path d="M 0 0 L 10 5 L 0 10 z" class="timeline-arrow-head timeline-arrow-head-simultaneous"></path>' +
+          '</marker>' +
+        '</defs>';
+    }
+
+    function drawEdgesForBlock(layoutName, state, scale) {
+      var layoutEl = document.querySelector('.layout-' + layoutName);
+      if (!layoutEl || !timelines[state]) return;
+      var block = layoutEl.querySelector('[data-state-block="' + state + '"]');
+      if (!block) return;
+      var track = block.querySelector('.timeline-track');
+      var svg = block.querySelector('.timeline-svg');
+      if (!track || !svg) return;
+      var trackWidth = track.offsetWidth;
+      var trackHeight = track.offsetHeight;
+      if (!trackWidth || !trackHeight) return;
+
+      svg.setAttribute('width', trackWidth);
+      svg.setAttribute('height', trackHeight);
+      svg.setAttribute('viewBox', '0 0 ' + trackWidth + ' ' + trackHeight);
+      svg.innerHTML = markerDefs();
+
+      var trackRect = track.getBoundingClientRect();
+      timelines[state].edges.forEach(function (edge) {
+        var fromEl = block.querySelector('[data-event-id="' + edge.from + '"]');
+        var toEl = block.querySelector('[data-event-id="' + edge.to + '"]');
+        if (!fromEl || !toEl) return;
+        var fromRect = fromEl.getBoundingClientRect();
+        var toRect = toEl.getBoundingClientRect();
+        var x1 = (fromRect.left + fromRect.width / 2 - trackRect.left) / scale;
+        var y1 = (fromRect.top + fromRect.height / 2 - trackRect.top) / scale;
+        var x2 = (toRect.left + toRect.width / 2 - trackRect.left) / scale;
+        var y2 = (toRect.top + toRect.height / 2 - trackRect.top) / scale;
+
+        var line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', x1);
+        line.setAttribute('y1', y1);
+        line.setAttribute('x2', x2);
+        line.setAttribute('y2', y2);
+        if (edge.kind === 'simultaneous') {
+          line.setAttribute('class', 'timeline-edge timeline-edge-simultaneous');
+          line.setAttribute('marker-start', 'url(#timeline-arrow-simultaneous)');
+          line.setAttribute('marker-end', 'url(#timeline-arrow-simultaneous)');
+        } else {
+          line.setAttribute('class', 'timeline-edge timeline-edge-sequence');
+          line.setAttribute('marker-end', 'url(#timeline-arrow-sequence)');
+        }
+        svg.appendChild(line);
+      });
+    }
+
+    function drawAllEdges() {
+      if (review.state === 'empty') return;
+      drawEdgesForBlock('current', review.state, 1);
+      drawEdgesForBlock('proposed', review.state, view.zoom);
+    }
+
+    function getProposedBlock() {
+      return document.querySelector('.layout-proposed [data-state-block="' + review.state + '"]');
+    }
+
+    function sizeProposedViewports() {
+      document.querySelectorAll('.layout-proposed .state-block').forEach(function (block) {
+        if (block.hidden) return;
+        var viewport = block.querySelector('.timeline-viewport');
+        var track = block.querySelector('.timeline-track');
+        if (!viewport || !track) return;
+        var naturalHeight = track.offsetHeight;
+        var maxHeight = review.width === 'phone' ? 380 : 460;
+        var inner = Math.min(maxHeight, naturalHeight);
+        // +2 accounts for the 1px border on each side at border-box sizing.
+        viewport.style.height = (inner + 2) + 'px';
+        viewport.setAttribute('data-inner-height', String(inner));
+      });
+    }
+
+    function applyView() {
+      var block = getProposedBlock();
+      if (!block) return;
+      var viewport = block.querySelector('.timeline-viewport');
+      var canvas = block.querySelector('.timeline-canvas');
+      if (!viewport || !canvas) return;
+
+      view.zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(view.zoom * 100) / 100));
+      var vw = viewport.clientWidth;
+      var vh = viewport.clientHeight;
+      var cw = canvas.offsetWidth;
+      var ch = canvas.offsetHeight;
+      if (!cw || !ch) return;
+
+      if (cw * view.zoom <= vw) {
+        view.tx = 0;
+      } else {
+        var minTx = vw - cw * view.zoom;
+        view.tx = Math.min(0, Math.max(minTx, view.tx));
+      }
+      if (ch * view.zoom <= vh) {
+        view.ty = 0;
+      } else {
+        var minTy = vh - ch * view.zoom;
+        view.ty = Math.min(0, Math.max(minTy, view.ty));
+      }
+
+      canvas.style.setProperty('--zoom', String(view.zoom));
+      canvas.style.setProperty('--inv', String(1 / view.zoom));
+      canvas.style.transform = 'translate(' + view.tx.toFixed(2) + 'px, ' + view.ty.toFixed(2) + 'px) scale(' + view.zoom + ')';
+      var readout = block.querySelector('.zoom-readout');
+      if (readout) readout.textContent = Math.round(view.zoom * 100) + '%';
+    }
+
+    function resetView() {
+      view.zoom = 1;
+      view.tx = 0;
+      view.ty = 0;
+      pointers.clear();
+      drag = null;
+      pinch = null;
+      suppressClick = false;
+      document.querySelectorAll('.timeline-viewport.is-panning').forEach(function (el) {
+        el.classList.remove('is-panning');
+      });
+    }
+
+    function zoomAt(direction, anchorX, anchorY) {
+      var block = getProposedBlock();
+      if (!block) return;
+      var viewport = block.querySelector('.timeline-viewport');
+      if (!viewport) return;
+      if (anchorX === undefined) anchorX = viewport.clientWidth / 2;
+      if (anchorY === undefined) anchorY = viewport.clientHeight / 2;
+      var oldZoom = view.zoom;
+      var next = Math.round((oldZoom + direction * ZOOM_STEP) * 100) / 100;
+      next = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, next));
+      if (next === oldZoom) return;
+      var logicalX = (anchorX - view.tx) / oldZoom;
+      var logicalY = (anchorY - view.ty) / oldZoom;
+      view.zoom = next;
+      view.tx = anchorX - logicalX * next;
+      view.ty = anchorY - logicalY * next;
+      applyView();
+    }
+
+    function viewportPoint(viewport, clientX, clientY) {
+      var rect = viewport.getBoundingClientRect();
+      return {
+        x: clientX - rect.left - viewport.clientLeft,
+        y: clientY - rect.top - viewport.clientTop
+      };
+    }
+
+    function onPointerDown(event) {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      var viewport = event.currentTarget;
+      var block = viewport.closest('.state-block');
+      if (!block || block.hidden) return;
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+      if (pointers.size === 1) {
+        drag = {
+          pointerId: event.pointerId,
+          x: event.clientX,
+          y: event.clientY,
+          tx: view.tx,
+          ty: view.ty,
+          moved: false
+        };
+        pinch = null;
+      } else if (pointers.size === 2) {
+        var pts = Array.from(pointers.values());
+        var point = viewportPoint(viewport, (pts[0].x + pts[1].x) / 2, (pts[0].y + pts[1].y) / 2);
+        pinch = {
+          dist: Math.max(1, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y)),
+          zoom: view.zoom,
+          logicalX: (point.x - view.tx) / view.zoom,
+          logicalY: (point.y - view.ty) / view.zoom
+        };
+        drag = null;
+        suppressClick = true;
+      }
+    }
+
+    function onPointerMove(event) {
+      if (!pointers.has(event.pointerId)) return;
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      var block = getProposedBlock();
+      if (!block) return;
+      var viewport = block.querySelector('.timeline-viewport');
+      if (!viewport) return;
+
+      if (pointers.size >= 2 && pinch) {
+        var pts = Array.from(pointers.values()).slice(0, 2);
+        var dist = Math.max(1, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+        var point = viewportPoint(viewport, (pts[0].x + pts[1].x) / 2, (pts[0].y + pts[1].y) / 2);
+        var nextZoom = Math.round(pinch.zoom * (dist / pinch.dist) * 100) / 100;
+        nextZoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, nextZoom));
+        view.zoom = nextZoom;
+        view.tx = point.x - pinch.logicalX * nextZoom;
+        view.ty = point.y - pinch.logicalY * nextZoom;
+        applyView();
+        event.preventDefault();
+        return;
+      }
+
+      if (pointers.size === 1 && drag && drag.pointerId === event.pointerId) {
+        var dx = event.clientX - drag.x;
+        var dy = event.clientY - drag.y;
+        if (!drag.moved && Math.hypot(dx, dy) > 3) {
+          drag.moved = true;
+          suppressClick = true;
+          viewport.classList.add('is-panning');
+        }
+        if (drag.moved) {
+          view.tx = drag.tx + dx;
+          view.ty = drag.ty + dy;
+          applyView();
+          event.preventDefault();
+        }
+      }
+    }
+
+    function endPointer(event) {
+      if (!pointers.has(event.pointerId)) return;
+      pointers.delete(event.pointerId);
+      var block = getProposedBlock();
+      var viewport = block && block.querySelector('.timeline-viewport');
+
+      if (pointers.size === 0) {
+        drag = null;
+        pinch = null;
+        if (viewport) viewport.classList.remove('is-panning');
+        // Let the click that follows this pointerup be suppressed before clearing.
+        window.setTimeout(function () { suppressClick = false; }, 0);
+      } else if (pointers.size === 1) {
+        var remainingId = Array.from(pointers.keys())[0];
+        var remaining = pointers.get(remainingId);
+        pinch = null;
+        drag = {
+          pointerId: remainingId,
+          x: remaining.x,
+          y: remaining.y,
+          tx: view.tx,
+          ty: view.ty,
+          moved: true
+        };
+      }
+    }
+
+    function onWheel(event) {
+      if (!(event.ctrlKey || event.metaKey)) return;
+      var viewport = event.currentTarget;
+      var block = viewport.closest('.state-block');
+      if (!block || block.hidden) return;
+      event.preventDefault();
+      var point = viewportPoint(viewport, event.clientX, event.clientY);
+      zoomAt(event.deltaY < 0 ? 1 : -1, point.x, point.y);
+    }
+
+    function onKeyDown(event) {
+      var viewport = event.currentTarget;
+      var block = viewport.closest('.state-block');
+      if (!block || block.hidden) return;
+      var step = event.shiftKey ? 120 : 40;
+
+      if (event.key === 'ArrowLeft') {
+        view.tx += step;
+      } else if (event.key === 'ArrowRight') {
+        view.tx -= step;
+      } else if (event.key === 'ArrowUp') {
+        view.ty += step;
+      } else if (event.key === 'ArrowDown') {
+        view.ty -= step;
+      } else if (event.key === '+' || event.key === '=') {
+        event.preventDefault();
+        zoomAt(1);
+        return;
+      } else if (event.key === '-' || event.key === '_') {
+        event.preventDefault();
+        zoomAt(-1);
+        return;
+      } else if (event.key === '0' || event.key === 'Home') {
+        view.zoom = 1;
+        view.tx = 0;
+        view.ty = 0;
+      } else {
+        return;
+      }
+      event.preventDefault();
+      applyView();
+    }
+
+    function updateMeasurements() {
+      var pageEl = document.querySelector('.page');
+      var pageStyle = window.getComputedStyle(pageEl);
+      var width = Math.round(
+        pageEl.clientWidth -
+        parseFloat(pageStyle.paddingLeft) -
+        parseFloat(pageStyle.paddingRight)
+      );
+      var text;
+
+      if (review.state === 'empty') {
+        var currentEmpty = document.querySelector('.layout-current [data-state-block="empty"] .empty-state');
+        var proposedEmpty = document.querySelector('.layout-proposed [data-state-block="empty"] .empty-state');
+        var currentEmptyHeight = Math.round(currentEmpty.getBoundingClientRect().height);
+        var proposedEmptyHeight = Math.round(proposedEmpty.getBoundingClientRect().height);
+        text = 'At ' + width + ' px of content width, empty: current empty state ' +
+          currentEmptyHeight + ' px tall; proposed ' + proposedEmptyHeight +
+          ' px tall; neither layout shows the timeline surface or its controls without events.';
+      } else {
+        var state = review.state;
+        var currentBlock = document.querySelector('.layout-current [data-state-block="' + state + '"] .timeline-surface');
+        var proposedBlock = document.querySelector('.layout-proposed [data-state-block="' + state + '"] .timeline-surface');
+        var currentHeight = Math.round(currentBlock.getBoundingClientRect().height);
+        var proposedHeight = Math.round(proposedBlock.getBoundingClientRect().height);
+        var track = currentBlock.querySelector('.timeline-track');
+        var layers = currentBlock.querySelectorAll('.timeline-layer').length;
+        var nodes = currentBlock.querySelectorAll('.timeline-node').length;
+        var proposedTrack = proposedBlock.querySelector('.timeline-track');
+        var naturalHeight = Math.round(proposedTrack.offsetHeight);
+        var viewport = proposedBlock.querySelector('.timeline-viewport');
+        var viewportHeight = Math.round(viewport.clientHeight);
+        var diff = proposedHeight - currentHeight;
+        var relation;
+        if (diff === 0) {
+          relation = 'the same height';
+        } else if (diff > 0) {
+          relation = diff + ' px taller';
+        } else {
+          relation = Math.abs(diff) + ' px shorter (' +
+            Math.round(Math.abs(diff) / currentHeight * 100) + '%)';
+        }
+
+        var fitText;
+        if (viewportHeight >= naturalHeight) {
+          fitText = 'the ' + naturalHeight + ' px track fits inside the ' +
+            viewportHeight + ' px viewport at 100% zoom';
+        } else {
+          fitText = 'the ' + naturalHeight + ' px track overflows the ' +
+            viewportHeight + ' px viewport by ' + (naturalHeight - viewportHeight) +
+            ' px at 100% zoom, leaving ' +
+            Math.round(viewportHeight / naturalHeight * 100) + '% visible before panning';
+        }
+
+        var stateName = state === 'small' ? 'small' : 'crowded';
+        text = 'At ' + width + ' px of content width, ' + stateName + ' (' + nodes +
+          ' events, ' + layers + ' rows): current timeline block ' + currentHeight +
+          ' px tall; proposed ' + proposedHeight + ' px tall, ' + relation +
+          '. In the proposal ' + fitText + '.';
+      }
+
+      document.querySelector('[data-measurements]').textContent = text;
+    }
+
+    function applyPressed(selector, attribute, value) {
+      document.querySelectorAll(selector).forEach(function (button) {
+        button.setAttribute('aria-pressed', String(button.getAttribute(attribute) === value));
+      });
+    }
+
+    function render(reset) {
+      if (reset) resetView();
+
+      root.setAttribute('data-layout', review.layout);
+      root.setAttribute('data-theme', review.theme);
+      root.setAttribute('data-width', review.width);
+      root.setAttribute('data-state', review.state);
+
+      document.querySelectorAll('[data-state-block]').forEach(function (block) {
+        block.hidden = block.getAttribute('data-state-block') !== review.state;
+      });
+
+      var count = review.state === 'empty' ? 0 : (review.state === 'small' ? 5 : 45);
+      document.querySelectorAll('[data-total-badge]').forEach(function (el) {
+        el.textContent = String(count);
+        el.setAttribute('aria-label', count + (count === 1 ? ' event' : ' events'));
+      });
+      document.querySelector('[data-width-label]').textContent =
+        review.width === 'phone' ? 'Phone width' : 'Desktop width';
+
+      applyPressed('[data-set-layout]', 'data-set-layout', review.layout);
+      applyPressed('[data-set-state]', 'data-set-state', review.state);
+      applyPressed('[data-set-theme]', 'data-set-theme', review.theme);
+      applyPressed('[data-set-width]', 'data-set-width', review.width);
+
+      try {
+        var query = '?layout=' + review.layout + '&state=' + review.state +
+          '&theme=' + review.theme + '&width=' + review.width;
+        window.history.replaceState(null, '', query);
+      } catch (error) {
+        // A local file opened without a server can refuse history changes; the
+        // page still works, the address simply does not record the review state.
+      }
+
+      // Show both layouts for one synchronous measurement pass so heights and
+      // edge geometry can be read from each without painting both.
+      root.setAttribute('data-measure', '1');
+      sizeProposedViewports();
+      applyView();
+      drawAllEdges();
+      updateMeasurements();
+      root.removeAttribute('data-measure');
+    }
+
+    function bindReviewControls() {
+      document.querySelectorAll('[data-set-layout]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          review.layout = button.getAttribute('data-set-layout');
+          render(false);
+        });
+      });
+      document.querySelectorAll('[data-set-state]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          var next = button.getAttribute('data-set-state');
+          var changed = next !== review.state;
+          review.state = next;
+          render(changed);
+        });
+      });
+      document.querySelectorAll('[data-set-theme]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          review.theme = button.getAttribute('data-set-theme');
+          render(false);
+        });
+      });
+      document.querySelectorAll('[data-set-width]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          var next = button.getAttribute('data-set-width');
+          var changed = next !== review.width;
+          review.width = next;
+          render(changed);
+        });
+      });
+    }
+
+    function bindTimelineControls() {
+      document.querySelectorAll('.layout-proposed .state-block').forEach(function (block) {
+        var zoomOut = block.querySelector('[data-zoom-out]');
+        var zoomIn = block.querySelector('[data-zoom-in]');
+        var reset = block.querySelector('[data-zoom-reset]');
+        if (zoomOut) {
+          zoomOut.addEventListener('click', function () {
+            if (!block.hidden) zoomAt(-1);
+          });
+        }
+        if (zoomIn) {
+          zoomIn.addEventListener('click', function () {
+            if (!block.hidden) zoomAt(1);
+          });
+        }
+        if (reset) {
+          reset.addEventListener('click', function () {
+            if (block.hidden) return;
+            view.zoom = 1;
+            view.tx = 0;
+            view.ty = 0;
+            applyView();
+          });
+        }
+      });
+
+      document.querySelectorAll('.timeline-viewport').forEach(function (viewport) {
+        viewport.addEventListener('pointerdown', onPointerDown);
+        viewport.addEventListener('wheel', onWheel, { passive: false });
+        viewport.addEventListener('keydown', onKeyDown);
+        viewport.addEventListener('click', function (event) {
+          if (!suppressClick) return;
+          event.preventDefault();
+          event.stopPropagation();
+          suppressClick = false;
+        }, true);
+      });
+
+      window.addEventListener('pointermove', onPointerMove);
+      window.addEventListener('pointerup', endPointer);
+      window.addEventListener('pointercancel', endPointer);
+      window.addEventListener('blur', function () {
+        pointers.clear();
+        drag = null;
+        pinch = null;
+        document.querySelectorAll('.timeline-viewport.is-panning').forEach(function (el) {
+          el.classList.remove('is-panning');
+        });
+      });
+    }
+
+    renderTimelines();
+    bindReviewControls();
+    bindTimelineControls();
+    render(true);
+  })();
+</script>
+</body>
+</html>

@@ -3300,6 +3300,16 @@ en:
     # number, so the control carries this label instead. `event` is the same
     # string the popover header shows.
     node_aria_label: "Show event details: %{event}"
+    pan_zoom:
+      hint: "Drag or arrow keys to pan · pinch or + / − to zoom"
+      view_label: "Timeline view"
+      viewport_label: "Timeline viewport"
+      viewport_roledescription: "pan and zoom timeline"
+      viewport_help: "Timeline pan and zoom viewport. Use the zoom buttons or, when this viewport has focus, the arrow keys to pan, plus and minus to zoom, and 0 to reset the view."
+      zoom_out: "Zoom out"
+      zoom_in: "Zoom in"
+      readout: "%{percent}%"
+      reset: "Reset view"
     popover:
       dates: "Dates:"
       tag: "Tag:"

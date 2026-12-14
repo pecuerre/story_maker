@@ -1,3 +1,6 @@
 - universe: Universe.lotr
   name: The Lord of the Rings
   slug: the-lord-of-the-rings
+  # An optional target, set here so the story page's progress bar has a visible
+  # share to draw from the sample prose.
+  word_target: 250

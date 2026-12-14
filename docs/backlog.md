@@ -45,14 +45,14 @@ These items are deliberately **LATER** by default. Use the owner's **NOW / LATER
 before expanding a feature task; the DataFactor report is directional evidence, not an automatic
 work order.
 
-The highest number this file has used is 130. The list below keeps the numbers it already had and never
+The highest number this file has used is 131. The list below keeps the numbers it already had and never
 reuses one. It was triaged on 2026-10-25: two Scene ideas had already been delivered and left the
 list, the rest became numbered items, and each item records what exists today and what its next step
 depends on. The competitor survey on 2026-10-27 turned the four `check <site>` notes into items
 49–60; that day's second triage turned the five loose notes into items 61–67 and folded prose
 highlighting into the mention index. Loose notes still belong under FUTURE WORK until they are
 triaged into this list. The three loose notes left there were triaged on 2026-12-08 into items
-114–116; the matching Location chronology joined them as item 117. The visual design critique on 2026-12-08 added items 118–130.
+114–116; the matching Location chronology joined them as item 117. The visual design critique on 2026-12-08 added items 118–130, and the owner's request to re-examine the trope model added item 131 on 2026-12-13.
 
 ### Wait for Deployment
 
@@ -140,15 +140,6 @@ triaged into this list. The three loose notes left there were triaged on 2026-12
    status, and whether a custom label replaces the fixed vocabulary or sits beside it. Keep the
    archive distinct from soft delete, which already owns removal and restoration.
 
-55. **Word-count goals and progress.**
-
-   `WordCounts` already totals Element prose per Scene, Section, and Story, and the pages state it, but
-   there is no target, deadline, or per-session progress. `Novilot` sells word goals and sprints, and
-   `Novelcrafter` a marker timeline of scene lengths. **Needs a scope decision:** a goal per Story is
-   the obvious start, while a per-user-per-universe goal crosses into preferences and needs the
-   timezone-day boundary the app already has to define. The first slice is a target on the Story page
-   with a progress bar that reads `WordCounts` rather than storing a count.
-
 57. **Manuscript import into Scene Elements.**
 
    Export exists in one direction only: printable HTML assembled from stored Elements. `Novelcrafter`
@@ -196,6 +187,40 @@ triaged into this list. The three loose notes left there were triaged on 2026-12
    language, viewport, focus, contrast, and reduced-motion combinations. Prioritize desktop while
    retaining tablet and phone; use the findings to revisit the existing UI/UX and visual-design
    hypotheses. An automated walkthrough or accessibility-tree inspection is not user testing.
+
+131. **Review the trope model before extending it.**
+
+   The owner does not think the present shape is the right one, but nothing is broken in a way that
+   makes it a defect: the question is whether the design is worth keeping. Today a trope is a row in
+   a code-owned `TropeCatalog` of ten entries with an original name, short description, craft note,
+   and source link, and a writer may attach one to a Story or a Scene with an optional plain-text
+   note ([ADR 0032](adr/0032-curated-tropes-are-contextual-annotations.md),
+   [Tropes](features/tropes.md)). The Story editor prints all ten references with their descriptions
+   and craft notes inside the form; the Scene tab shows only the references that Scene carries; tags
+   already give writers an author-defined label; the Universe backup carries the assignments, the
+   Story interchange cannot describe them, and the catalogue text lives in code rather than with the
+   data. **Needs a product decision before any code:** who owns the vocabulary (a larger curated
+   list, a writer-defined Universe or Story vocabulary like tags, or both), whether a trope is
+   app-wide or Universe-scoped, what a trope is for (an annotation, a planning count, a
+   browse-and-read catalogue, or craft guidance attached to a passage), whether a quality judgement
+   belongs on an assignment beside the context note, and how attribution, licensing, and translation
+   cost scale with a larger list.
+
+   **Slice 1 — review and decision, no code.** Write the comparison of these options against the
+   alternatives ADR 0032 rejected and against the tag model it rejected them for, then record the
+   answer in a new ADR that supersedes 0032 (leave the accepted ADR unedited) and update
+   [tropes.md](features/tropes.md). Answer where the writing surface belongs too: item 118 already
+   proposes tropes as a plain overview list, so this review should own that decision rather than
+   leaving two.
+
+   **Slice 2 — design, no view code.** If the chosen shape changes how a writer finds, reads, or
+   annotates a trope, show it in a static
+   [comparison prototype](visual_design.md#comparison-prototypes) with an empty Story, a Scene with
+   no assignments, guest and read-only views, both themes, and both widths.
+
+   **Slice 3 — implementation, as its own backlog item.** Written after slice 1, because the model,
+   data, import/backup boundary, and interface all depend on that answer; do not start it from this
+   item's wording alone.
 
 ### UI and UX review — 2026-11-12
 

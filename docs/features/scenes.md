@@ -670,6 +670,12 @@ and the Story page states the Story's total in the structure card. Element title
 parentheticals, Scene descriptions, and Section descriptions are **not** counted; only prose bodies
 are. `bin/rails word_counts:recount` fills the stored counts for records that predate the column.
 
+A Story may also carry an optional `word_target`, a positive whole number of words entered in the
+Story form. The structure card then draws a progress bar and a `written of target` sentence from the
+same `WordCounts` total; the target is the only stored value, and it never becomes a second count.
+The bar caps at 100% while the sentence keeps the real total, so passing the target remains visible.
+A Story without a target shows no bar, and only a writer is offered the link that sets one.
+
 ## The deletion contract
 
 It is asymmetric, and the asymmetry is deliberate:

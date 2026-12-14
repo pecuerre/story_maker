@@ -1350,7 +1350,7 @@ en:
     new_description: "Create a story with its own plot and section structure inside this universe."
     edit: "Edit story"
     edit_document_title: "Edit %{name}"
-    edit_description: "Update this story's name, description, and trope annotations."
+    edit_description: "Update this story's name, description, word target, and trope annotations."
     open: "Open story"
     delete: "Delete story"
     delete_confirm: "Delete “%{name}”? Its sections, plots, section tags, scene tags, trope annotations, scenes, scene elements, and story-owned links will be permanently deleted. Shared universe records will not be deleted."
@@ -1362,6 +1362,8 @@ en:
     form:
       name: "Name"
       description: "Description"
+      word_target: "Word target"
+      word_target_help: "Optional. Progress is measured from the story's counted prose; leave it blank for no target and no progress bar."
       submit_create: "Create Story"
       submit_update: "Update Story"
     show:
@@ -1377,6 +1379,9 @@ en:
       plots: "Plots"
       scenes: "Scenes"
       words: "Words"
+      word_target: "Word target"
+      word_target_progress: "%{count} of %{target}"
+      set_word_target: "Set a word target"
       sections_eyebrow: "Section tree"
       sections_heading: "Section tree preview"
       sections_none_title: "No sections yet"
@@ -3853,6 +3858,7 @@ en:
       story:
         name: "Name"
         description: "Description"
+        word_target: "Word target"
         story_tropes_attributes: "Trope annotations"
         id: "Assignment ID"
         trope_slug: "Trope"

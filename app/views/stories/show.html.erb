@@ -152,6 +152,33 @@
           </li>
         </ul>
 
+        <%# A target is optional, and progress is read from `WordCounts` rather
+            than stored: the bar and its sentence are two readings of the same
+            counted prose. The bar caps at 100% while the sentence keeps the
+            real count, so passing the target stays visible. %>
+        <% if @story.word_target.present? %>
+          <% word_progress = @story.word_target_progress_percent(@word_counts.total) %>
+          <% word_progress_text = t("stories.show.word_target_progress",
+            count: number_with_delimiter(@word_counts.total),
+            target: count_with_label(@story.word_target, "word")) %>
+          <div class="story-word-target mt-3">
+            <div class="d-flex align-items-baseline justify-content-between gap-2">
+              <span class="small fw-semibold"><%= t("stories.show.word_target") %></span>
+              <span class="small text-body-secondary"><%= word_progress_text %></span>
+            </div>
+            <div class="progress mt-2" role="progressbar"
+              aria-label="<%= t("stories.show.word_target") %>"
+              aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= word_progress %>"
+              aria-valuetext="<%= word_progress_text %>">
+              <div class="progress-bar" style="width: <%= word_progress %>%"></div>
+            </div>
+          </div>
+        <% elsif can_write_universe? %>
+          <p class="small mt-3 mb-0">
+            <%= link_to t("stories.show.set_word_target"), edit_universe_story_path(id: @story) %>
+          </p>
+        <% end %>
+
         <%# A draft-based universe cannot remember a batch of creates whose Scenes
             point at Sections the draft has not created yet, so the starting-shape
             control is not offered there. The reason is stated rather than left as

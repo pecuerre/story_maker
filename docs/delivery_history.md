@@ -27,6 +27,22 @@ are linked rather than repeated, so there is one place to keep them current.
 
 ## Dated entries
 
+### 2026-12-13
+
+- **[added]** **Story word targets.**
+  - **The scope decision.** The word-count goals and progress idea offered a per-Story target and a
+    per-user-per-universe target. The owner chose the per-Story target as the first slice: a Story
+    is already the unit `WordCounts` totals, and it needs no preferences surface or timezone-day
+    boundary. A per-user goal remains unstarted work rather than an assumed part of this change.
+  - **The shape.** `stories.word_target` is a nullable positive integer set in the Story form. The
+    Story page draws a progress bar and its own sentence from `WordCounts#total`; the bar caps at
+    100% while the sentence keeps the real count. The target is the only stored value, so the
+    existing recount task remains the only repair path for a wrong count.
+  - **Verification.** Model tests cover the positive-integer validation and the capped percent.
+    Request tests cover saving a target, refusing zero, drawing progress, and showing the
+    no-target invitation only to a writer. The Dark and LOTR demo Stories carry a target so the
+    state is visible without a manual edit.
+
 ### 2026-11-19
 
 - **[added]** **Collapsible tools rail.**

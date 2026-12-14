@@ -31,6 +31,34 @@ class StoryTest < ActiveSupport::TestCase
     assert story.valid?
   end
 
+  test "requires a positive whole word target when one is set" do
+    story = Story.new(universe: @universe, name: "Goal")
+
+    assert story.valid?
+    assert_nil story.word_target
+
+    story.word_target = 0
+    assert_not story.valid?
+
+    story.word_target = 1.5
+    assert_not story.valid?
+
+    story.word_target = 40_000
+    assert story.valid?
+  end
+
+  test "reports word-target progress as a whole percent capped at 100" do
+    story = Story.create!(universe: @universe, name: "Goal", word_target: 400)
+
+    assert_equal 0, story.word_target_progress_percent(0)
+    assert_equal 50, story.word_target_progress_percent(200)
+    assert_equal 100, story.word_target_progress_percent(400)
+    assert_equal 100, story.word_target_progress_percent(900)
+
+    story.update!(word_target: nil)
+    assert_nil story.word_target_progress_percent(200)
+  end
+
   test "keeps stories of one universe apart from stories of another" do
     assert_equal [ "spin-off", "story-one" ],
       @universe.stories.pluck(:slug).sort

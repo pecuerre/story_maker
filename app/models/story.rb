@@ -34,6 +34,16 @@ class Story < ApplicationRecord
 
   validates :name, presence: true, uniqueness: { scope: :universe_id }
   validates :slug, uniqueness: { scope: :universe_id, conditions: -> { where(deleted_at: nil) } }
+  validates :word_target, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
+
+  # The share of the Story's word target that `word_count` has reached, as a
+  # whole percent capped at 100. `WordCounts` supplies the count, so a target
+  # never stores a second total; a Story without one has no progress to draw.
+  def word_target_progress_percent(word_count)
+    return if word_target.blank?
+
+    ((word_count.to_f / word_target) * 100).round.clamp(0, 100)
+  end
 
   def build_trope_assignments
     assigned_slugs = story_tropes.map(&:trope_slug)

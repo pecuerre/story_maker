@@ -253,6 +253,26 @@ class StoriesControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Renamed spin-off", "Updated" ], [ story.name, story.description ]
   end
 
+  test "story editor saves a word target" do
+    story = stories(:story_alt)
+
+    patch universe_story_url(universe_slug: @universe.slug, id: story),
+      params: { story: { word_target: 40_000 } }
+
+    assert_redirected_to universe_story_url(universe_slug: @universe.slug, id: story)
+    assert_equal 40_000, story.reload.word_target
+  end
+
+  test "story editor refuses a word target that is not a positive whole number" do
+    story = stories(:story_alt)
+
+    patch universe_story_url(universe_slug: @universe.slug, id: story),
+      params: { story: { word_target: 0 } }
+
+    assert_response :unprocessable_content
+    assert_nil story.reload.word_target
+  end
+
   test "should destroy story and its sections" do
     story = stories(:story_one)
 
@@ -276,6 +296,37 @@ class StoriesControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_includes response.body, "38 words"
+  end
+
+  test "story show draws progress against its word target" do
+    story = stories(:story_one)
+    story.update!(word_target: 76)
+
+    get universe_story_url(universe_slug: @universe.slug, id: story)
+
+    assert_response :success
+    assert_select ".story-word-target [role='progressbar'][aria-valuenow='50']"
+    assert_includes response.body, "38 of 76 words"
+  end
+
+  test "story show offers a word target to a writer when none is set" do
+    get universe_story_url(universe_slug: @universe.slug, id: stories(:story_one))
+
+    assert_response :success
+    assert_select ".story-word-target", count: 0
+    assert_select "a[href=?]",
+      edit_universe_story_path(universe_slug: @universe.slug, id: stories(:story_one)),
+      text: I18n.t("stories.show.set_word_target")
+  end
+
+  test "a guest sees no word target invitation" do
+    story = stories(:story_one)
+    sign_out
+
+    get universe_story_url(universe_slug: @universe.slug, id: story)
+
+    assert_response :success
+    assert_select "a[href=?]", edit_universe_story_path(universe_slug: @universe.slug, id: story), count: 0
   end
 
   test "an empty direct story offers every structure with a preview" do

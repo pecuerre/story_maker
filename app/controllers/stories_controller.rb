@@ -115,7 +115,7 @@ class StoriesController < ApplicationController
   end
 
   def story_params
-    params.expect(story: [ *photo_params, :name, :description,
+    params.expect(story: [ *photo_params, :name, :description, :word_target,
       { story_tropes_attributes: [ [ :id, :trope_slug, :selected, :context_note, :_destroy ] ] } ])
   end
 end

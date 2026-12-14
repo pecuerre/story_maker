@@ -12,9 +12,15 @@
 
   <%= render "shared/photo_field", param: "story", current_url: record_photo_url(story) %>
 
-  <div>
+  <div class="mb-3">
     <%= form.label :description, class: "form-label" %>
     <%= form.text_area :description, class: "form-control", rows: 5 %>
+  </div>
+
+  <div class="mb-3">
+    <%= form.label :word_target, class: "form-label" %>
+    <%= form.number_field :word_target, class: "form-control", min: 1, step: 1 %>
+    <div class="form-text"><%= t("stories.form.word_target_help") %></div>
   </div>
 
   <%= render "shared/trope_assignments", form: form, association: :story_tropes %>

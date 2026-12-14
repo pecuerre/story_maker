@@ -40,6 +40,10 @@ Labels used below, in the order their groups appear:
 
 ## 2026-12-13
 
+### added
+
+- **Story word targets.** A Story carries an optional word target, and its page draws a progress bar from the existing `WordCounts` total instead of storing a second count.
+
 ### changed
 
 - **Browser suite is manual.** `bin/rails test:system` no longer runs on every push: the CI `system-test` job runs only on a manual `workflow_dispatch`, and `bin/ci` keeps it as a commented step.
@@ -49,6 +53,10 @@ Labels used below, in the order their groups appear:
 
 - **Browser suite age reminder.** `SystemTestCadence` reads the last full browser run recorded in `docs/development.md`, and `bin/rails test` prints the elapsed days once that record is more than a week old.
 - **Recorded browser run.** `docs/development.md` records the 2026-12-13 full browser run (259 tests, green, serial, 737.6 s).
+
+### planned
+
+- **Trope model review.** A backlog item opens a decision on whether the ten-entry code-owned catalogue and its Story and Scene annotations are the right shape for tropes, before any further trope work.
 
 ## 2026-12-08
 

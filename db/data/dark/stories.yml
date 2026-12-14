@@ -13,6 +13,9 @@
   slug: netflix-dark
   description: "The Netflix Dark series explores the mysterious events in the small German town of Winden."
   photo: Photo.winden
+  # An optional target, set here so the Story page's progress bar has a visible
+  # share to draw from the sample prose.
+  word_target: 500
 
 - universe: Universe.dark
   name: "Netflix Darker"

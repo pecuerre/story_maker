@@ -1284,7 +1284,7 @@ es:
     new_description: "Crea una historia con su propia trama y su propia estructura de secciones dentro de este universo."
     edit: "Editar historia"
     edit_document_title: "Editar %{name}"
-    edit_description: "Actualiza el nombre, la descripción y las anotaciones de tropos de esta historia."
+    edit_description: "Actualiza el nombre, la descripción, el objetivo de palabras y las anotaciones de tropos de esta historia."
     open: "Abrir historia"
     delete: "Eliminar historia"
     delete_confirm: "¿Eliminar «%{name}»? Sus secciones, tramas, etiquetas de sección, etiquetas de escena, anotaciones de tropos, escenas, elementos de escena y enlaces propiedad de la historia se eliminarán de forma permanente. Los registros compartidos del universo no se eliminarán."
@@ -1296,6 +1296,8 @@ es:
     form:
       name: "Nombre"
       description: "Descripción"
+      word_target: "Objetivo de palabras"
+      word_target_help: "Opcional. El progreso se mide con la prosa contabilizada de la historia; déjalo vacío para no tener objetivo ni barra de progreso."
       submit_create: "Crear historia"
       submit_update: "Actualizar historia"
     show:
@@ -1311,6 +1313,9 @@ es:
       plots: "Tramas"
       scenes: "Escenas"
       words: "Palabras"
+      word_target: "Objetivo de palabras"
+      word_target_progress: "%{count} de %{target}"
+      set_word_target: "Establecer un objetivo de palabras"
       sections_eyebrow: "Árbol de secciones"
       sections_heading: "Vista previa del árbol de secciones"
       sections_none_title: "Todavía no hay secciones"
@@ -3405,6 +3410,7 @@ es:
       story:
         name: "Nombre"
         description: "Descripción"
+        word_target: "Objetivo de palabras"
         story_tropes_attributes: "Anotaciones de tropos"
         id: "Identificador de la asignación"
         trope_slug: "Tropo"

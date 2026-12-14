@@ -36,6 +36,23 @@
     <div class="form-text"><%= t("scenes.form.status_hint") %></div>
   </div>
 
+  <div class="mb-3">
+    <%= form.label :scene_status_label_id, t("scenes.form.custom_status"), class: "form-label" %>
+    <%= form.select :scene_status_label_id, @scene_status_labels.map { |label| [ label.name, label.id ] },
+      { include_blank: t("scenes.form.no_custom_status") }, class: "form-select" %>
+    <div class="form-text">
+      <%= t("scenes.form.custom_status_hint") %>
+      <%= link_to t("scenes.form.manage_status_labels"),
+        universe_story_scene_status_labels_path(story_id: scene.story) %>
+    </div>
+  </div>
+
+  <div class="form-check mb-3">
+    <%= form.check_box :archived, class: "form-check-input" %>
+    <%= form.label :archived, t("scenes.form.archived"), class: "form-check-label" %>
+    <div class="form-text"><%= t("scenes.form.archived_hint") %></div>
+  </div>
+
   <%# Section stays beside the fields above because it is the one optional
       choice a new Scene usually makes at creation, and it is organization rather
       than prose. Every other optional field sits in a native disclosure below,

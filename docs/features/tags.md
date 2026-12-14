@@ -91,8 +91,10 @@ has the model's defaults rather than a blank form's unchecked boxes.
 
 Every tag editor carries a `taggable` checkbox: a tag with `taggable: false` is a grouping for its
 children and is excluded from element tag editors, while staying in the tree and on records that
-already carry it. A content tag with `show_in_menu: true` is pinned to its workspace tab strip and links
-to the tag's own details page.
+already carry it. The shared `*_tag_ids=` writers preserve existing non-taggable assignments when a
+form submits only the taggable ids, so turning a tag non-taggable and editing a record that carries
+it no longer removes the grouping tag. A content tag with `show_in_menu: true` is pinned to its
+workspace tab strip and links to the tag's own details page.
 
 The two color controls are **judged as a pair, and warned about rather than refused.**
 `taxonomy_tree_controller.js` computes WCAG 2.1's contrast ratio for the pair the editor currently

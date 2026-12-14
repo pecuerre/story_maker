@@ -31,16 +31,18 @@ module UniverseBackup
     end
 
     def to_s
-      io = StringIO.new
-      gzip = Zlib::GzipWriter.new(io)
-      tar = Gem::Package::TarWriter.new(gzip)
+      Snapshot.read do
+        io = StringIO.new
+        gzip = Zlib::GzipWriter.new(io)
+        tar = Gem::Package::TarWriter.new(gzip)
 
-      files.each { |path, content| add_file(tar, path, content) }
-      dump.photo_files.each { |photo| add_file(tar, photo.path, photo.bytes) if photo.bytes }
+        files.each { |path, content| add_file(tar, path, content) }
+        dump.photo_files.each { |photo| add_file(tar, photo.path, photo.bytes) if photo.bytes }
 
-      tar.close
-      gzip.close unless gzip.closed?
-      io.string
+        tar.close
+        gzip.close unless gzip.closed?
+        io.string
+      end
     end
 
     def filename

@@ -27,6 +27,51 @@ are linked rather than repeated, so there is one place to keep them current.
 
 ## Dated entries
 
+### 2026-12-15
+
+- **[added]** **Scene archive and custom status labels.**
+  - **The decisions.** The owner chose a separate `archived` boolean rather than a fourth status, and
+    chose custom Story-scoped labels to sit beside the fixed `draft`/`revised`/`final` vocabulary
+    rather than replace it. Archive stays distinct from soft delete: it hides a Scene from the
+    printable manuscript without changing its order, prose, or fixed status. `SceneStatusLabel` rows
+    are managed through their own Story-scoped workspace with JSON draft-aware mutations; deleting a
+    label clears it from Scenes without touching the Scenes.
+  - **The surfaces.** `SceneFilter` accepts `archived` and `scene_status_label_id`, the Scene editor
+    and details page show both facts, list/board/matrix badges mark archived scenes, and the API
+    returns and accepts `archived` and `scene_status_label_id`. `Manuscript` excludes archived scenes
+    before assembling every scope and final-only choice. The backup data dump carries the new table
+    and columns; the story-interchange directory deliberately does not carry either fact. Both demo
+    universes include labels and an archived scene.
+  - **Verification.** Model, filter, controller, API, manuscript, export, backup, draft-mutation, and
+    translation tests; `docs/data_model.md`, `scenes.md`, `exports.md`, `universe_backup.md`,
+    `story_interchange.md`, `list_filters.md`, `tags.md`, `development.md`, and `visual_design.md`
+    updated; the full Minitest suite passed.
+
+- **[fixed]** **Backup rows came from more than one moment.**
+  - **The gap.** `UniverseBackup::Archive` and `DataDump` read tables, joins, projection, and photo
+    bytes in separate queries with no surrounding snapshot, so a concurrent edit could leave a
+    character's join rows in the archive without its character row.
+  - **The change.** `UniverseBackup::Snapshot` wraps the archive read in one transaction (joining an
+    existing transaction rather than replacing it), so SQLite WAL serves every query from the same
+    snapshot. `DataDump` also builds join rows only for the ids of the rows it actually dumped, so an
+    insert between reads cannot leave an orphan join even on the same connection. Missing stored photo
+    bytes are still reported as a partial archive rather than aborting it.
+  - **Verification.** `test/services/universe_backup/archive_test.rb` covers the new label/archive
+    columns, projection fields, and a deterministic mid-read insert that leaves no orphan join; the
+    full Minitest suite passed.
+
+- **[fixed]** **Saving an editor dropped a non-taggable grouping tag.**
+  - **The gap.** Character, Faction, Item, Event, Location, Section, and Scene forms offer only
+    `taggable` tags, while the `*_tag_ids=` writer replaced the whole association; a carried grouping
+    tag disappeared on the next save.
+  - **The change.** `HasManyTags` now defines each `*_tag_ids=` writer to merge existing persisted
+    non-taggable tags with the submitted ids before calling the generated writer, and the Scene's
+    custom `scene_tag_ids=` does the same. Submitting a different taggable set still updates those
+    assignments normally.
+  - **Verification.** `test/models/tag_assignment_preservation_test.rb` covers all seven content
+    models, and the Scene and SceneTag model/controller tests now assert preservation alongside the
+    existing assignment behavior; the full Minitest suite passed.
+
 ### 2026-12-13
 
 - **[added]** **Story word targets.**
@@ -7168,6 +7213,33 @@ are linked rather than repeated, so there is one place to keep them current.
 - **[changed]** Added story slugs, initial Dark/LOTR seed data, and the initial navigation shell.
 
 ## Resolved quirks and tech debt
+
+### Quirk: a backup could combine rows from different moments (fixed)
+
+**Then:** `UniverseBackup::Archive` and `DataDump` read tables, joins, projection, and photo bytes
+separately without a snapshot around the archive, so a concurrent edit could produce an internally
+inconsistent backup.
+
+**How it reads now.** `UniverseBackup::Snapshot.read` wraps the archive's database reads in one
+transaction (joining an already-open transaction), so SQLite in WAL mode serves them from one
+snapshot. `DataDump#files` materializes each table's rows and filters join rows to those dumped ids,
+so a row written between reads cannot leave an orphan join. Photo bytes are read inside the same
+snapshot and an object whose stored bytes disappear is still reported as missing. The archive test
+suite covers the deterministic mid-read insert, and [universe_backup.md](features/universe_backup.md)
+contains the current rule; the finding left [known_quirks.md](known_quirks.md).
+
+### Quirk: saving any modal editor dropped a grouping tag the record already carries (fixed)
+
+**Then:** the Character, Faction, Item, Event, Location, Section, and Scene editors offered only
+`taggable` tags, so submitting the form replaced the whole association and removed a non-taggable
+grouping tag the record already carried.
+
+**How it reads now.** The shared `HasManyTags` DSL defines every `*_tag_ids=` writer to add the
+record's existing persisted non-taggable tags to the submitted ids before calling the generated
+writer, and `Scene#scene_tag_ids=` applies the same merge through its custom validation. Submitted
+taggable assignments can still be changed or cleared. `test/models/tag_assignment_preservation_test.rb`
+covers all seven models, [tags.md](features/tags.md) and [data_model.md](data_model.md) state the
+preserved behavior, and the finding left [known_quirks.md](known_quirks.md).
 
 ### Quirk: `CI` gated partial Rails test runs too (fixed)
 

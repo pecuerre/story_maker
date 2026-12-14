@@ -2,7 +2,7 @@
 
 Everything about the schema: tables, ownership/scoping rules, tag taxonomy matrix, validations
 and the slug system. Verified against `db/schema.rb` (SQLite, schema version
-`2026_11_02_120000`) and the models in `app/models/`.
+`2026_12_14_120100`) and the models in `app/models/`.
 
 ## Ownership graph
 
@@ -40,7 +40,7 @@ User (owner)
 ownerships **and every `_tag` model except SectionTag and SceneTag**) belongs to the **universe** and
 is shared by all of its stories. Only **sections** (the script: books → chapters → scenes …),
 **scenes**, and their **section/scene tags** (chapter/book/episode or scene-beat labels) belong to a
-**story** — each story owns its own structure taxonomy and Plot arcs. A canon rule is the one
+**story** — each story owns its own structure taxonomy, Plot arcs, and Scene custom status labels. A canon rule is the one
 world-building record that may name a story, which narrows who follows it without moving it out of
 the universe's list. A Scene's own components (Elements and
 presence links) belong to one **Scene**; a Dialogue turn is nested under its Element. They resolve
@@ -83,11 +83,13 @@ can be restored. The `SoftDeletable` concern (`app/models/concerns/soft_deletabl
 
 Soft-deleting a parent cascades to its declared children (a Universe soft-deletes its stories,
 characters, factions, faction relationships, tags, routes, and memberships; a Faction soft-deletes
-relationships on either endpoint; a Story soft-deletes its sections, plots, and scenes; a Scene
+relationships on either endpoint; a Story soft-deletes its sections, plots, scene status labels, and scenes; a Scene
 soft-deletes its elements and presence links; a SceneElement soft-deletes its dialogue turns; a
 Character soft-deletes its relations, ownerships, and presence links; a Location soft-deletes Routes
 using it as either endpoint). Plot-to-Scene join rows are
-retained when a Plot is soft-deleted, so restoring it restores its assignments. Dialogue-turn speaker rows
+retained when a Plot is soft-deleted, so restoring it restores its assignments. Soft-deleting a
+`SceneStatusLabel` instead clears `scene_status_label_id` on its Scenes, leaving their fixed status and
+prose untouched. Dialogue-turn speaker rows
 are retained when a Character is soft-deleted, like the Element-level speaker join, so restoring
 the Character restores its attributed lines. Two associations are cleared rather than cascaded,
 matching the existing hard-delete contract: a Section's scenes are ungrouped (`section_id` nullified)
@@ -96,7 +98,8 @@ keeps its row and reports the missing identifier the next time it is saved.
 
 The unique indexes that would otherwise block re-creating a record with the same key after a soft
 delete are partial (`WHERE deleted_at IS NULL`): `universes.slug`, `stories.[universe_id, slug]`,
-`plots.[story_id, name]`, `plots.[story_id, slug]`, `canon_rules.[universe_id, slug]`,
+`plots.[story_id, name]`, `plots.[story_id, slug]`, `scene_status_labels.[story_id, name]`,
+`scene_status_labels.[story_id, slug]`, `canon_rules.[universe_id, slug]`,
 `universe_memberships.[universe_id, user_id]`, and the `scene_characters` / `scene_items` /
 `scene_locations` / `scene_events` link pairs. The matching model validations carry the same condition.
 
@@ -152,11 +155,12 @@ method. Each rule is stated in full in [features/photos.md](features/photos.md).
 | `sections` | `story_id` FK (NOT NULL), `name`, `short_summary`, `description`, `slug`, `parent_id` self-FK, `position` (default 0) | sections belong directly to a story; `has_many :scenes, dependent: :nullify` (deleting a section only ungroups scenes); `short_summary` is the optional one-line summary, while `description` carries the full profile or the rest of a chapter README's frontmatter |
 | `plots` | `story_id` FK (NOT NULL), `name`, `short_summary`, `description`, `slug` (NOT NULL), `deleted_at` (nullable) | named story-owned through-line; `short_summary` is the list row's one line, while `description` keeps the source's Markdown sections; unique live `[story_id, name]` and `[story_id, slug]`; flat and unordered |
 | `plots_scenes` | `plot_id` FK, `scene_id` FK | HABTM link; unique `[plot_id, scene_id]`; both ends must belong to the same Story (application validation) |
+| `scene_status_labels` | `story_id` FK (NOT NULL), `name`, `slug` (NOT NULL), `deleted_at` (nullable) | story-owned custom scene label beside the fixed writing status; unique live `[story_id, name]` and `[story_id, slug]`; flat and unordered; deleting clears the label from its Scenes |
 | `story_tropes` | `story_id` FK (NOT NULL), `trope_slug`, `context_note` (nullable) | one contextual annotation per catalogue slug and Story; unique `[story_id, trope_slug]`; rows survive soft deletion for restore |
 | `scene_tropes` | `scene_id` FK (NOT NULL), `trope_slug`, `context_note` (nullable) | one contextual annotation per catalogue slug and Scene; unique `[scene_id, trope_slug]`; rows survive soft deletion for restore |
 | `section_tags` | tag columns (below), `story_id` (NOT NULL) | story-scoped: each story owns its chapter/book/episode labels |
 | `scene_tags` | tag columns (below), `story_id` (NOT NULL) | story-scoped: each story owns its scene-beat/mood labels; parent and position are story-local |
-| `scenes` | `story_id` FK (NOT NULL), `name`, `description`, `drafting_contract`, `slug` (NOT NULL), `status` (default `draft`, NOT NULL), `position` (default 0, NOT NULL), `section_id` FK (nullable), `datetime` (nullable), `pov_character_id` FK (nullable) | narrative order is `position`; `status` is one of `draft`/`revised`/`final` with a database check constraint; `drafting_contract` is the author's scene note, written by the story interchange import and editable in the Scene form while the browser drafting-contract preference shows it; indexes on `[story_id, position]`, `[story_id, section_id]`, `[story_id, status]`, `section_id`, `pov_character_id`; no `parent_id`; Event links live in `scene_events`, not a column |
+| `scenes` | `story_id` FK (NOT NULL), `name`, `description`, `drafting_contract`, `slug` (NOT NULL), `status` (default `draft`, NOT NULL), `archived` (bool, default `false`, NOT NULL), `scene_status_label_id` FK (nullable), `position` (default 0, NOT NULL), `section_id` FK (nullable), `datetime` (nullable), `pov_character_id` FK (nullable) | narrative order is `position`; `status` is one of `draft`/`revised`/`final` with a database check constraint; `archived` is an independent flag that withholds the Scene from the printable manuscript, not a status or soft delete; `scene_status_label_id` names an optional same-Story custom label; `drafting_contract` is the author's scene note, written by the story interchange import and editable in the Scene form while the browser drafting-contract preference shows it; indexes on `[story_id, position]`, `[story_id, section_id]`, `[story_id, status]`, `[story_id, archived]`, `scene_status_label_id`, `section_id`, `pov_character_id`; no `parent_id`; Event links live in `scene_events`, not a column |
 | `scene_events` | `scene_id` FK (NOT NULL), `event_id` FK (NOT NULL), `role` (nullable), `position` (default 0, NOT NULL), `deleted_at` (nullable) | an ordered depiction link: a Scene may depict several Events; unique live `[scene_id, event_id]`, index on `[scene_id, position]` and `deleted_at`; `role` is free text and blank means no role; no `parent_id`, slug, or `universe_id` |
 | `scene_elements` | `scene_id` FK (NOT NULL), `kind` (NOT NULL, default `narration`), `name`, `body`, `word_count` (integer, NOT NULL, default 0), `position` (default 0, NOT NULL) | one flat ordered block of a Scene's prose; `word_count` is stored from `body` by `WordCountable` and summed by `WordCounts`; index on `[scene_id, position]`; `check_constraint` on `kind`; no `parent_id` |
 | `scene_dialogue_turns` | `scene_element_id` FK (NOT NULL), `speaker_id` FK to `characters` (nullable), `body`, `word_count` (integer, NOT NULL, default 0), `parenthetical`, `position` (default 0, NOT NULL), `deleted_at` (nullable) | one attributed line inside a Dialogue Element; a same-Universe speaker when present, or a **non-character speaker** whose `body` carries the tag and whose `speaker_id` is null; `word_count` follows the same stored-count rule as an Element's; index on `[scene_element_id, position]` and `deleted_at`; no `parent_id`, public slug, or `universe_id` |
@@ -170,7 +174,8 @@ method. Each rule is stated in full in [features/photos.md](features/photos.md).
 **except `section_tags` and `scene_tags`, which have `story_id` instead of `universe_id`**.
 `relation_tags` additionally has `symmetric` (bool, default `true`) and `inverse` (string).
 Every tag has `taggable` (bool, default `true`): a tag with `taggable: false` is a grouping for its
-children — it stays in the taxonomy tree and on records that already carry it, but it is not offered
+children — it stays in the taxonomy tree and on records that already carry it, and the shared
+`*_tag_ids=` writer preserves those existing non-taggable assignments on save, while it is not offered
 in an element's tag editor. Its details page shows records under each direct child tag instead of a
 flat descendant-inclusive list; the child sections have no include-descendants toggle. Taggable tags
 retain the flat list and toggle. `character_tags`, `faction_tags`, `location_tags`, `item_tags`, and `event_tags`
@@ -465,7 +470,8 @@ no `parent_id`.
 | `Story` | `name` presence + unique per universe; `slug` unique per universe |
 | `Section` | `name` presence; `story` required; parent rules scoped to the story; `section_tags` optional, but when present they must all belong to the section's story through the shared HABTM scope; `has_many :scenes, dependent: :nullify` |
 | `Plot` | `name` presence and unique among live Plots in its Story; `story` required; `scenes` optional and, when present, all must belong to the same Story; unknown, duplicate, or cross-Story scene assignments are ordinary validation errors; no `parent_id` or `position` |
-| `Scene` | `name` presence; `status` presence and inclusion in `draft`/`revised`/`final` (plus a database check constraint); `story` required; `section` optional and must belong to the same story; `pov_character` optional and must belong to the story's universe; `scene_tags` optional and, when present, all belong to the story; `plots` optional and, when present, all belong to the story; an unknown optional `section_id`/`pov_character_id` is "must exist"; an unparseable `datetime` is "is not a valid date and time"; no `parent_id`; Event links are `SceneEvent` rows |
+| `SceneStatusLabel` | `name` presence and unique among live labels in its Story; `slug` unique among live labels in its Story; `story` required; `scenes` optional and cleared when the label is soft-deleted; `HasSlug`, `SoftDeletable`, `HasDiscussion`; no `parent_id` or `position` |
+| `Scene` | `name` presence; `status` presence and inclusion in `draft`/`revised`/`final` (plus a database check constraint); `archived` is `true` or `false`; `story` required; `section` optional and must belong to the same story; `scene_status_label` optional and must belong to the same story; `pov_character` optional and must belong to the story's universe; `scene_tags` optional and, when present, all belong to the story; `plots` optional and, when present, all belong to the story; an unknown optional `section_id`/`scene_status_label_id`/`pov_character_id` is "must exist"; an unparseable `datetime` is "is not a valid date and time"; no `parent_id`; Event links are `SceneEvent` rows |
 | `SceneEvent` | `scene` and `event` required; `event_id` unique per scene among live links ("is already linked to this scene"); `event` must belong to the scene's universe; an unknown `event_id` is "must exist"; `role` is free text, blank means no role; `position` is flat and contiguous inside the Scene; no `parent_id`, slug, or `universe_id` |
 | `SceneTag` | `name` presence; `story` required; parent rules scoped to the story; `scenes` optional and, when present, all belong to the story; `HasColor`, `Hierarchical`, and slug behavior |
 | `SceneElement` | `name` presence; `scene` required; `kind` presence and `inclusion` in `narration`/`dialogue` (plus a database check constraint); Narration may not keep any turn rows, including soft-deleted turns; a Dialogue with no turns yet is valid; no `parent_id` |

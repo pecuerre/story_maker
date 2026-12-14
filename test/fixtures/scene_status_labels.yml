@@ -1,0 +1,9 @@
+label_one:
+  story: story_one
+  name: "Needs polish"
+  slug: needs-polish
+
+label_alt:
+  story: story_alt
+  name: "Alt label"
+  slug: alt-label

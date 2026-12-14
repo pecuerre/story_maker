@@ -23,7 +23,7 @@ module UniverseBackup
     end
 
     def files
-      @files ||= begin
+      @files ||= Snapshot.read do
         projected = {}
         projected.merge!(canon_files)
         projected.merge!(character_files)
@@ -235,7 +235,8 @@ module UniverseBackup
 
       def chapter_files(story, story_directory)
         sections = story.sections.order(:position, :id).to_a
-        scenes = story.scenes.order(:position, :id).includes(:section, :pov_character, scene_locations: :location).to_a
+        scenes = story.scenes.order(:position, :id)
+          .includes(:section, :scene_status_label, :pov_character, scene_locations: :location).to_a
         groups = sections.map { |section| [ section, scenes.select { |scene| scene.section_id == section.id } ] }
         ungrouped = scenes.select { |scene| scene.section_id.nil? }
         groups << [ nil, ungrouped ] if ungrouped.any?
@@ -272,7 +273,9 @@ module UniverseBackup
           "location" => location&.slug || "— TBD",
           "timeline" => scene.datetime&.iso8601 || "— TBD",
           "branch" => "— TBD",
-          "status" => scene.status
+          "status" => scene.status,
+          "status_label" => scene.scene_status_label&.name || "— TBD",
+          "archived" => scene.archived
         }
         prose = scene.scene_elements.order(:position, :id).pluck(:body).compact_blank.join("\n\n")
         document(frontmatter, scene.name, { "Prose" => prose })

@@ -75,6 +75,33 @@ class SceneFilterTest < ActiveSupport::TestCase
     assert_equal @story.scenes.reorder(:position, :id).to_a, apply(filter)
   end
 
+  test "the archive filter narrows to archived or active scenes and drops unknown values" do
+    scenes(:scene_two).update!(archived: true)
+
+    assert_equal [ scenes(:scene_two) ], apply(filter_for(archived: "true"))
+    assert_equal [ scenes(:scene_one), scenes(:scene_three) ], apply(filter_for(archived: "false"))
+    assert_equal({ archived: "true" }, filter_for(archived: " true ").query_params)
+
+    invalid = filter_for(archived: "maybe")
+    assert_not invalid.active?
+    assert_nil invalid.archived
+    assert_match(/not a known archive state/, invalid.discarded.first)
+  end
+
+  test "the custom status label filter uses this story's labels only" do
+    label = scene_status_labels(:label_one)
+    scenes(:scene_two).update!(scene_status_label: label)
+
+    filtered = filter_for(scene_status_label_id: label.id.to_s)
+    assert_equal [ scenes(:scene_two) ], apply(filtered)
+    assert_equal({ scene_status_label_id: label.id.to_s }, filtered.query_params)
+
+    foreign = filter_for(scene_status_label_id: scene_status_labels(:label_alt).id.to_s)
+    assert_not foreign.active?
+    assert_match(/not a status label of this story/, foreign.discarded.first)
+    assert_equal @story.scenes.reorder(:position, :id).to_a, apply(foreign)
+  end
+
   test "the in-world range covers whole days inclusively and skips scenes without a time" do
     scenes(:scene_three).update!(datetime: Time.utc(2026, 10, 2, 10))
 
@@ -118,7 +145,8 @@ class SceneFilterTest < ActiveSupport::TestCase
 
   private
     def filter_for(**params)
-      SceneFilter.new(params, section_ids: @section_ids, scene_tags: @scene_tags)
+      SceneFilter.new(params, section_ids: @section_ids, scene_tags: @scene_tags,
+        scene_status_labels: @story.scene_status_labels.order(:name, :id).to_a)
     end
 
     def apply(filter)

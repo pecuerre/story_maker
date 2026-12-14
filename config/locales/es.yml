@@ -728,6 +728,7 @@ es:
     kinds:
       scene_character: "personaje de la escena"
       scene_item: "objeto de la escena"
+      scene_status_label: "etiqueta de estado"
       scene_location: "localización de la escena"
       scene_event: "suceso de la escena"
       scene_trope: "anotación de tropo"
@@ -1487,6 +1488,7 @@ es:
       excluded_heading: "Se queda fuera"
       excluded:
         stories: "Las demás historias de %{universe}"
+        archived: "Escenas archivadas"
         drafts: "Los cambios guardados en un borrador pendiente"
         notes: "Descripciones de sección y escena, y nombres de elementos"
     scopes:
@@ -1687,6 +1689,31 @@ es:
 
   # Las tramas son hilos narrativos propios de la historia que pueden cruzar
   # secciones; no son la jerarquía ni una clasificación de etiquetas.
+  scene_status_labels:
+    title: "Etiquetas de estado de escena"
+    singular: "etiqueta de estado"
+    description: "Define etiquetas personalizadas opcionales para las escenas de %{story}. Van junto al estado fijo de borrador, revisada y final sin sustituirlo."
+    add: "Añadir etiqueta de estado"
+    save: "Guardar etiqueta de estado"
+    new_title: "Nueva etiqueta de estado"
+    empty_title: "Todavía no hay etiquetas de estado personalizadas"
+    empty_writable_description: "Añade una etiqueta de estado para marcar escenas con tu propio vocabulario junto a su estado de escritura fijo."
+    empty_read_only_description: "Las etiquetas de estado personalizadas de esta historia aparecerán aquí cuando se añadan."
+    delete_confirm: "¿Eliminar «%{name}»? Sus asignaciones se quitarán. Las escenas conservan su estado de escritura fijo y no se eliminan."
+    form:
+      name: "Nombre"
+      name_hint: "Una etiqueta breve con tus propias palabras, por ejemplo una pasada de revisión o una nota de repaso."
+    show:
+      back_label: "Todas las etiquetas de estado"
+      facts:
+        story: "Historia"
+      scenes:
+        title: "Escenas etiquetadas con %{name}"
+        empty_title: "Ninguna escena lleva esta etiqueta"
+        empty_description: "Asigna esta etiqueta desde el editor de una escena."
+    errors:
+      label_must_belong_to_story: "debe pertenecer a la misma historia"
+
   plots:
     title: "Tramas"
     singular: "trama"
@@ -1739,6 +1766,10 @@ es:
       draft: "Borrador"
       revised: "Revisada"
       final: "Final"
+    archived: "Archivada"
+    archive_states:
+      archived: "Archivada"
+      active: "Activa"
     # `new_*` y `edit_*` son planos y no bloques anidados, porque los títulos y las
     # descripciones de las páginas del editor son las cuatro cadenas que hay a su
     # lado y un bloque `new:` chocaría con la clave `new_title` de al lado.
@@ -1786,6 +1817,9 @@ es:
       # Las dos píldoras de la fila que no son recuentos, y los dos títulos que
       # explican qué significa una píldora de agrupación.
       status_title: "Estado de escritura. La exportación se puede limitar a las escenas finales."
+      manage_status_labels: "Gestionar etiquetas de estado"
+      custom_status_title: "Etiqueta de estado personalizada. Va junto al estado de escritura fijo."
+      archived_title: "Las escenas archivadas se excluyen del manuscrito imprimible sin eliminarse."
       grouped_title: "Agrupada bajo %{grouping}. La agrupación no cambia el orden narrativo."
       ungrouped_title: "Sin agrupar bajo ninguna sección. La agrupación no cambia el orden narrativo."
       participants_title: "Personajes que participan en esta escena, tanto si son participantes almacenados como si solo hablan en un diálogo. Contados una sola vez."
@@ -1795,7 +1829,7 @@ es:
       participants_aria: "%{characters} participando"
     filter:
       title: "Buscar escenas"
-      description: "Una historia puede tener cientos o miles de escenas. Reduce la lista por texto, sección, etiqueta de escena, estado o rango de fechas en el mundo. Filtrar nunca cambia el orden narrativo, y una escena sin tiempo en el mundo no pertenece a ningún rango de fechas."
+      description: "Una historia puede tener cientos o miles de escenas. Reduce la lista por texto, sección, etiqueta de escena, estado, etiqueta personalizada, estado de archivo o rango de fechas en el mundo. Filtrar nunca cambia el orden narrativo, y una escena sin tiempo en el mundo no pertenece a ningún rango de fechas."
       search_label: "Buscar"
       search_placeholder: "Título o descripción breve"
       section_label: "Sección"
@@ -1804,6 +1838,13 @@ es:
       all_scene_tags: "Todas las etiquetas de escenas"
       status_label: "Estado"
       all_statuses: "Todos los estados"
+      custom_status_label: "Etiqueta de estado personalizada"
+      all_custom_statuses: "Todas las etiquetas de estado personalizadas"
+      archived_label: "Archivo"
+      all_archive_states: "Activas y archivadas"
+      archived_values:
+        archived: "Escenas archivadas"
+        active: "Escenas activas"
       from_label: "En el mundo desde"
       to_label: "En el mundo hasta"
       submit: "Filtrar escenas"
@@ -1819,6 +1860,8 @@ es:
         section: "Sección: %{value}"
         scene_tag: "Etiqueta de escena: %{value}"
         status: "Estado: %{value}"
+        custom_status: "Etiqueta de estado personalizada: %{value}"
+        archived: "Archivo: %{value}"
         from: "En el mundo desde %{value}"
         to: "En el mundo hasta %{value}"
       # Un valor de filtro que el filtro no pudo usar. `bound` es
@@ -1832,6 +1875,8 @@ es:
         section: "Se ha ignorado el filtro de sección porque no es una sección de esta historia."
         scene_tag: "Se ha ignorado el filtro de etiqueta de escena porque no es una etiqueta de escena de esta historia."
         status: "Se ha ignorado el filtro de estado porque no es un estado de escena conocido."
+        scene_status_label: "Se ha ignorado el filtro de etiqueta de estado personalizada porque no es una etiqueta de estado de esta historia."
+        archived: "Se ha ignorado el filtro de archivo porque no es un estado de archivo conocido."
         date: "No se ha podido leer la fecha de %{bound} en el mundo «%{value}», así que se ha ignorado."
     show:
       description: "Escena %{position} de %{total} en el orden en que se cuenta %{story}. El orden narrativo no es la cronología en el mundo."
@@ -1863,6 +1908,8 @@ es:
         position: "%{position} de %{total}"
         status: "Estado"
         status_hint: "Una etiqueta de escritura para esta escena. La exportación puede incluir solo las escenas finales; esto no cambia el orden narrativo."
+        archived_hint: "Archivada: esta escena se excluye del manuscrito imprimible, sin eliminarse ni perder su posición narrativa."
+        active_hint: "Activa: esta escena se incluye en el manuscrito imprimible salvo que la exportación se limite a las escenas finales."
         description: "Descripción breve"
         description_blank: "Todavía no hay descripción breve."
         drafting_contract: "Contrato de escritura"
@@ -1911,6 +1958,12 @@ es:
       drafting_contract_hint: "Opcional. El lugar, el momento, el punto de vista y la pregunta dramática de la escena, guardados como nota para quien escribe. No forma parte de la prosa."
       status: "Estado"
       status_hint: "Un estado de escritura elegido por quien escribe. Las escenas nuevas empiezan como borrador; la exportación se puede limitar a las escenas finales sin cambiar el orden narrativo."
+      custom_status: "Etiqueta de estado personalizada"
+      no_custom_status: "Sin etiqueta personalizada"
+      custom_status_hint: "Opcional. Una etiqueta del vocabulario propio de esta historia, que va junto al estado de escritura fijo."
+      manage_status_labels: "Gestionar etiquetas de estado"
+      archived: "Archivar esta escena"
+      archived_hint: "Las escenas archivadas se excluyen del manuscrito imprimible sin eliminarse ni cambiar su posición narrativa."
       # Los grupos opcionales del editor son divulgaciones nativas, así que la
       # primera vista es el título, la descripción, el estado y la Sección. Cada
       # resumen dice qué hay guardado mientras su grupo sigue cerrado; `state` es
@@ -2196,6 +2249,7 @@ es:
       must_exist: "no puede existir"
       must_belong_to_story: "debe pertenecer a la misma historia"
       plot_must_belong_to_story: "debe pertenecer a la misma historia"
+      label_must_belong_to_story: "debe pertenecer a la misma historia"
       must_belong_to_universe: "debe pertenecer al universo de la historia"
       must_be_unique: "no puede estar repetido"
       invalid_datetime: "no es una fecha y una hora válidas"
@@ -3537,6 +3591,8 @@ es:
         description: "Descripción breve"
         drafting_contract: "Contrato de escritura"
         status: "Estado"
+        archived: "Archivada"
+        scene_status_label: "Etiqueta de estado personalizada"
         section: "Sección"
         datetime: "Tiempo en el mundo"
         pov_character: "Punto de vista"
@@ -3583,6 +3639,8 @@ es:
         name: "Nombre"
         short_summary: "Resumen breve"
         description: "Descripción"
+      scene_status_label:
+        name: "Nombre"
       # El `name` de un elemento es su título y su `body` su contenido, que es lo
       # que llaman las propias etiquetas de su editor, y `characters` es la
       # colección que rellena el selector de hablantes de un diálogo.
@@ -4082,6 +4140,9 @@ es:
   scene:
     one: "escena"
     other: "escenas"
+  scene_status_label:
+    one: "etiqueta de estado"
+    other: "etiquetas de estado"
   relation:
     one: "relación"
     other: "relaciones"
@@ -4153,6 +4214,7 @@ es:
     relation: "esta relación"
     route: "esta ruta"
     scene_character: "este personaje de la escena"
+    scene_status_label: "esta etiqueta de estado"
     scene_element: "este elemento de la escena"
     scene_event: "este suceso de la escena"
     scene_item: "este elemento de la escena"

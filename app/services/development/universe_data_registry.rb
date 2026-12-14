@@ -86,6 +86,9 @@ module Development
       # through-lines; symbolic references may not point at a later model file.
       # Event is also loaded first because it is a shared in-world reference.
       ModelDefinition.new(model_name: "Plot", file_name: "plots", scope: :story),
+      # A Scene's optional custom status label is Story-owned and must load
+      # before the Scene that may reference it.
+      ModelDefinition.new(model_name: "SceneStatusLabel", file_name: "scene_status_labels", scope: :story),
       ModelDefinition.new(model_name: "StoryTrope", file_name: "story_tropes", scope: :story),
       ModelDefinition.new(model_name: "Scene", file_name: "scenes", scope: :story, positioned: true, position_mode: :flat),
       ModelDefinition.new(model_name: "SceneTrope", file_name: "scene_tropes", scope: :scene),

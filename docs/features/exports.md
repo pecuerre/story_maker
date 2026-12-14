@@ -82,7 +82,10 @@ notes, and prose are assembled, so the document cannot contain a Scene the choic
 Universe appendices are unchanged. A Story with Sections but no final Scenes says that it has no final
 scenes yet rather than printing headings over nothing.
 
-The status vocabulary itself, its filter, and its badges belong to [Scenes](scenes.md#writing-status).
+An archived Scene is withheld from the manuscript before the same narrowing, for every scope and
+whether or not **Final scenes only** is chosen; archiving is distinct from soft delete and does not
+change narrative order. The status vocabulary, custom Story-scoped labels, archive rule, filter, and
+badges belong to [Scenes](scenes.md#writing-status).
 
 ## Assembly
 
@@ -97,8 +100,9 @@ Story's Sections and Scenes once each with their Elements, presence links, Event
 - A Scene with no Section — or whose Section is not part of this Story's tree — is printed after the
   Section tree under the shared **Ungrouped** label (`SectionPaths::UNGROUPED_LABEL_KEY`), so the four
   surfaces that name that group keep one word for it.
-- Only live records are read: the Story's associations apply the soft-delete default scopes, so a
-  removed Scene, Element, turn, or presence link is not in the document. A change remembered in a
+- Only live, unarchived records are read: the Story's associations apply the soft-delete default
+  scopes and archived Scenes are excluded before Sections and prose are assembled, so a removed or
+  archived Scene, Element, turn, or presence link is not in the document. A change remembered in a
   draft has not been applied to the Story and is therefore outside this read path by construction.
 
 ### Prose

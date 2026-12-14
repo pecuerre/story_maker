@@ -41,6 +41,7 @@
   # depict one event, and neither link copies the other.
   pov_character: Character.martha
   scene_tags: [ SceneTag.mood ]
+  scene_status_label: SceneStatusLabel.polish-pass
   datetime: "1986-09-01T20:00"
   position: 2
 
@@ -60,6 +61,7 @@
   # the links and the datetime can be seen to disagree independently.
   section: Section.s1e3
   scene_tags: [ SceneTag.turning-point, SceneTag.revelation ]
+  scene_status_label: SceneStatusLabel.needs-timeline-check
   datetime: "2019-11-05T21:00"
   status: final
   position: 4
@@ -115,6 +117,7 @@
   slug: the-grotto
   description: "In the Sic Mundus grotto, Hannah gives birth in 1953, before any story scene begins."
   scene_tags: [ SceneTag.revelation ]
+  archived: true
   datetime: "1953-11-05T03:15"
   position: 10
 

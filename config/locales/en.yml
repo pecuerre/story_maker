@@ -782,6 +782,7 @@ en:
     kinds:
       scene_character: "scene character"
       scene_item: "scene item"
+      scene_status_label: "status label"
       scene_location: "scene location"
       scene_event: "scene event"
       scene_trope: "trope annotation"
@@ -1561,6 +1562,7 @@ en:
       excluded_heading: "Stays behind"
       excluded:
         stories: "Every other story in %{universe}"
+        archived: "Archived scenes"
         drafts: "Changes held in a pending draft"
         notes: "Section and scene descriptions, and element names"
     scopes:
@@ -1771,6 +1773,31 @@ en:
 
   # Plot arcs are story-owned through-lines that may cross Sections. They are
   # neither the Section hierarchy nor Scene Tag classifications.
+  scene_status_labels:
+    title: "Scene status labels"
+    singular: "status label"
+    description: "Define optional custom labels for the scenes of %{story}. They sit beside the fixed draft, revised, and final status without replacing it."
+    add: "Add status label"
+    save: "Save status label"
+    new_title: "New status label"
+    empty_title: "No custom status labels yet"
+    empty_writable_description: "Add a status label to mark scenes with your own vocabulary beside their fixed writing status."
+    empty_read_only_description: "Custom status labels for this story will appear here once they have been added."
+    delete_confirm: "Delete “%{name}”? Its assignments will be cleared. Scenes keep their fixed writing status and are not deleted."
+    form:
+      name: "Name"
+      name_hint: "A short label in your own words, for example a revision pass or a review note."
+    show:
+      back_label: "All status labels"
+      facts:
+        story: "Story"
+      scenes:
+        title: "Scenes labelled %{name}"
+        empty_title: "No scenes carry this label"
+        empty_description: "Assign this label from a scene's editor."
+    errors:
+      label_must_belong_to_story: "must belong to the same story"
+
   plots:
     title: "Plots"
     singular: "plot"
@@ -1825,6 +1852,10 @@ en:
       draft: "Draft"
       revised: "Revised"
       final: "Final"
+    archived: "Archived"
+    archive_states:
+      archived: "Archived"
+      active: "Active"
     # `new_*` and `edit_*` are flat rather than nested blocks, because the editor's
     # own page titles and descriptions are the four strings beside them and a
     # `new:` block would collide with the `new_title` key beside it.
@@ -1870,6 +1901,9 @@ en:
       # The two row badges that are not counts, and the two titles that explain
       # what a grouping badge means.
       status_title: "Writing status. The export can be narrowed to final scenes."
+      manage_status_labels: "Manage status labels"
+      custom_status_title: "Custom status label. It sits beside the fixed writing status."
+      archived_title: "Archived scenes are withheld from the printable manuscript without being deleted."
       grouped_title: "Grouped under %{grouping}. Grouping does not change the narrative order."
       ungrouped_title: "Not grouped under a section. Grouping does not change the narrative order."
       participants_title: "Characters that take part in this scene, whether they are stored participants or only speakers in a dialogue. Counted once."
@@ -1878,7 +1912,7 @@ en:
       participants_aria: "%{characters} taking part"
     filter:
       title: "Find scenes"
-      description: "A story can hold hundreds or thousands of scenes. Narrow the list by text, section, scene tag, status, or in-world date range. Filtering never changes the narrative order, and a scene without an in-world time is not in a date range."
+      description: "A story can hold hundreds or thousands of scenes. Narrow the list by text, section, scene tag, status, custom label, archive state, or in-world date range. Filtering never changes the narrative order, and a scene without an in-world time is not in a date range."
       search_label: "Search"
       search_placeholder: "Title or short description"
       section_label: "Section"
@@ -1887,6 +1921,13 @@ en:
       all_scene_tags: "All scene tags"
       status_label: "Status"
       all_statuses: "All statuses"
+      custom_status_label: "Custom status label"
+      all_custom_statuses: "All custom status labels"
+      archived_label: "Archive"
+      all_archive_states: "Active and archived"
+      archived_values:
+        archived: "Archived scenes"
+        active: "Active scenes"
       from_label: "In-world from"
       to_label: "In-world to"
       submit: "Filter scenes"
@@ -1902,6 +1943,8 @@ en:
         section: "Section: %{value}"
         scene_tag: "Scene tag: %{value}"
         status: "Status: %{value}"
+        custom_status: "Custom status label: %{value}"
+        archived: "Archive: %{value}"
         from: "In-world from %{value}"
         to: "In-world to %{value}"
       # A filter value the filter could not use. `bound` is `scenes.filter.bound.*`
@@ -1914,6 +1957,8 @@ en:
         section: "The section filter was ignored because it is not a section of this story."
         scene_tag: "The scene tag filter was ignored because it is not a scene tag of this story."
         status: "The status filter was ignored because it is not a known scene status."
+        scene_status_label: "The custom status label filter was ignored because it is not a status label of this story."
+        archived: "The archive filter was ignored because it is not a known archive state."
         date: "The in-world %{bound} date “%{value}” could not be read, so it was ignored."
     show:
       description: "Scene %{position} of %{total} in the order %{story} is told. Narrative order is not in-world chronology."
@@ -1944,6 +1989,8 @@ en:
         position: "%{position} of %{total}"
         status: "Status"
         status_hint: "A writing label for this scene. The export can include only final scenes; this does not change the narrative order."
+        archived_hint: "Archived: this scene is withheld from the printable manuscript, without being deleted or losing its narrative position."
+        active_hint: "Active: this scene is included in the printable manuscript unless the export narrows to final scenes."
         description: "Short description"
         description_blank: "No short description yet."
         drafting_contract: "Drafting contract"
@@ -1991,6 +2038,12 @@ en:
       drafting_contract_hint: "Optional. The scene's one place, one beat of time, one point of view, and dramatic question, kept as a note for the writer. It is not part of the prose."
       status: "Status"
       status_hint: "An author-chosen writing state. New scenes start as draft; the export can be narrowed to final scenes without changing the narrative order."
+      custom_status: "Custom status label"
+      no_custom_status: "No custom label"
+      custom_status_hint: "Optional. A label from this story's own vocabulary, kept beside the fixed writing status."
+      manage_status_labels: "Manage status labels"
+      archived: "Archive this scene"
+      archived_hint: "Archived scenes are withheld from the printable manuscript without being deleted or changing their narrative position."
       # The editor's optional groups are native disclosures, so the first view is
       # the title, description, status, and Section. Each summary states what is
       # stored while its group stays closed; `state` is one of the keys below.
@@ -2268,6 +2321,7 @@ en:
       must_exist: "must exist"
       must_belong_to_story: "must belong to the same story"
       plot_must_belong_to_story: "must belong to the same story"
+      label_must_belong_to_story: "must belong to the same story"
       must_belong_to_universe: "must belong to the story's universe"
       must_be_unique: "must be unique"
       invalid_datetime: "is not a valid date and time"
@@ -3982,6 +4036,8 @@ en:
         description: "Short description"
         drafting_contract: "Drafting contract"
         status: "Status"
+        archived: "Archived"
+        scene_status_label: "Custom status label"
         section: "Section"
         datetime: "In-world time"
         pov_character: "Point of view"
@@ -4025,6 +4081,8 @@ en:
         name: "Name"
         short_summary: "Short summary"
         description: "Description"
+      scene_status_label:
+        name: "Name"
       # An Element's `name` is its title and its `body` its content, which is what
       # the Element editor's own labels call them, and `characters` is the
       # collection the Dialogue speaker picker fills.
@@ -4215,6 +4273,9 @@ en:
   scene:
     one: "scene"
     other: "scenes"
+  scene_status_label:
+    one: "status label"
+    other: "status labels"
   relation:
     one: "relation"
     other: "relations"
@@ -4281,6 +4342,7 @@ en:
     relation: "the relation"
     route: "the route"
     scene_character: "the scene character"
+    scene_status_label: "the status label"
     scene_element: "the scene element"
     scene_event: "the scene event"
     scene_item: "the scene item"

@@ -11,6 +11,10 @@ module ScenesHelper
     t("scenes.statuses.#{status}")
   end
 
+  def scene_archived_label
+    t("scenes.archived")
+  end
+
   # The Section group of a Scene, or nil when it is ungrouped. Grouping is
   # organization only, so this is never used to derive an order.
   def scene_grouping_label(scene, section_paths)
@@ -136,6 +140,13 @@ module ScenesHelper
       summaries << t("scenes.filter.summaries.scene_tag", value: scene_tag_paths.label_for(filter.scene_tag))
     end
     summaries << t("scenes.filter.summaries.status", value: scene_status_label(filter.status)) if filter.status
+    if filter.scene_status_label
+      summaries << t("scenes.filter.summaries.custom_status", value: filter.scene_status_label.name)
+    end
+    unless filter.archived.nil?
+      summaries << t("scenes.filter.summaries.archived",
+        value: t("scenes.filter.archived_values.#{filter.archived? ? "archived" : "active"}"))
+    end
     summaries << t("scenes.filter.summaries.from", value: filter.from_date.iso8601) if filter.from_date
     summaries << t("scenes.filter.summaries.to", value: filter.to_date.iso8601) if filter.to_date
     summaries

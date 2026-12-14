@@ -58,7 +58,8 @@ the same as `active?` and needs no special case.
    the form. Resolving a filter value against those costs no query and means a foreign or unknown id
    **cannot reach the query at all**, rather than reaching it and returning nothing. A value whose
    choices are code-owned rather than records — the Scenes list's `status` — is resolved against that
-   vocabulary the same way.
+   vocabulary the same way, and its `scene_status_label_id` and `archived` keys follow the same drop-
+   and-report rule as its record lists.
 2. **A value that cannot be used is dropped and reported.** Never swallowed, and never left to empty
    the list into looking like a reader's own mistake. It is dropped because guessing at an
    unresolvable value would answer a question the reader did not ask. The report is an

@@ -38,6 +38,21 @@ Labels used below, in the order their groups appear:
 - `chore` — tests, fixtures, seed data, dependency, CI, or maintenance work
 - `planned` — a documented future direction; not implemented in that entry
 
+## 2026-12-15
+
+### added
+
+- **Scene archive and custom status labels.** Scenes gain a separate `archived` flag withheld from the printable manuscript and a Story-owned `SceneStatusLabel` vocabulary managed at `/scene_status_labels`, both returned and accepted by the Scene API and carried by backups.
+
+### fixed
+
+- **Backup snapshot consistency.** A Universe backup now reads its tables, joins, and projection in one read transaction and filters join rows to the dumped ids, so a concurrent write cannot produce an internal mismatch.
+- **Grouping tag preservation.** The shared tag-id writers and the Scene tag writer now keep existing non-taggable grouping tag assignments when an editor submits only its taggable choices.
+
+### docs
+
+- **Scene status docs.** Scenes, exports, data model, backup, interchange, and filter docs describe archive and custom labels; the two related quirks leave `known_quirks.md` and item 54 leaves the backlog.
+
 ## 2026-12-14
 
 ### added

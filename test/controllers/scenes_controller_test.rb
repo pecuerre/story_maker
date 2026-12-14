@@ -130,6 +130,12 @@ class ScenesControllerTest < ActionDispatch::IntegrationTest
         assert_select "select[name=status] option[value=?]", status,
           text: I18n.t("scenes.statuses.#{status}")
       end
+      assert_select "select[name=scene_status_label_id] option[value='']", text: "All custom status labels"
+      assert_select "select[name=scene_status_label_id] option[value=?]",
+        scene_status_labels(:label_one).id, text: "Needs polish"
+      assert_select "select[name=archived] option[value='']", text: "Active and archived"
+      assert_select "select[name=archived] option[value=true]", text: "Archived scenes"
+      assert_select "select[name=archived] option[value=false]", text: "Active scenes"
       assert_select "input[type=date][name=from]"
       assert_select "input[type=date][name=to]"
       assert_select "input[type=submit][value=?].btn-outline-secondary", "Filter scenes"
@@ -196,6 +202,36 @@ class ScenesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal [ "Scene two" ], listed_scene_titles
     assert_select ".scene-filter", text: /Status: Revised/
+  end
+
+  test "index shows custom status labels and archived scenes" do
+    scenes(:scene_two).update!(scene_status_label: scene_status_labels(:label_one), archived: true)
+
+    get universe_story_scenes_url(universe_slug: @universe.slug, story_id: @story)
+
+    assert_response :success
+    assert_select ".entity-row .badge", text: "Needs polish"
+    assert_select ".entity-row .badge", text: "Archived"
+    assert_select ".entity-row .badge[title=?]", I18n.t("scenes.index.archived_title")
+  end
+
+  test "index filters by custom status label and archive state" do
+    scenes(:scene_two).update!(scene_status_label: scene_status_labels(:label_one), archived: true)
+
+    get universe_story_scenes_url(universe_slug: @universe.slug, story_id: @story,
+      scene_status_label_id: scene_status_labels(:label_one).id)
+
+    assert_response :success
+    assert_equal [ "Scene two" ], listed_scene_titles
+    assert_select ".scene-filter", text: /Custom status label: Needs polish/
+
+    get universe_story_scenes_url(universe_slug: @universe.slug, story_id: @story, archived: "true")
+    assert_equal [ "Scene two" ], listed_scene_titles
+    assert_select ".scene-filter", text: /Archive: Archived scenes/
+
+    get universe_story_scenes_url(universe_slug: @universe.slug, story_id: @story, archived: "false")
+    assert_equal [ "Scene one", "Scene three" ], listed_scene_titles
+    assert_select ".scene-filter", text: /Archive: Active scenes/
   end
 
   test "index reports an unknown status filter instead of showing an empty list" do
@@ -767,6 +803,17 @@ class ScenesControllerTest < ActionDispatch::IntegrationTest
       text: "Scene Details"
   end
 
+  test "Scene Details states a custom status label and archived state as facts" do
+    @scene.update!(scene_status_label: scene_status_labels(:label_one), archived: true)
+
+    get universe_story_scene_url(universe_slug: @universe.slug, story_id: @story, id: @scene)
+
+    assert_response :success
+    assert_select ".scene-facts .badge", text: "Needs polish"
+    assert_select ".scene-facts .badge", text: /Archived/
+    assert_select ".scene-facts .form-text", text: I18n.t("scenes.show.facts.archived_hint")
+  end
+
   test "the scene header leads with its primary edit action" do
     get universe_story_scene_url(universe_slug: @universe.slug, story_id: @story, id: @scene)
 
@@ -837,6 +884,34 @@ class ScenesControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_equal "final", @story.scenes.find_by!(name: "Finished scene").status
+  end
+
+  test "should create and update a scene's archive flag and custom status label" do
+    assert_difference("Scene.count") do
+      post universe_story_scenes_url(universe_slug: @universe.slug, story_id: @story),
+        params: { scene: { name: "Archived scene", archived: "1",
+          scene_status_label_id: scene_status_labels(:label_one).id } }
+    end
+
+    created = @story.scenes.find_by!(name: "Archived scene")
+    assert created.archived?
+    assert_equal scene_status_labels(:label_one), created.scene_status_label
+
+    patch universe_story_scene_url(universe_slug: @universe.slug, story_id: @story, id: created),
+      params: { scene: { archived: "0", scene_status_label_id: "" } }
+
+    assert_redirected_to universe_story_scene_url(universe_slug: @universe.slug, story_id: @story, id: created)
+    assert_not created.reload.archived?
+    assert_nil created.scene_status_label_id
+  end
+
+  test "rejects a custom status label from another story without saving" do
+    patch universe_story_scene_url(universe_slug: @universe.slug, story_id: @story, id: @scene),
+      params: { scene: { scene_status_label_id: scene_status_labels(:label_alt).id } }
+
+    assert_response :unprocessable_content
+    assert_nil @scene.reload.scene_status_label_id
+    assert_select ".alert-danger", text: /Custom status label must belong to the same story/
   end
 
   test "should create a scene with a section and an in-world time" do
@@ -919,6 +994,13 @@ class ScenesControllerTest < ActionDispatch::IntegrationTest
     get new_universe_story_scene_url(universe_slug: @universe.slug, story_id: @story)
 
     assert_response :success
+    assert_select "select[name='scene[status]']"
+    assert_select "select[name='scene[scene_status_label_id]'] option[value='']", text: "No custom label"
+    assert_select "select[name='scene[scene_status_label_id]'] option[value=?]",
+      scene_status_labels(:label_one).id, text: "Needs polish"
+    assert_select "input[type=checkbox][name='scene[archived]']", count: 1
+    assert_select "a[href=?]", universe_story_scene_status_labels_path(story_id: @story),
+      text: "Manage status labels"
     assert_select "select[name='scene[section_id]'] option[value='']", text: "Ungrouped"
     assert_select "select[name='scene[section_id]'] option[value=?]", sections(:section_one).id,
       text: "Section one"
@@ -1028,20 +1110,33 @@ class ScenesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "updates and clears scene tag assignments without changing narrative position" do
-    original_position = @scene.position
+    scene = @story.scenes.create!(name: "Tag clear probe", position: 3,
+      section: @scene.section, scene_tags: [ scene_tags(:scene_tag_one) ])
+    original_position = scene.position
 
-    patch universe_story_scene_url(universe_slug: @universe.slug, story_id: @story, id: @scene),
-      params: { scene: { scene_tag_ids: [ scene_tags(:scene_tag_two).id ] } }
+    patch universe_story_scene_url(universe_slug: @universe.slug, story_id: @story, id: scene),
+      params: { scene: { scene_tag_ids: [ scene_tags(:scene_tag_one).id ] } }
 
-    assert_redirected_to universe_story_scene_url(universe_slug: @universe.slug, story_id: @story, id: @scene)
-    assert_equal [ scene_tags(:scene_tag_two).id ], @scene.reload.scene_tag_ids
-    assert_equal original_position, @scene.position
+    assert_redirected_to universe_story_scene_url(universe_slug: @universe.slug, story_id: @story, id: scene)
+    assert_equal [ scene_tags(:scene_tag_one).id ], scene.reload.scene_tag_ids
+    assert_equal original_position, scene.position
 
-    patch universe_story_scene_url(universe_slug: @universe.slug, story_id: @story, id: @scene),
+    patch universe_story_scene_url(universe_slug: @universe.slug, story_id: @story, id: scene),
       params: { scene: { scene_tag_ids: [] } }
 
-    assert_empty @scene.reload.scene_tag_ids
-    assert_equal original_position, @scene.position
+    assert_empty scene.reload.scene_tag_ids
+    assert_equal original_position, scene.position
+  end
+
+  test "saving the scene form preserves a non-taggable tag the scene already carries" do
+    @scene.update!(scene_tags: [ scene_tags(:scene_tag_one), scene_tags(:scene_tag_two) ])
+
+    patch universe_story_scene_url(universe_slug: @universe.slug, story_id: @story, id: @scene),
+      params: { scene: { scene_tag_ids: [ scene_tags(:scene_tag_one).id ] } }
+
+    assert_redirected_to universe_story_scene_url(universe_slug: @universe.slug, story_id: @story, id: @scene)
+    assert_equal [ scene_tags(:scene_tag_one).id, scene_tags(:scene_tag_two).id ].sort,
+      @scene.reload.scene_tag_ids.sort
   end
 
   test "rejects a scene tag from another story without changing the scene" do

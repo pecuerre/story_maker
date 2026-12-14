@@ -33,6 +33,14 @@ The data dump keeps the application's own columns, foreign-key ids, and soft-del
 does not translate references to slugs: a restore has to remap ids, and a second reference language
 would make the backup disagree with the database it copies.
 
+The archive's database reads — tables, join rows, and content projection — share one read
+transaction, so SQLite in WAL mode serves them from the snapshot taken at the first query and a
+concurrent commit cannot make the archive describe two different moments. Join rows are also filtered
+to the ids of the records actually dumped, so even a row written between two reads cannot leave an
+orphan join. Stored photo bytes are still read from Active Storage inside that snapshot; an object
+whose bytes disappear from storage while the archive is built is reported as missing rather than
+silently dropped.
+
 ## Who may download it
 
 | Purpose | Canonical URL |
@@ -65,8 +73,9 @@ The dump covers the core records:
   scene tags);
 - Characters; Factions and faction relationships; Locations, Routes,
   Items, and Ownerships; Relations; Events;
-- Sections, Plots, Story and Scene tropes, Scenes, Scene Elements, Dialogue turns, and every Scene
-  presence and Event link;
+- Scene custom status labels, Sections, Plots, Story and Scene tropes, Scenes (including
+  `archived` and `scene_status_label_id`), Scene Elements, Dialogue turns, and every Scene presence
+  and Event link;
 - discussions and their messages;
 - photos and their file metadata.
 
@@ -93,7 +102,9 @@ pass `StoryInterchange::Validator`; `data/` is the copy that must not be lossy.
 
 The projection also flattens what the layout cannot express: a Section hierarchy becomes one chapter
 per Section, a Scene's prose becomes one block per Element in reading order, and tags, routes, tropes,
-events, relations, ownerships, and discussions stay only in the data dump. Photo files stay in
+events, relations, ownerships, and discussions stay only in the data dump. A Scene's fixed status,
+custom status label, and archive flag are projected in its frontmatter as readable facts, though the
+interchange importer does not read them back. Photo files stay in
 `photos/`.
 
 ## What is deferred
@@ -122,6 +133,7 @@ older archive is treated. Nothing in this slice restores anything.
 - `app/services/universe_backup/archive.rb` — the `.tar.gz` writer and the manifest and README
 - `app/services/universe_backup/data_dump.rb` — the table and join dump, and the photo files
 - `app/services/universe_backup/content_projection.rb` — the Markdown projection
+- `app/services/universe_backup/snapshot.rb` — the shared read transaction around one archive
 - `app/controllers/universe_backups_controller.rb`, `app/views/universe_backups/`
 - `test/services/universe_backup/archive_test.rb`,
   `test/controllers/universe_backups_controller_test.rb`

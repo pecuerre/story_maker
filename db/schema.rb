@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_120100) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -656,6 +656,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
     t.index ["scene_id"], name: "index_scene_locations_on_scene_id"
   end
 
+  create_table "scene_status_labels", force: :cascade do |t|
+    t.integer "story_id", null: false
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.datetime "deleted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["deleted_at"], name: "index_scene_status_labels_on_deleted_at"
+    t.index ["story_id", "name"], name: "index_scene_status_labels_on_live_story_and_name", unique: true, where: "deleted_at IS NULL"
+    t.index ["story_id", "slug"], name: "index_scene_status_labels_on_live_story_and_slug", unique: true, where: "deleted_at IS NULL"
+    t.index ["story_id"], name: "index_scene_status_labels_on_story_id"
+  end
+
   create_table "scene_tags", force: :cascade do |t|
     t.integer "story_id", null: false
     t.string "name"
@@ -700,9 +713,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
     t.integer "pov_character_id"
     t.string "status", default: "draft", null: false
     t.text "drafting_contract"
+    t.boolean "archived", default: false, null: false
+    t.integer "scene_status_label_id"
     t.index ["photo_id"], name: "index_scenes_on_photo_id"
     t.index ["pov_character_id"], name: "index_scenes_on_pov_character_id"
+    t.index ["scene_status_label_id"], name: "index_scenes_on_scene_status_label_id"
     t.index ["section_id"], name: "index_scenes_on_section_id"
+    t.index ["story_id", "archived"], name: "index_scenes_on_story_id_and_archived"
     t.index ["story_id", "position"], name: "index_scenes_on_story_id_and_position"
     t.index ["story_id", "section_id"], name: "index_scenes_on_story_id_and_section_id"
     t.index ["story_id", "status"], name: "index_scenes_on_story_id_and_status"
@@ -956,12 +973,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
   add_foreign_key "scene_items", "scenes"
   add_foreign_key "scene_locations", "locations"
   add_foreign_key "scene_locations", "scenes"
+  add_foreign_key "scene_status_labels", "stories"
   add_foreign_key "scene_tags", "photos", on_delete: :nullify
   add_foreign_key "scene_tags", "scene_tags", column: "parent_id"
   add_foreign_key "scene_tags", "stories"
   add_foreign_key "scene_tropes", "scenes"
   add_foreign_key "scenes", "characters", column: "pov_character_id"
   add_foreign_key "scenes", "photos", on_delete: :nullify
+  add_foreign_key "scenes", "scene_status_labels"
   add_foreign_key "scenes", "sections"
   add_foreign_key "scenes", "stories"
   add_foreign_key "scenes_scene_tags", "scene_tags"

@@ -54,6 +54,28 @@ module HasManyTags
         class_name: tag_name.to_s.camelize,
         join_table: "#{table_name}_#{tag_name.to_s.pluralize}"
       )
+
+      # A form offers only `taggable` tags, so a grouping tag the record already
+      # carries is absent from the submitted id list. Preserve those existing
+      # assignments server-side instead of letting the collection writer replace
+      # the whole association. This is the one merge for every content model's
+      # `*_tag_ids=` writer, including the draft applier's later reassignment.
+      original_writer = :"#{tag_name}_ids="
+      unpreserved_writer = :"assign_#{tag_name}_ids_unpreserved"
+      alias_method unpreserved_writer, original_writer
+      private unpreserved_writer
+
+      define_method(original_writer) do |ids|
+        submitted_ids = Array(ids).filter_map { |id| id.respond_to?(:id) ? id.id : id }
+          .compact_blank.map(&:to_s)
+        preserved_ids = if persisted?
+          public_send(association).reject(&:taggable?).map { |tag| tag.id.to_s }
+        else
+          []
+        end
+
+        send(unpreserved_writer, (submitted_ids + preserved_ids).uniq)
+      end
     end
 
     # Declares the inverse side on a "tag" model, e.g.

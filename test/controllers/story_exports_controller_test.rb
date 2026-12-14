@@ -234,6 +234,21 @@ class StoryExportsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".manuscript-scene-title", text: "Scene three", count: 0
   end
 
+  test "the manuscript excludes archived scenes at every scope and final-only choice" do
+    scenes(:scene_one).update!(archived: true)
+
+    get manuscript_url
+
+    assert_response :success
+    assert_select ".manuscript-scene-title", text: "Scene one", count: 0
+    assert_select ".manuscript-scene-title", text: "Scene two"
+    assert_select ".manuscript-scene-title", text: "Scene three"
+
+    get manuscript_url(final_only: true)
+    assert_select ".manuscript-scene-title", text: "Scene one", count: 0
+    assert_select ".manuscript-empty"
+  end
+
   test "the manuscript includes every status unless final-only is chosen" do
     get manuscript_url
 

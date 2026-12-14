@@ -1,0 +1,51 @@
+<% content_for :title, @scene_status_label.name %>
+<% editable = can_write_universe? %>
+
+<div
+  <% if editable %>data-controller="modal-form"<% end %>
+  data-modal-form-model-param-value="scene_status_label"
+  data-modal-form-response-value="json">
+  <%= render "shared/record_details",
+    record: @scene_status_label,
+    eyebrow: t("shared.eyebrow.story", story: @story.name),
+    label: t("scene_status_labels.singular"),
+    description: t("scene_status_labels.description", story: @story.name),
+    facts: [
+      detail_fact(t("scene_status_labels.show.facts.story"), link_to(@story.name, universe_story_path(id: @story)))
+    ],
+    back_url: universe_story_scene_status_labels_path(story_id: @story),
+    back_label: t("scene_status_labels.show.back_label"),
+    editor: (record_edit_control(@scene_status_label,
+      path: universe_story_scene_status_label_path(story_id: @story, id: @scene_status_label),
+      values: scene_status_label_fields_json(@scene_status_label)) if editable),
+    actions: discussion_control(@scene_status_label) %>
+
+  <%= render "shared/detail_section",
+    title: t("scene_status_labels.show.scenes.title", name: @scene_status_label.name),
+    count: @scenes.size,
+    count_label: "scene",
+    icon: "film",
+    empty_title: t("scene_status_labels.show.scenes.empty_title"),
+    empty_description: t("scene_status_labels.show.scenes.empty_description") do %>
+    <div class="list-group list-group-flush">
+      <% @scenes.each do |scene| %>
+        <div class="list-group-item entity-row d-flex align-items-center gap-3">
+          <span class="badge rounded-pill text-bg-light border"
+            aria-label="<%= t("shared.scene_position_aria", position: scene.position + 1, total: @scene_total) %>">
+            <%= scene.position + 1 %>
+          </span>
+          <div class="entity-copy flex-grow-1">
+            <span class="entity-title"><%= link_to scene.name,
+              universe_story_scene_path(story_id: @story, id: scene), class: "text-break" %></span>
+            <% if scene.section %>
+              <div class="entity-description"><%= @section_paths.label_for(scene.section) %></div>
+            <% end %>
+            <% if scene.description.present? %><div class="entity-description"><%= scene.description %></div><% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= render "scene_status_labels/editor_modal" if editable %>
+</div>

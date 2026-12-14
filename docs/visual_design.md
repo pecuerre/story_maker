@@ -605,17 +605,17 @@ The painted shape:
   narrative-position pill, with its reason badges (**Linked**, **Speaks in N element(s)**,
   **Depicted**) listed and never collapsed.
 - The **Find scenes** filter surface (`scenes/_filter`) is a full-width `search` field, a **Section**
-  select, a **Scene Tag** select, a **Status** select, two `date` fields labelled **In-world from**
-  and **In-world to**, a **Filter scenes** submit, and a **Clear filters** link that appears only
-  while a filter is in effect. The fields fold into one column below `sm` with the two date fields
+  select, a **Scene Tag** select, a **Status** select, a **Custom status label** select, an **Archive**
+  select, two `date` fields labelled **In-world from** and **In-world to**, a **Filter scenes**
+  submit, and a **Clear filters** link that appears only while a filter is in effect. The fields fold into one column below `sm` with the two date fields
   side by side. One
   sentence states the two rules an author needs: filtering does not change the narrative order, and a
   Scene without an in-world time is not in a date range. Every access level sees it, because
   filtering is reading. While a filter is active the surface adds `Showing N scenes of M scenes.`
   followed by the active filters as neutral badges.
-- The Scene editor keeps the title, short description, status, and Section in view and folds every
-  other optional field into a `.form-disclosure` native `<details>`: a hairline, a bold summary, and
-  a group that expands in place rather than navigating. Tags, plots, and Events share one searchable
+- The Scene editor keeps the title, short description, status, custom status label, archive checkbox,
+  and Section in view and folds every other optional field into a `.form-disclosure` native
+  `<details>`: a hairline, a bold summary, and a group that expands in place rather than navigating. Tags, plots, and Events share one searchable
   picker rather than mixing a native multiple list with a richer control.
 - A recognized Character name in Element prose is a `.mention` link with a solid hairline underline.
   A name the Scene does not record as present adds `.mention--suggested` and a dashed underline; the

@@ -54,6 +54,17 @@ class ManuscriptTest < ActiveSupport::TestCase
     assert_not manuscript.empty?
   end
 
+  test "an archived scene is withheld from the manuscript at every choice" do
+    scenes(:scene_one).update!(archived: true)
+
+    manuscript = Manuscript.for(@story)
+    assert_empty manuscript.sections.first.scenes
+    assert_not_includes manuscript.ungrouped_scenes, scenes(:scene_one)
+
+    final_only = Manuscript.for(@story, final_only: true)
+    assert_not_includes final_only.sections.first.scenes, scenes(:scene_one)
+  end
+
   test "a final-only manuscript with no final scenes is empty" do
     story = @universe.stories.create!(name: "All drafts")
     story.scenes.create!(name: "Draft one", status: "draft")

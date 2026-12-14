@@ -12,10 +12,20 @@
   </div>
   <div class="col-md-4">
     <div class="page-eyebrow"><%= t("scenes.show.facts.status") %></div>
-    <p class="mb-0">
+    <p class="mb-0 d-flex flex-wrap gap-1">
       <span class="badge rounded-pill text-bg-light border"><%= scene_status_label(scene.status) %></span>
+      <% if scene.scene_status_label %>
+        <span class="badge rounded-pill text-bg-light border"><%= scene.scene_status_label.name %></span>
+      <% end %>
+      <% if scene.archived? %>
+        <span class="badge rounded-pill text-bg-light border">
+          <i class="bi bi-archive" aria-hidden="true"></i>
+          <%= scene_archived_label %>
+        </span>
+      <% end %>
     </p>
     <div class="form-text"><%= t("scenes.show.facts.status_hint") %></div>
+    <div class="form-text"><%= scene.archived? ? t("scenes.show.facts.archived_hint") : t("scenes.show.facts.active_hint") %></div>
   </div>
   <%# The short description is deliberately not shown on Scene Details: it stays
       on the record and in the Scene editor, and the Scenes list still uses it. %>

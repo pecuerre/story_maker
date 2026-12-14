@@ -32,6 +32,7 @@ class Ability
     SectionTag
     Scene
     Plot
+    SceneStatusLabel
     SceneTag
     SceneElement
     SceneDialogueTurn

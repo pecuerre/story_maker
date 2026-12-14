@@ -21,6 +21,7 @@
   section: Section.the-fellowship-of-the-ring
   pov_character: Character.gandalf_the_grey
   plots: [ Plot.the-rings-journey ]
+  scene_status_label: SceneStatusLabel.read-aloud
   status: revised
   position: 1
 
@@ -38,6 +39,7 @@
 - story: Story.the-lord-of-the-rings
   name: A Long Walk in the Dark
   slug: a-long-walk-in-the-dark
+  archived: true
   position: 3
 
 - story: Story.the-lord-of-the-rings
@@ -48,5 +50,6 @@
   pov_character: Character.aragorn
   scene_tags: [ SceneTag.loss, SceneTag.homecoming ]
   plots: [ Plot.the-rings-journey, Plot.the-fellowship ]
+  scene_status_label: SceneStatusLabel.needs-lore-pass
   status: final
   position: 4

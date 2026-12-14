@@ -19,6 +19,7 @@ class ScenesController < ApplicationController
   # `create` and `update` re-render the same editor, so they need the same
   # descriptors as `new` and `edit`.
   before_action :set_section_paths, only: %i[ index show new edit create update group ]
+  before_action :set_scene_status_labels, only: %i[ index new edit create update ]
   before_action :set_character_options, only: %i[ new edit create update ]
   before_action :set_scene_tag_data, only: %i[ index show new edit create update ]
   before_action :set_plot_options, only: %i[ show new edit create update ]
@@ -39,7 +40,8 @@ class ScenesController < ApplicationController
   # renumbers a scene, and the totals and sequence boundaries below still come
   # from the whole sequence.
   def index
-    @list_filter = SceneFilter.new(@filter_query, section_ids: @section_paths.ids, scene_tags: @scene_tags)
+    @list_filter = SceneFilter.new(@filter_query, section_ids: @section_paths.ids,
+      scene_tags: @scene_tags, scene_status_labels: @scene_status_labels)
     # A GET form submits every field, so the ones the author left alone arrive
     # blank. Redirecting once to the canonical query keeps the address bar, a
     # bookmark, and a shared link limited to the filters really in effect.
@@ -244,6 +246,12 @@ class ScenesController < ApplicationController
     @scene_tag_paths = SceneTagPaths.build(@scene_tags)
   end
 
+  # The Story's custom status labels, already loaded for the filter and the
+  # editor so validation costs no extra query.
+  def set_scene_status_labels
+    @scene_status_labels = @story.scene_status_labels.order(:name, :id).to_a
+  end
+
   def set_plot_options
     @plot_options = @story.plots.order(:name, :id).to_a
   end
@@ -297,8 +305,9 @@ class ScenesController < ApplicationController
   end
 
   def scene_params
-    params.expect(scene: [ *photo_params, :name, :description, :drafting_contract, :status, :section_id, :datetime,
-      :pov_character_id, :create_event, { scene_tag_ids: [], plot_ids: [], event_ids: [] } ])
+    params.expect(scene: [ *photo_params, :name, :description, :drafting_contract, :status, :archived,
+      :scene_status_label_id, :section_id, :datetime, :pov_character_id, :create_event,
+      { scene_tag_ids: [], plot_ids: [], event_ids: [] } ])
   end
 
   def move_direction

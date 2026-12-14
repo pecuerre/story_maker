@@ -16,6 +16,8 @@
 #   `section_id`    a Section of this story, or `UNGROUPED` for scenes with none
 #   `scene_tag_id`  a Scene Tag of this story: the author's label for a scene
 #   `status`        one of the fixed Scene statuses
+#   `scene_status_label_id`  one of this story's custom status labels
+#   `archived`      `true` for archived scenes only, `false` for active ones only
 #   `from`, `to`    inclusive in-world days, applied to the scene's own datetime
 #
 # A value that cannot be used — an id from another story, an unreadable date — is
@@ -25,20 +27,22 @@ class SceneFilter < ListFilter
   # Section ids are integers, so this value cannot collide with one and keeps
   # "ungrouped" distinct from "no section filter".
   UNGROUPED = "ungrouped"
-  PARAMS = %i[ q section_id scene_tag_id status from to ].freeze
+  ARCHIVE_VALUES = %w[ true false ].freeze
+  PARAMS = %i[ q section_id scene_tag_id status scene_status_label_id archived from to ].freeze
 
-  attr_reader :section_id, :from_date, :to_date, :scene_tag, :status
+  attr_reader :section_id, :from_date, :to_date, :scene_tag, :status, :scene_status_label, :archived
 
-  # `section_ids` and `scene_tags` are the story-scoped lists the index already
-  # loaded, so a filter value is validated against them without another query and
-  # a foreign id can never reach the query.
+  # `section_ids`, `scene_tags`, and `scene_status_labels` are the story-scoped
+  # lists the index already loaded, so a filter value is validated against them
+  # without another query and a foreign id can never reach the query.
   #
   # `section_id` is the Section the list narrowed to, or nil when it did not
   # narrow to one; the ungrouped group is reported by `ungrouped?` because it has
   # no Section.
-  def initialize(params, section_ids:, scene_tags:)
+  def initialize(params, section_ids:, scene_tags:, scene_status_labels: [])
     @section_ids = section_ids
     @scene_tags = scene_tags
+    @scene_status_labels = scene_status_labels
     super(params)
   end
 
@@ -54,10 +58,24 @@ class SceneFilter < ListFilter
 
   # The story's scenes, still in narrative order, narrowed by the active filters.
   # The order is the last thing applied, and it is the only order.
+  # The custom label's id, used by the query string and the selected option.
+  def scene_status_label_id
+    scene_status_label&.id
+  end
+
+  # Whether the list is narrowed to archived or active scenes, or nil for both.
+  def archived?
+    return if archived.nil?
+
+    archived == "true"
+  end
+
   def apply(relation)
     relation = narrowed_by_tag(relation, scene_tag)
     relation = narrowed_by_text(relation, table: "scenes", columns: %w[ name description ])
     relation = relation.where(status: status) if status
+    relation = relation.where(scene_status_label_id: scene_status_label.id) if scene_status_label
+    relation = relation.where(archived: archived?) unless archived.nil?
     relation = narrowed_by_group(relation)
     relation = narrowed_by_day_range(relation, :datetime, from: from_date, to: to_date)
     relation.reorder(:position, :id)
@@ -71,6 +89,8 @@ class SceneFilter < ListFilter
     query[:section_id] = group_value if group_value.present?
     query[:scene_tag_id] = scene_tag.id.to_s if scene_tag
     query[:status] = status if status
+    query[:scene_status_label_id] = scene_status_label.id.to_s if scene_status_label
+    query[:archived] = archived if archived
     query[:from] = from_date.iso8601 if from_date
     query[:to] = to_date.iso8601 if to_date
     query
@@ -84,6 +104,9 @@ class SceneFilter < ListFilter
       @scene_tag = resolve_in_list(@params[:scene_tag_id], @scene_tags,
         "scenes.filter.discarded.scene_tag", identifier: :id)
       @status = resolve_status(@params[:status])
+      @scene_status_label = resolve_in_list(@params[:scene_status_label_id], @scene_status_labels,
+        "scenes.filter.discarded.scene_status_label", identifier: :id)
+      @archived = resolve_archived(@params[:archived])
       @from_date = resolve_day(@params[:from],
         label_key: "scenes.filter.bound.start",
         discard_key: "scenes.filter.discarded.date")
@@ -101,6 +124,15 @@ class SceneFilter < ListFilter
       return raw if Scene::STATUSES.include?(raw)
 
       discard("scenes.filter.discarded.status")
+      nil
+    end
+
+    def resolve_archived(value)
+      raw = value.to_s.strip
+      return if raw.blank?
+      return raw if ARCHIVE_VALUES.include?(raw)
+
+      discard("scenes.filter.discarded.archived")
       nil
     end
 

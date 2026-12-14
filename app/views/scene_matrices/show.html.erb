@@ -47,6 +47,9 @@
                   </span>
                   <%= link_to scene.name, universe_story_scene_path(story_id: @story, id: scene),
                     class: "scene-matrix-scene-link" %>
+                  <% if scene.archived? %>
+                    <span class="badge rounded-pill text-bg-light border"><%= scene_archived_label %></span>
+                  <% end %>
                 </th>
 
                 <td>

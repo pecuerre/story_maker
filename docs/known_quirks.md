@@ -26,14 +26,14 @@ separate the kinds, and the label says how far the finding is from being a reach
 
 **A number is a position in this list, not an identity.** Findings leave when they are fixed and the
 list is renumbered from 1, so a number is reused: `3` today is not the finding `3` was yesterday, and
-the list was last renumbered on 2026-11-17. **Never cite one from another document** — reference a finding
+the list was last renumbered on 2026-12-15. **Never cite one from another document** — reference a finding
 by its name, and cite the change that closed one through [`../CHANGELOG.md`](../CHANGELOG.md) or
 [delivery_history.md](delivery_history.md). Entries in those two historical files keep the number a
 finding had at the time and are not rewritten.
 
 The findings were first gathered by an audit on 2026-09-24 against commit `8fcf4d4`, with the
 DataFactor follow-ups checked against the tree on 2026-09-25; the list has been renumbered since
-without being re-gathered, most recently on 2026-11-17. Entries are not re-verified by being written
+without being re-gathered, most recently on 2026-12-15. Entries are not re-verified by being written
 down, so **re-read a finding against the code before acting on it** — see
 [Audit baseline and evidence](#audit-baseline-and-evidence) for what that pass actually ran. The entries added on 2026-11-12 state their own evidence; that
 review sampled important paths and did not prove the absence of other issues. The entries added on
@@ -63,15 +63,7 @@ each names the file and line it was verified against.
    would close this. The rest of the framework route surface — which families are inert and which are
    load-bearing — is in [architecture.md](architecture.md#routing--url-generation-the-sharp-edges).
 
-3. **Medium — a backup can combine rows from different moments.** `UniverseBackup::Archive` and
-   `DataDump` read the tables, joins, projection, and photo bytes separately without a snapshot around
-   the archive. A deterministic 2026-11-12 test inserted a tagged Character after the Character rows
-   were read and before the join rows were read: the archive contained its tag join but not the
-   Character. Concurrent edits can thus produce an internally inconsistent backup even though each
-   individual query succeeds; database snapshotting and the independent photo-file lifecycle both
-   need consideration.
-
-4. **Medium — editing an Event from a filtered Events list silently clears its temporal
+3. **Medium — editing an Event from a filtered Events list silently clears its temporal
    references.** `EventsController#index` feeds the modal's three temporal selects from the
    *narrowed* list (`@events_for_select = @events`, `app/controllers/events_controller.rb:38`). When
    a row's stored `before_event`/`after_event`/`simultaneous_event` is outside the filter, the select
@@ -80,16 +72,7 @@ each names the file and line it was verified against.
    the author. The comment's rationale ("cannot be offered an event their filter excluded") is right
    for *new* choices and wrong for the stored one.
 
-5. **Medium — saving any modal editor drops a grouping tag the record already carries.** The
-   Character, Faction, Item, Event, Location, Section, and Scene editors offer only `taggable` tags
-   (`@assignable_*_tags = … .select(&:taggable)`, `where(taggable: true)`), while
-   [data_model.md](data_model.md#tag-tables-_tags--all-identical-shape) promises a non-taggable tag
-   "stays … on records that already carry it". The multi-select cannot hold the carried grouping tag,
-   the form submits the remaining ids, and the `*_tag_ids=` writer replaces the association. Turning
-   a tag's `taggable` off and then editing any record that carries it therefore removes the tag. No
-   server-side merge preserves non-assignable tags.
-
-6. **Medium — seven tag controllers commit a non-JSON mutation before refusing it.**
+4. **Medium — seven tag controllers commit a non-JSON mutation before refusing it.**
    `CharacterTagsController`, `EventTagsController`, `ItemTagsController`, `LocationTagsController`,
    `OwnershipTagsController`, `RelationTagsController`, and `SectionTagsController` do not include
    `RequiresJsonMutationFormat`; their `create`/`update` save inside `respond_to` with only
@@ -100,7 +83,7 @@ each names the file and line it was verified against.
    states that *all* `*_tags` controllers refuse before writing, so the documented contract is wider
    than the code.
 
-7. **Medium — delete confirmations describe a hard delete that does not happen.** The Character,
+5. **Medium — delete confirmations describe a hard delete that does not happen.** The Character,
    Location, Item, and Scene Element confirmations (`config/locales/en.yml`, e.g. lines 2065, 2365,
    2523, 2903, and their Spanish twins) say content and "tag assignments … will be permanently
    removed". The action is `soft_delete`, which keeps the row and deliberately retains every HABTM
@@ -109,7 +92,7 @@ each names the file and line it was verified against.
    (`Location soft_deletes :routes_from, :routes_to`). ADR 0007 owns the wording, so a correction is
    an ADR-level copy decision rather than a silent edit.
 
-8. **Medium — a soft-deleted record cannot be restored by anyone but a console user, and a restore
+6. **Medium — a soft-deleted record cannot be restored by anyone but a console user, and a restore
    is incomplete.** There is no restore route, controller, task, or trash view anywhere in `app/`,
    `config/routes.rb`, or `lib/tasks/`; `restore` is called only by `OrderedSequence`. Even from a
    console, `SoftDeletable#restore` restores the one row while `#soft_delete` cascades through
@@ -119,7 +102,7 @@ each names the file and line it was verified against.
    Scenes' `section_id`. Deleting a parent Character, Location, Item, or Section also hides its whole
    descendant subtree. The docs' "the data survives and can be restored" is true of the rows only.
 
-9. **Footgun — a universe admin who is not the owner can make the owner's universe disappear, with
+7. **Footgun — a universe admin who is not the owner can make the owner's universe disappear, with
    no way back in the interface.** `DELETE /u/:universe_slug` (`UniversesController#destroy`) is
    still routed and asks for `admin`, not `owner`. It soft-deletes the universe and its whole
    content; no menu offers it any more, but a hand-built request works. The owner then has no UI to
@@ -128,14 +111,14 @@ each names the file and line it was verified against.
    [universe_deletion.md](features/universe_deletion.md#who-may-do-it) says an administrator "cannot
    erase the creator's work", which is true of the purge only.
 
-10. **Medium — `bin/dev` cannot start without a Meilisearch binary, although search is documented as
+8. **Medium — `bin/dev` cannot start without a Meilisearch binary, although search is documented as
     optional.** `Procfile.dev` runs the bare `meilisearch` command and `bin/dev` is
     `foreman start`; foreman stops every process when one exits, so a workstation without the binary
     loses `web` and `css` too. [development.md](development.md#prerequisites--running) says
     "Meilisearch, only if you want search to return anything. Everything else works without it."
     `bin/rails server` plus `bun run watch:css` is the current workaround.
 
-11. **Footgun — the bearer-token API has no way to issue a token, and every request it serves costs
+9. **Footgun — the bearer-token API has no way to issue a token, and every request it serves costs
     a bcrypt comparison and a database write.** `resources :api_tokens, only: %i[ index destroy ]`,
     no rake task, and no seed create an `ApiToken`; the model's `token` accessor is never generated in
     `app/`, so the whole `/api/u/:universe_slug/...` surface is reachable only after a console insert.
@@ -145,7 +128,7 @@ each names the file and line it was verified against.
     `Api::BaseController` also disables `allow_browser` by overriding the framework's private
     instance method of the same name, which depends on Rails' internal implementation of the macro.
 
-12. **Footgun — `HasSlug`'s class-level `method_missing` turns any unknown class method into an
+10. **Footgun — `HasSlug`'s class-level `method_missing` turns any unknown class method into an
     unscoped database lookup.** `app/models/concerns/has_slug.rb:7` answers every missing class method
     with `find_by(slug: slugify(method)) || super`, ignoring its arguments, before Active Record's own
     dynamic finders. A typo such as `Character.find_by_nmae("x")` issues a slug query and can return a
@@ -154,16 +137,15 @@ each names the file and line it was verified against.
     `respond_to_missing?`. It exists for `db/data` symbolic references and tests; any application call
     site would cross the universe boundary.
 
-13. **Footgun — every story-interchange re-import leaves a full hidden copy of the replaced
+11. **Footgun — every story-interchange re-import leaves a full hidden copy of the replaced
     universe.** `StoryInterchange::Import` soft-deletes the live universe and creates a fresh one with
     the same slug ([story_interchange.md](features/story_interchange.md#one-universe-replaced)). The old
     universe and all its content stay in every table, and nothing purges them; a source imported
     repeatedly grows the database by one universe per run, and the hidden rows still count against
     `with_deleted` reads such as the backup dump.
 
-14. **Medium — living documents contradict the code in several verified places.** Each one is a
+12. **Medium — living documents contradict the code in several verified places.** Each one is a
     confident wrong fact of the kind the documentation rules call worse than a missing one:
-    - `data_model.md` names schema version `2026_11_02_120000`; `db/schema.rb` is `2026_11_10_120000`.
     - `data_model.md` and `development.md` (new-model checklist) say Drafts and DraftChanges have no
       manifest and "are not expressible"; `Development::UniverseDataRegistry` registers both and
       `db/data/lotr/drafts.yml` exists, as `development.md` itself says elsewhere.

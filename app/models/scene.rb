@@ -67,13 +67,17 @@ class Scene < ApplicationRecord
   # places the Scene inside that Section's ancestor path; it is not a second
   # stored membership, and it never changes the narrative position.
   belongs_to :section, optional: true
+  # An optional Story-scoped custom status label beside the fixed writing status.
+  belongs_to :scene_status_label, optional: true
   # The one character whose perspective presents this scene, separate from who
   # takes part in it and from its linked events. Same universe as the story only.
   belongs_to :pov_character, class_name: "Character", optional: true
 
   validates :name, presence: true
   validates :status, presence: true, inclusion: { in: STATUSES }
+  validates :archived, inclusion: { in: [ true, false ] }
   validate :optional_references_exist
+  validate :scene_status_label_belongs_to_story
   validate :pov_character_belongs_to_scene_universe
   validate :section_belongs_to_story
   validate :datetime_is_a_valid_point
@@ -93,9 +97,14 @@ class Scene < ApplicationRecord
   # the HasManyTags validation; duplicate ids are rejected before the database
   # uniqueness index can turn them into a driver error.
   def scene_tag_ids=(ids)
-    requested_ids = Array(ids).filter_map { |id| id.respond_to?(:id) ? id.id : id }
+    submitted_ids = Array(ids).filter_map { |id| id.respond_to?(:id) ? id.id : id }
       .compact_blank.map(&:to_s)
-    normalized_ids = requested_ids.uniq
+    # A form offers only taggable tags, so a grouping tag the Scene already
+    # carries is absent from the submitted list. Preserve it server-side rather
+    # than letting the collection writer replace the whole assignment.
+    preserved_ids = persisted? ? scene_tags.reject(&:taggable?).map { |tag| tag.id.to_s } : []
+    requested_ids = (submitted_ids + (preserved_ids - submitted_ids)).uniq
+    normalized_ids = submitted_ids.uniq
     existing_ids = SceneTag.where(id: requested_ids).pluck(:id).map(&:to_s)
     scope_story_id = story_id || story&.id
     scoped_ids = if scope_story_id.present?
@@ -110,7 +119,7 @@ class Scene < ApplicationRecord
     @scene_tag_assignment_errors = []
     @scene_tag_assignment_errors << I18n.t("scenes.errors.must_exist") if (requested_ids - existing_ids).any?
     @scene_tag_assignment_errors << I18n.t("scenes.errors.must_belong_to_story") if (existing_ids - scoped_ids).any?
-    @scene_tag_assignment_errors << I18n.t("scenes.errors.must_be_unique") if normalized_ids.length != requested_ids.length
+    @scene_tag_assignment_errors << I18n.t("scenes.errors.must_be_unique") if normalized_ids.length != submitted_ids.length
 
     self.scene_tags = SceneTag.where(id: scoped_ids).to_a
   end
@@ -264,6 +273,16 @@ class Scene < ApplicationRecord
     def optional_references_exist
       errors.add(:section, I18n.t("scenes.errors.must_exist")) if section_id.present? && section.nil?
       errors.add(:pov_character, I18n.t("scenes.errors.must_exist")) if pov_character_id.present? && pov_character.nil?
+      if scene_status_label_id.present? && SceneStatusLabel.with_deleted.where(id: scene_status_label_id).none?
+        errors.add(:scene_status_label, I18n.t("scenes.errors.must_exist"))
+      end
+    end
+
+    def scene_status_label_belongs_to_story
+      return if scene_status_label.nil? || story.nil?
+      return if scene_status_label.story_id == story_id
+
+      errors.add(:scene_status_label, I18n.t("scenes.errors.label_must_belong_to_story"))
     end
 
     def pov_character_belongs_to_scene_universe

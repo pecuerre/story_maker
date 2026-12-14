@@ -57,6 +57,7 @@ class UniverseBackup::ArchiveTest < ActiveSupport::TestCase
   test "the dump includes the records the interchange layout has no place for" do
     %w[
       data/character_tags.yml
+      data/scene_status_labels.yml
       data/routes.yml
       data/story_tropes.yml
       data/events.yml
@@ -67,6 +68,50 @@ class UniverseBackup::ArchiveTest < ActiveSupport::TestCase
     ].each do |path|
       assert @files.key?(path), "expected #{path}"
     end
+  end
+
+  test "the dump keeps a scene's archive flag and custom status label" do
+    label = scene_status_labels(:label_one)
+    scenes(:scene_one).update!(scene_status_label: label, archived: true)
+
+    files = read_archive(UniverseBackup::Archive.new(@universe, generated_at: @generated_at))
+    labels = YAML.safe_load(files.fetch("data/scene_status_labels.yml"))
+    scenes_rows = YAML.safe_load(files.fetch("data/scenes.yml"))
+    scene_row = scenes_rows.find { |row| row["id"] == scenes(:scene_one).id }
+
+    assert_includes labels.map { |row| row["name"] }, label.name
+    assert_equal true, scene_row["archived"]
+    assert_equal label.id, scene_row["scene_status_label_id"]
+
+    projection_path = files.keys.find do |path|
+      path.start_with?("content/") && path.end_with?("-scene-one.md")
+    end
+    projection = files.fetch(projection_path)
+    assert_includes projection, "archived: true"
+    assert_includes projection, "status_label: Needs polish"
+  end
+
+  test "a row inserted after the table read does not leave an orphan join row in the dump" do
+    fired = false
+    subscriber = ActiveSupport::Notifications.subscribe("sql.active_record") do |*args|
+      payload = args.last
+      next if fired || payload[:name] == "SCHEMA"
+      next unless payload[:sql].include?('FROM "characters"')
+
+      fired = true
+      Character.create!(universe: @universe, name: "Inserted mid-backup",
+        character_tag_ids: [ character_tags(:character_tag_one).id ])
+    end
+
+    files = read_archive(UniverseBackup::Archive.new(@universe, generated_at: @generated_at))
+    inserted = Character.find_by!(name: "Inserted mid-backup")
+    character_ids = YAML.safe_load(files.fetch("data/characters.yml")).map { |row| row["id"] }
+    join_rows = YAML.safe_load(files.fetch("data/characters_character_tags.yml"))
+
+    refute_includes character_ids, inserted.id
+    refute_includes join_rows.map { |row| row["character_id"] }, inserted.id
+  ensure
+    ActiveSupport::Notifications.unsubscribe(subscriber) if subscriber
   end
 
   test "the dump keeps a timestamp's sub-second digits" do

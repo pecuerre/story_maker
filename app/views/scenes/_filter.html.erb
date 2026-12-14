@@ -86,6 +86,26 @@
           </select>
         </div>
 
+        <div class="col-12 col-sm-6 col-lg">
+          <label class="form-label" for="scene_filter_scene_status_label_id"><%= t("scenes.filter.custom_status_label") %></label>
+          <select class="form-select" id="scene_filter_scene_status_label_id" name="scene_status_label_id">
+            <option value=""><%= t("scenes.filter.all_custom_statuses") %></option>
+            <% scene_status_labels.each do |label| %>
+              <option value="<%= label.id %>"<%= " selected" if filter.scene_status_label_id == label.id %>><%= label.name %></option>
+            <% end %>
+          </select>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg">
+          <label class="form-label" for="scene_filter_archived"><%= t("scenes.filter.archived_label") %></label>
+          <select class="form-select" id="scene_filter_archived" name="archived">
+            <option value=""><%= t("scenes.filter.all_archive_states") %></option>
+            <% SceneFilter::ARCHIVE_VALUES.each do |value| %>
+              <option value="<%= value %>"<%= " selected" if filter.archived == value %>><%= t("scenes.filter.archived_values.#{value == "true" ? "archived" : "active"}") %></option>
+            <% end %>
+          </select>
+        </div>
+
         <div class="col-6 col-sm-3 col-lg">
           <label class="form-label" for="scene_filter_from"><%= t("scenes.filter.from_label") %></label>
           <input type="date" class="form-control" id="scene_filter_from" name="from"

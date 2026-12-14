@@ -160,12 +160,14 @@ class Manuscript
       story.universe
     end
 
-    # Every Scene of the Story in narrative order, with everything the notes and
-    # the prose read preloaded. One fixed set of queries serves a Story of any
-    # length. A final-only document narrows the same relation, so its Scenes,
-    # Section tree, and mention index all agree about what is printed.
+    # Every live, unarchived Scene of the Story in narrative order, with
+    # everything the notes and the prose read preloaded. One fixed set of queries
+    # serves a Story of any length. A final-only document narrows the same
+    # relation, so its Scenes, Section tree, and mention index all agree about
+    # what is printed.
     def preloaded_scenes
       relation = story.scenes
+        .where(archived: false)
         .includes(
           :pov_character,
           { scene_characters: :character },

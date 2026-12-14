@@ -1,0 +1,79 @@
+<% content_for :title, t("scene_status_labels.title") %>
+<% editable = can_write_universe? %>
+<% pending_creates = editable ? draft_pending_creates_for(SceneStatusLabel, story: @story) : [] %>
+
+<div
+  <% if editable %>data-controller="modal-form"<% end %>
+  data-modal-form-model-param-value="scene_status_label"
+  data-modal-form-response-value="json"
+  data-modal-form-create-title-value="<%= t("scene_status_labels.new_title") %>">
+  <%= render "shared/page_header",
+    title: t("scene_status_labels.title"),
+    eyebrow: t("shared.eyebrow.story", story: @story.name),
+    description: t("scene_status_labels.description", story: @story.name),
+    count: @scene_status_labels.size,
+    count_label: "scene_status_label" do %>
+    <% if editable %>
+      <button type="button" class="btn btn-primary"
+        data-action="modal-form#open"
+        data-modal-form-url="<%= universe_story_scene_status_labels_path(story_id: @story) %>"
+        data-modal-form-method="post"
+        data-modal-form-title="<%= t("scene_status_labels.new_title") %>"
+        data-modal-form-values-value="{}">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+        <span><%= t("scene_status_labels.add") %></span>
+      </button>
+    <% end %>
+  <% end %>
+
+  <% if @scene_status_labels.any? || pending_creates.any? %>
+    <div class="content-surface entity-list">
+      <div class="list-group list-group-flush">
+        <% @scene_status_labels.each do |label| %>
+          <div class="list-group-item entity-row d-flex align-items-center gap-3">
+            <div class="entity-copy flex-grow-1">
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <%= record_title_link universe_story_scene_status_label_path(story_id: @story, id: label), record: label %>
+                <span class="badge rounded-pill text-bg-light border"
+                  aria-label="<%= count_with_label(@scene_counts.fetch(label.id, 0), "scene") %>">
+                  <%= count_with_label(@scene_counts.fetch(label.id, 0), "scene") %>
+                </span>
+                <%= render "shared/draft_pending_badge", record: label %>
+              </div>
+            </div>
+
+            <%= render "shared/row_actions",
+              record: label,
+              details_url: universe_story_scene_status_label_path(story_id: @story, id: label),
+              label: t("scene_status_labels.singular"),
+              confirm_text: t("scene_status_labels.delete_confirm", name: label.name),
+              edit_url: universe_story_scene_status_label_path(story_id: @story, id: label),
+              delete_url: universe_story_scene_status_label_path(story_id: @story, id: label),
+              delete_via: :json,
+              values: scene_status_label_fields_json(label) %>
+          </div>
+        <% end %>
+
+        <%= render partial: "shared/draft_pending_rows", collection: pending_creates, as: :record %>
+      </div>
+    </div>
+  <% else %>
+    <%= render "shared/empty_state",
+      title: t("scene_status_labels.empty_title"),
+      description: editable ? t("scene_status_labels.empty_writable_description") : t("scene_status_labels.empty_read_only_description"),
+      icon: "tag" do %>
+      <% if editable %>
+        <button type="button" class="btn btn-primary"
+          data-action="modal-form#open"
+          data-modal-form-url="<%= universe_story_scene_status_labels_path(story_id: @story) %>"
+          data-modal-form-method="post"
+          data-modal-form-title="<%= t("scene_status_labels.new_title") %>"
+          data-modal-form-values-value="{}"><%= t("scene_status_labels.add") %></button>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <% if editable %>
+    <%= render "scene_status_labels/editor_modal" %>
+  <% end %>
+</div>

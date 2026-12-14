@@ -39,6 +39,7 @@ module UniverseBackup
       EventTag
       Event
       Plot
+      SceneStatusLabel
       StoryTrope
       Scene
       SceneTrope
@@ -114,10 +115,16 @@ module UniverseBackup
     end
 
     def files
-      @files ||= begin
-        dumped = CORE_MODELS.to_h do |name|
+      @files ||= Snapshot.read do
+        rows_by_model = CORE_MODELS.to_h do |name|
           model = name.constantize
-          [ "data/#{model.table_name}.yml", rows_for(model) ]
+          [ model, rows_for(model) ]
+        end
+        @dumped_ids_by_model = rows_by_model.transform_values do |rows|
+          rows.filter_map { |row| row["id"] }
+        end
+        dumped = rows_by_model.to_h do |model, rows|
+          [ "data/#{model.table_name}.yml", rows ]
         end
         dumped["data/photos.yml"] = photo_rows
         dumped.merge(join_rows).transform_values { |rows| yaml_file(rows) }
@@ -131,18 +138,20 @@ module UniverseBackup
     end
 
     def photo_files
-      @photo_files ||= photos.map do |photo|
-        next unreadable_photo_file(photo, :no_attachment) unless photo.file.attached?
+      @photo_files ||= Snapshot.read do
+        photos.map do |photo|
+          next unreadable_photo_file(photo, :no_attachment) unless photo.file.attached?
 
-        blob = photo.file.blob
-        path = archive_path(photo, blob)
-        begin
-          PhotoFile.new(photo_id: photo.id, slug: photo.slug, path: path, bytes: blob.download, missing: nil)
-        rescue ActiveStorage::FileNotFoundError
-          # The attachment and blob rows outlive the object they point at. The
-          # rest of the backup is still worth delivering, so the absent bytes are
-          # reported rather than allowed to abort the whole archive.
-          unreadable_photo_file(photo, :missing_storage, path: path)
+          blob = photo.file.blob
+          path = archive_path(photo, blob)
+          begin
+            PhotoFile.new(photo_id: photo.id, slug: photo.slug, path: path, bytes: blob.download, missing: nil)
+          rescue ActiveStorage::FileNotFoundError
+            # The attachment and blob rows outlive the object they point at. The
+            # rest of the backup is still worth delivering, so the absent bytes are
+            # reported rather than allowed to abort the whole archive.
+            unreadable_photo_file(photo, :missing_storage, path: path)
+          end
         end
       end
     end
@@ -213,7 +222,8 @@ module UniverseBackup
 
       def join_rows
         JOIN_TABLES.to_h do |table, column|
-          ids = scoped_records(JOIN_COLUMN_MODELS.fetch(column)).pluck(:id)
+          model = JOIN_COLUMN_MODELS.fetch(column)
+          ids = @dumped_ids_by_model.fetch(model, [])
           [ "data/#{table}.yml", select_join_rows(table, column, ids) ]
         end
       end

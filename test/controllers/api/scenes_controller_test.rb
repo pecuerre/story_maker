@@ -43,6 +43,8 @@ class Api::ScenesControllerTest < ActionDispatch::IntegrationTest
     assert_equal scenes(:scene_one).id, body["id"]
     assert_equal scenes(:scene_one).name, body["name"]
     assert_equal "final", body["status"]
+    assert_equal false, body["archived"]
+    assert_nil body["scene_status_label_id"]
     assert_nil body["drafting_contract"]
     assert_equal scenes(:scene_one).section_id, body["section_id"]
     assert_equal [ { "event_id" => events(:event_one).id, "role" => nil, "position" => 0 } ], body["events"]
@@ -148,6 +150,40 @@ class Api::ScenesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Renamed via api", scenes(:scene_two).reload.name
     assert_equal "Via the API", scenes(:scene_two).reload.description
     assert_equal "final", scenes(:scene_two).reload.status
+  end
+
+  test "create and update accept the archive flag and a custom status label" do
+    post api_universe_story_scenes_url(universe_slug: @universe.slug, story_id: @story.id),
+      params: { scene: { name: "Api archive", archived: true,
+        scene_status_label_id: scene_status_labels(:label_one).id } },
+      headers: headers, as: :json
+
+    assert_response :created
+    body = response.parsed_body
+    assert_equal true, body["archived"]
+    assert_equal scene_status_labels(:label_one).id, body["scene_status_label_id"]
+    scene = Scene.find(body["id"])
+    assert scene.archived?
+    assert_equal scene_status_labels(:label_one), scene.scene_status_label
+
+    patch api_universe_story_scene_url(universe_slug: @universe.slug, story_id: @story.id, id: scene),
+      params: { scene: { archived: false, scene_status_label_id: "" } },
+      headers: headers, as: :json
+
+    assert_response :success
+    assert_equal false, response.parsed_body["archived"]
+    assert_nil response.parsed_body["scene_status_label_id"]
+  end
+
+  test "rejects a custom status label from another story" do
+    assert_no_difference("Scene.count") do
+      post api_universe_story_scenes_url(universe_slug: @universe.slug, story_id: @story.id),
+        params: { scene: { name: "Foreign label",
+          scene_status_label_id: scene_status_labels(:label_alt).id } },
+        headers: headers, as: :json
+    end
+
+    assert_response :unprocessable_content
   end
 
   test "create rejects an unknown status" do

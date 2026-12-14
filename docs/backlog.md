@@ -123,15 +123,6 @@ triaged into this list. The three loose notes left there were triaged on 2026-12
 
 ### Next Items
 
-54. **Scene archive and custom status labels.**
-
-   Scenes now carry a fixed draft/revised/final status, shown on the list and details page, filterable,
-   and available to the export's final-only choice. The competitor **Scene archive** pulls scenes from
-   the manuscript without deleting them, and custom per-Story labels are still undecided. **Needs a
-   model decision:** whether the archive is a separate flag from the writing status or a fourth
-   status, and whether a custom label replaces the fixed vocabulary or sits beside it. Keep the
-   archive distinct from soft delete, which already owns removal and restoration.
-
 57. **Manuscript import into Scene Elements.**
 
    Export exists in one direction only: printable HTML assembled from stored Elements. `Novelcrafter`

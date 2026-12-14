@@ -142,6 +142,17 @@ class DraftMutationTest < ActionDispatch::IntegrationTest
       destroy: -> { universe_story_plot_url(universe_slug: @universe.slug, story_id: @story.id, id: @plot.id) }
     },
     {
+      name: "scene_status_labels", model: SceneStatusLabel, json: true, label: :name,
+      scope: -> { [ "story_id", @story.id ] },
+      record: -> { @scene_status_label },
+      create: -> { [ universe_story_scene_status_labels_url(universe_slug: @universe.slug, story_id: @story.id),
+        { scene_status_label: { name: NEW } } ] },
+      update: -> { [ universe_story_scene_status_label_url(universe_slug: @universe.slug, story_id: @story.id,
+        id: @scene_status_label.id), { scene_status_label: { name: RENAMED } } ] },
+      destroy: -> { universe_story_scene_status_label_url(universe_slug: @universe.slug, story_id: @story.id,
+        id: @scene_status_label.id) }
+    },
+    {
       name: "section_tags", model: SectionTag, json: true, label: :name,
       scope: -> { [ "story_id", @story.id ] },
       record: -> { @section_tag },
@@ -338,6 +349,7 @@ class DraftMutationTest < ActionDispatch::IntegrationTest
     @event_tag = event_tags(:event_tag_one)
     @section_tag = section_tags(:section_tag_one)
     @scene_tag = scene_tags(:scene_tag_one)
+    @scene_status_label = scene_status_labels(:label_one)
     @relation_tag = RelationTag.create!(universe: @universe, name: "Kin")
     @ownership_tag = OwnershipTag.create!(universe: @universe, name: "Held")
     # Relations and Ownerships have no fixtures, and a presence link can only be

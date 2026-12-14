@@ -47,6 +47,30 @@ class SceneTest < ActiveSupport::TestCase
     assert_includes scene.errors[:status], "is not included in the list"
   end
 
+  test "a new scene is active and can be archived without changing its writing status" do
+    scene = Scene.create!(story: @story, name: "Archive probe", status: "final")
+
+    assert_equal false, scene.archived
+    scene.update!(archived: true)
+
+    assert scene.reload.archived?
+    assert_equal "final", scene.status
+  end
+
+  test "accepts a custom status label from the same story and refuses another story's label" do
+    scene = Scene.create!(story: @story, name: "Labelled scene",
+      scene_status_label: scene_status_labels(:label_one))
+    assert_equal scene_status_labels(:label_one), scene.reload.scene_status_label
+
+    scene.scene_status_label = scene_status_labels(:label_alt)
+    assert_not scene.valid?
+    assert_includes scene.errors[:scene_status_label], I18n.t("scenes.errors.label_must_belong_to_story")
+
+    scene.scene_status_label_id = 0
+    assert_not scene.valid?
+    assert_includes scene.errors[:scene_status_label], I18n.t("scenes.errors.must_exist")
+  end
+
   test "resolves its universe through its story" do
     assert_equal universes(:universe_one), scenes(:scene_one).universe
     assert_nil Scene.new(name: "Orphan").universe

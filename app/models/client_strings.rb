@@ -204,6 +204,7 @@ module ClientStrings
     relation
     route
     scene_character
+    scene_status_label
     scene_element
     scene_event
     scene_item

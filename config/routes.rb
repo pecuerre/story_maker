@@ -73,6 +73,7 @@ Rails.application.routes.draw do
       # no `new`/`edit` page — see the Characters resource below.
       resources :sections, only: %i[ index show create update destroy ]
       resources :plots, only: %i[ index show create update destroy ]
+      resources :scene_status_labels, only: %i[ index show create update destroy ]
       resources :section_tags, only: %i[ index show create update destroy ]
       resources :scene_tags, only: %i[ index show create update destroy ]
       resources :scenes do

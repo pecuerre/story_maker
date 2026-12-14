@@ -173,8 +173,9 @@ Rules for those values:
   Location, and both must exist in the same source. A blank or `— TBD` value means the Scene has not
   recorded one.
 - A Scene's `branch` is `main` or `fork of <Holder>-<NN>`.
-- A Scene carries no writing status and no dependency list. The application writes every imported
-  Scene as `draft`; a `status` or `depends_on` key is an unknown frontmatter key.
+- A Scene carries no writing status, archive flag, custom status label, or dependency list. The
+  application writes every imported Scene as `draft`, active, and unlabelled; a `status`, `archived`,
+  `depends_on`, or `status_label` key is an unknown frontmatter key.
 - `timeline` is author prose such as "ninth day after the flare". It is reported rather than read as
   a date; `moment` is its parseable twin.
 - `moment` is optional in the validator so an older source still imports, but the current source

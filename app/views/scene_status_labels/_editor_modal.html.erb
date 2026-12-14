@@ -1,0 +1,26 @@
+<div class="modal fade" tabindex="-1" aria-labelledby="scene-status-label-modal-title" aria-hidden="true"
+  data-modal-form-target="modal">
+  <div class="modal-dialog modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title fs-5" id="scene-status-label-modal-title" data-modal-form-target="title"><%= t("scene_status_labels.new_title") %></h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<%= t("shared.form.close") %>"></button>
+      </div>
+      <%= form_with scope: :scene_status_label, url: universe_story_scene_status_labels_path(story_id: @story), method: :post,
+        data: { modal_form_target: "form", action: "modal-form#save" } do |form| %>
+        <div class="modal-body">
+          <%= render "shared/modal_errors" %>
+          <div class="mb-3">
+            <%= form.label :name, t("scene_status_labels.form.name"), class: "form-label" %>
+            <%= form.text_field :name, class: "form-control", required: true, autofocus: true %>
+            <div class="form-text"><%= t("scene_status_labels.form.name_hint") %></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><%= t("shared.form.cancel") %></button>
+          <%= form.submit t("scene_status_labels.save"), class: "btn btn-primary", data: { modal_form_target: "submit" } %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

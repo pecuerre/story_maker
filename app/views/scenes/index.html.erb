@@ -14,6 +14,8 @@ end %>
   count: @scenes.size,
   count_label: "scene" do %>
   <% if editable %>
+    <%= link_to t("scenes.index.manage_status_labels"),
+      universe_story_scene_status_labels_path(story_id: @story), class: "btn btn-outline-secondary" %>
     <%= link_to new_universe_story_scene_path(story_id: @story), class: "btn btn-primary" do %>
       <i class="bi bi-plus-lg" aria-hidden="true"></i>
       <span><%= t("scenes.add") %></span>
@@ -31,6 +33,7 @@ end %>
   section_paths: @section_paths,
   scene_tags: @scene_tags,
   scene_tag_paths: @scene_tag_paths,
+  scene_status_labels: @scene_status_labels,
   total: @scene_total,
   shown: @scenes.size %>
 
@@ -64,6 +67,19 @@ end %>
                 title="<%= t("scenes.index.status_title") %>">
                 <%= scene_status_label(scene.status) %>
               </span>
+              <% if scene.scene_status_label %>
+                <span class="badge rounded-pill text-bg-light border"
+                  title="<%= t("scenes.index.custom_status_title") %>">
+                  <%= scene.scene_status_label.name %>
+                </span>
+              <% end %>
+              <% if scene.archived? %>
+                <span class="badge rounded-pill text-bg-light border"
+                  title="<%= t("scenes.index.archived_title") %>">
+                  <i class="bi bi-archive" aria-hidden="true"></i>
+                  <%= scene_archived_label %>
+                </span>
+              <% end %>
               <% grouping = scene_grouping_label(scene, @section_paths) %>
               <span class="badge rounded-pill text-bg-light border"
                 title="<%= grouping.present? ? t("scenes.index.grouped_title", grouping: grouping) : t("scenes.index.ungrouped_title") %>">

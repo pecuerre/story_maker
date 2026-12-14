@@ -24,7 +24,11 @@ reuse are in [conventions.md](../conventions.md#views---three-patterns).
 `parent_id`. A required `name` is labelled **Title**; `description` is optional and a title-only Scene
 is valid. Every Scene also carries a fixed writing `status` — `draft`, `revised`, or `final`, defaulting
 to `draft` — validated by the model and a database check constraint; it is an author-chosen label, not
-a manuscript state machine. `drafting_contract` is an optional free-text note recording the scene's
+a manuscript state machine. Two independent facts sit beside it: an `archived` boolean (default
+`false`) that withholds the Scene from the printable manuscript without deleting it or changing its
+position, and an optional `scene_status_label_id` naming a Story-owned `SceneStatusLabel` from the
+same Story. The status label is a custom vocabulary entry beside the fixed status, never a replacement
+for it. `drafting_contract` is an optional free-text note recording the scene's
 one place, one beat of time, one point of view, and dramatic question; it is writer's guidance, not
 prose, and a story interchange import writes a scene's closing `DRAFTING CONTRACT` block into it.
 Whether a browser draws and edits that note is the `AppDraftingContract` display preference described
@@ -172,8 +176,10 @@ directly. The flash copy always states that the narrative position did not chang
 A Story can hold hundreds of Scenes, so the canonical list narrows with a GET search area instead of
 growing without limit. `SceneFilter` (`app/models/scene_filter.rb`) is the value object that owns this
 list's keys: `q` (title and short description), `section_id` (a Section of this Story or the literal
-`ungrouped`), `scene_tag_id` (a Scene Tag of this Story), `status` (one of `Scene::STATUSES`), and
-inclusive in-world `from`/`to` **days**. Filters combine with `AND`. It is a `ListFilter`, so the
+`ungrouped`), `scene_tag_id` (a Scene Tag of this Story), `status` (one of `Scene::STATUSES`),
+`scene_status_label_id` (one of this Story's custom status labels), `archived` (`true` for archived
+Scenes only or `false` for active Scenes only), and inclusive in-world `from`/`to` **days**. Filters
+combine with `AND`. It is a `ListFilter`, so the
 contract it shares with every other workspace's filter — how a value is validated and dropped, what a
 canonical query is, how a filtered list treats pending rows, and what an empty result says — is in
 [`list_filters.md`](list_filters.md), not here. What is this list's alone:
@@ -184,7 +190,9 @@ canonical query is, how a filtered list treats pending rows, and what an empty r
 - A filter value is validated against the already-loaded story-scoped lists or, for `status`, the
   code-owned vocabulary, so a foreign or unknown value is dropped and reported instead of reaching the
   query. The tag filter narrows through the scoped inverse association
-  (`SceneTag#tagged_records.select(:id)`), so it cannot disclose another Story's scenes.
+  (`SceneTag#tagged_records.select(:id)`), so it cannot disclose another Story's scenes. The custom
+  label filter is validated against this Story's loaded labels, and an unknown archive value is
+  dropped like any other unusable filter value.
 - The position badge, the story total, and the Move boundary state come from the whole sequence — one
   aggregate query (`COUNT(*)`, `MIN(position)`, `MAX(position)`) — never from the filtered rows, so a
   narrowed list cannot mistake its first visible row for the first scene of the Story.
@@ -596,15 +604,39 @@ narrowed to final Scenes.
 The export's **Final scenes only** choice reads this status to decide which Scenes print. It is
 independent of the export scope, defaults to off, and is owned by [Exports](exports.md#scene-status).
 The bearer-token Scene API returns `status` in its JSON and accepts it on create and update alongside
-the other Scene fields. Custom per-Story labels and the archive of Scenes withheld from the manuscript
-are deliberately not part of this vocabulary.
+the other Scene fields.
+
+### Custom status labels
+
+A Story may define any number of `SceneStatusLabel` rows, each with a required name and slug unique
+among its live labels within that Story. They are managed at
+`/u/:universe_slug/s/:story_id/scene_status_labels` (`SceneStatusLabelsController`): the index lists
+the labels with Scene counts, a label's Details page lists its Scenes in narrative order, and create,
+update, and destroy are JSON-only and draft-aware like Plots. The Scenes list and the Scene editor link
+to that workspace. A label is optional on a Scene and must belong to that Scene's Story; a foreign or
+unknown label is a validation error on the form and a `422` on the API. Soft-deleting a label clears
+it from every Scene that carried it while leaving each Scene's fixed status, prose, and assignment
+intact. The label appears beside the fixed-status badge on the Scenes list and Scene Details and is
+filterable by `scene_status_label_id`. The fixed `draft`/`revised`/`final` vocabulary is unchanged.
+
+### Archive
+
+`Scene#archived` is a separate boolean, never a fourth status and never a soft delete. An archived
+Scene stays in the Story's narrative order, list, board, matrix, Scene Details, API JSON, and backups,
+with an **Archived** badge, and keeps its fixed status, custom label, prose, and participant links.
+`Manuscript` excludes archived Scenes before it assembles the Section tree and prose, for every
+export scope and whether or not **Final scenes only** is chosen. The Scene editor carries the checkbox,
+the filter accepts `archived=true|false`, and the bearer-token API returns and accepts `archived`.
+Archiving changes neither the writing status nor the narrative position. The story-interchange
+directory does not carry the archive flag or custom status labels; an imported Scene starts active and
+unlabelled. The Universe backup's data dump does carry both columns and the label table.
 
 ## The editor and its tabs
 
 Scene Details (`/scenes/:id`) is the canonical, inspectable page: it renders the Title, narrative
-position, writing status, Section group, Scene Tags, linked Events, formatted in-world time, point of
-view, and story context for writers, read-only members, and guests, and gives only writers an **Edit
-scene** action. The short description is deliberately not printed there; it stays on the record, in
+position, writing status (with its custom label and archive state when present), Section group, Scene
+Tags, linked Events, formatted in-world time, point of view, and story context for writers, read-only
+members, and guests, and gives only writers an **Edit scene** action. The short description is deliberately not printed there; it stays on the record, in
 the editor, and in the Scenes list. When the browser's drafting contract preference is **Show**, the
 drafting contract closes the page in its own section below the Elements, because it is the writer's
 note about the scene as a whole rather than an identity fact. Its stored Markdown is rendered as
@@ -618,9 +650,11 @@ through `shared/_content_tabs`: **Scene Details**, **Events**, **Characters**, *
 and **Tropes** are all live links, each its own canonical page. A tab is never a link to a route that
 does not exist and never an in-document Bootstrap pane.
 
-The Scene form opens on the title, photo, short description, the fixed **Status** selector, and the
-**Section** selector (with **Ungrouped** and depth-indented Section names), because grouping is the
-one optional choice a new Scene usually makes at creation. Every other optional field sits in a
+The Scene form opens on the title, photo, short description, the fixed **Status** selector, the
+optional **Custom status label** selector with its link to the label workspace, the **Archive this
+scene** checkbox, and the **Section** selector (with **Ungrouped** and depth-indented Section names),
+because grouping is the one optional choice a new Scene usually makes at creation. Every other
+optional field sits in a
 native `<details>` disclosure whose summary names the field and states what is stored — a tag count,
 the in-world time, the point-of-view character — so a closed group still answers the question. A
 group opens itself when one of its fields was rejected, so the error summary never points at a
@@ -654,7 +688,8 @@ lines belong to whom. Clearing it records no point of view rather than choosing 
 The Scenes list shows an **Element** count and a **Characters take part** count. They are read for the
 whole page in grouped queries — never one query per row — and the participant count unions explicit
 links and turn speakers exactly as the Characters tab does. Each row also
-carries its writing-status badge. Item and Location counts are deliberately absent: they would need
+carries its writing-status badge, its custom status label when one is assigned, and an **Archived**
+badge when the Scene is archived. Item and Location counts are deliberately absent: they would need
 one extra grouped query each per page, and the three workspace tabs are the place that detail
 belongs. Do not render placeholder counts for them.
 

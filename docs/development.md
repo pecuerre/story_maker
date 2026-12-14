@@ -747,8 +747,8 @@ assignment on a Scene's editor, then return and verify the linked Scene list cha
 the Scene or changing its Section.
 
 On the same page check the **Find scenes** area: it narrows the list by title/description text, by
-Section (including **Ungrouped**), by Scene Tag, by writing status, and by an inclusive in-world date
-range; the active
+Section (including **Ungrouped**), by Scene Tag, by writing status, by custom status label, by archive
+state, and by an inclusive in-world date range; the active
 filters stay in the URL and **Clear filters** restores the full list; a narrowed row still shows its
 real narrative position and story total, and Move up/Move down stay enabled whenever the scene
 really has a neighbour; a filter that matches nothing says **No scenes match these filters** and is

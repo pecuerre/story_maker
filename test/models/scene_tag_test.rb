@@ -37,16 +37,18 @@ class SceneTagTest < ActiveSupport::TestCase
     assert_not scene_tag.respond_to?(:universe)
   end
 
-  test "has optional scoped scene assignments" do
+  test "has optional scoped scene assignments and preserves non-taggable tags on reassignment" do
     scene = scenes(:scene_one)
     scene_tag = scene_tags(:scene_tag_one)
+    grouping_tag = scene_tags(:scene_tag_two)
 
-    assert_equal [ scene_tag, scene_tags(:scene_tag_two) ], scene.scene_tags.order(:position, :id).to_a
+    assert_equal [ scene_tag, grouping_tag ], scene.scene_tags.order(:position, :id).to_a
     assert_equal [ scene ], scene_tag.scenes.to_a
 
     scene.scene_tag_ids = []
-    assert_empty scene.reload.scene_tags
+    assert_equal [ grouping_tag ], scene.reload.scene_tags.order(:position, :id).to_a
     assert_empty scene_tag.reload.scenes
+    assert_equal [ scene ], grouping_tag.reload.scenes.to_a
   end
 
   test "rejects a scene tag from another story on either side" do

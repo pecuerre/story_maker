@@ -1,0 +1,7 @@
+- story: Story.the-lord-of-the-rings
+  name: "Needs lore pass"
+  slug: needs-lore-pass
+
+- story: Story.the-lord-of-the-rings
+  name: "Read aloud"
+  slug: read-aloud

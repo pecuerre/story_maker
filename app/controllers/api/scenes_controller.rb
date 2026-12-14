@@ -118,6 +118,8 @@ class Api::ScenesController < Api::BaseController
         description: scene.description,
         drafting_contract: scene.drafting_contract,
         status: scene.status,
+        archived: scene.archived,
+        scene_status_label_id: scene.scene_status_label_id,
         section_id: scene.section_id,
         events: scene.scene_events.sort_by { |link| [ link.position, link.id ] }.map do |link|
           { event_id: link.event_id, role: link.role, position: link.position }
@@ -141,8 +143,8 @@ class Api::ScenesController < Api::BaseController
     end
 
     def scene_params
-      params.expect(scene: [ :name, :description, :drafting_contract, :status, :section_id, :datetime,
-        :pov_character_id, { scene_tag_ids: [] } ])
+      params.expect(scene: [ :name, :description, :drafting_contract, :status, :archived,
+        :scene_status_label_id, :section_id, :datetime, :pov_character_id, { scene_tag_ids: [] } ])
     end
 
     def move_direction

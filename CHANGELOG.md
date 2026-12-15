@@ -46,11 +46,14 @@ Labels used below, in the order their groups appear:
 
 ### fixed
 
+- **Taxonomy editor focus and errors.** Opening the tree's create/edit modal now moves focus to its first field, keeps focus already inside the editor, and replaces field messages on repeated rejections instead of stacking them.
+- **New tag default colors.** The tag create modal starts from the table's `#d3d3d3` background and `#000000` foreground instead of opening with an unreadable black-on-black warning.
 - **Backup snapshot consistency.** A Universe backup now reads its tables, joins, and projection in one read transaction and filters join rows to the dumped ids, so a concurrent write cannot produce an internal mismatch.
 - **Grouping tag preservation.** The shared tag-id writers and the Scene tag writer now keep existing non-taggable grouping tag assignments when an editor submits only its taggable choices.
 
 ### docs
 
+- **Row navigation review.** The name link, row-menu toggle, Details item, read-only name route, and taxonomy editor accessible names were checked with Chromium's accessibility tree and keyboard focus; item 100 leaves the backlog.
 - **Scene status docs.** Scenes, exports, data model, backup, interchange, and filter docs describe archive and custom labels; the two related quirks leave `known_quirks.md` and item 54 leaves the backlog.
 
 ## 2026-12-14

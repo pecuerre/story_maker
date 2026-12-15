@@ -86,8 +86,9 @@ taxonomy) and `ModalFields#content_tag_taxonomy_fields` (Character/Location/Item
 `event_tag_taxonomy_fields`, `section_tag_taxonomy_fields`, `scene_tag_taxonomy_fields`.
 
 The create modal is the same editor with an empty record. It starts from each descriptor's `default`
-— `taggable` checked and `show_in_menu` unchecked — and the parent the trigger chose, so a new tag
-has the model's defaults rather than a blank form's unchecked boxes.
+— `taggable` checked, `show_in_menu` unchecked, and the table's `#d3d3d3` background and `#000000`
+foreground colors — and the parent the trigger chose, so a new tag has the model's defaults rather
+than a blank form's unchecked boxes or an unreadable color pair.
 
 Every tag editor carries a `taggable` checkbox: a tag with `taggable: false` is a grouping for its
 children and is excluded from element tag editors, while staying in the tree and on records that

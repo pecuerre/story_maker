@@ -141,9 +141,16 @@ export default class extends Controller {
       }
       // Bootstrap activates its own focus trap on this event, which focuses the
       // dialog. A save rejected while the editor was still opening would lose the
-      // error summary to it, so the focus is claimed back.
+      // error summary to it, so the focus is claimed back. Otherwise the first
+      // field is focused, unless the reader already reached into the editor while
+      // it was fading in — taking focus from them could close a native picker.
       const region = modal.querySelector("[data-taxonomy-tree-errors]")
-      if (region && !region.hidden) region.focus()
+      if (region && !region.hidden) {
+        region.focus()
+        return
+      }
+      if (modal.contains(document.activeElement)) return
+      this.focusFirstField(modal)
     })
     modal.querySelector("form").addEventListener("submit", (submitEvent) => this.submitDetails(submitEvent))
     this.modal.show()
@@ -547,6 +554,16 @@ export default class extends Controller {
   }
 
   renderFieldErrors(modal, payload) {
+    this.clearFieldErrors(modal)
+    // The editor is built in `document.body`, outside this controller's element,
+    // so its error region is looked up inside the editor rather than as a
+    // Stimulus target.
+    const region = modal.querySelector("[data-taxonomy-tree-errors]")
+    if (region) {
+      region.replaceChildren()
+      region.hidden = true
+    }
+
     const entries = this.errorEntries(payload)
     if (entries.length === 0) {
       this.announce(t("shared.modal_form.unexplained"), true)
@@ -573,15 +590,30 @@ export default class extends Controller {
     heading.textContent = t("shared.modal_form.fix_and_retry")
     alert.append(heading, list)
 
-    // The editor is built in `document.body`, outside this controller's element,
-    // so its error region is looked up inside the editor rather than as a
-    // Stimulus target.
-    const region = modal.querySelector("[data-taxonomy-tree-errors]")
     if (!region) return
 
     region.replaceChildren(alert)
     region.hidden = false
     region.focus()
+  }
+
+  // A second rejected save replaces the first rejection's field messages instead
+  // of stacking another copy beside each control and repeating the same
+  // `aria-describedby` id. The summary is replaced whole by `renderFieldErrors`;
+  // these are the per-field messages and their invalid state.
+  clearFieldErrors(modal) {
+    modal.querySelectorAll("[data-taxonomy-field-error]").forEach((element) => {
+      element.remove()
+    })
+    modal.querySelectorAll("[data-taxonomy-error-ids]").forEach((field) => {
+      const errorIds = field.dataset.taxonomyErrorIds.split(" ").filter(Boolean)
+      const described = (field.getAttribute("aria-describedby") || "").split(" ")
+        .filter((id) => id && !errorIds.includes(id))
+      if (described.length > 0) field.setAttribute("aria-describedby", described.join(" "))
+      else field.removeAttribute("aria-describedby")
+      field.removeAttribute("aria-invalid")
+      delete field.dataset.taxonomyErrorIds
+    })
   }
 
   // An error is keyed by the model attribute, while an association's form field
@@ -604,11 +636,17 @@ export default class extends Controller {
     const message = document.createElement("p")
     message.className = "invalid-feedback d-block mb-0"
     message.id = `${field.id}-error`
+    message.dataset.taxonomyFieldError = ""
     message.textContent = messages.join(" ")
     host.append(message)
 
     field.setAttribute("aria-invalid", "true")
-    field.setAttribute("aria-describedby", `${field.getAttribute("aria-describedby") || ""} ${message.id}`.trim())
+    const described = new Set([
+      ...(field.getAttribute("aria-describedby") || "").split(" ").filter(Boolean),
+      message.id
+    ])
+    field.setAttribute("aria-describedby", [ ...described ].join(" "))
+    field.dataset.taxonomyErrorIds = [ ...described ].join(" ")
   }
 
   // The label of the modal field an error belongs to, taken from the serialized
@@ -763,6 +801,16 @@ export default class extends Controller {
       if (Array.isArray(values[name])) values[name].push(value)
     })
     return values
+  }
+
+  // The first control an author would type into, focused when the editor has
+  // finished opening. A text field is selected so typing replaces its stored
+  // name rather than appending to it.
+  focusFirstField(modal) {
+    const field = modal.querySelector("input:not([type='hidden']):not([disabled]), select:not([disabled]), textarea:not([disabled])")
+    if (!field) return
+    field.focus()
+    if (field.type === "text") field.select()
   }
 
   button(label, className, type, action = null, ariaLabel = null) {

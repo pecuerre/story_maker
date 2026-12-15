@@ -1622,8 +1622,10 @@ subsystems it shares helpers and Stimulus controllers with.
   delete, JSON CRUD. **Renaming and creating are modal-only**: the row name is the record's link, the
   page's Add button and the row's Add child open the same editor (the row trigger presets the parent),
   and there is no inline rename or inline create row. A rejected modal save renders the same
-  summary-plus-field-message contract as the flat-list modal, and the editor claims focus back on
-  `shown.bs.modal` when the rejection arrived while the modal was still opening. Its single-field
+  summary-plus-field-message contract as the flat-list modal: a repeated rejection replaces the
+  previous field messages instead of stacking them, and the editor claims focus back on
+  `shown.bs.modal` when the rejection arrived while the modal was still opening. Otherwise opening
+  moves focus to the first field unless the reader already reached into the editor. Its single-field
   paths (move, delete) announce the server's own message when the response body carries one. Its
   editor is built in `document.body`, outside the controller element, so anything it looks up inside
   the editor is queried on the editor, not read as a Stimulus target.
@@ -1637,7 +1639,8 @@ subsystems it shares helpers and Stimulus controllers with.
   four triggers at once, so no editor has to be dismissed twice. **Both editors' openings claim the
   focus trap before Bootstrap does**, because the trap's own activation at the end of the fade focuses
   the dialog: that would close a native select's popup mid-gesture and can commit an option nobody
-  chose. The flat-list editor also leaves alone a control the reader already reached during the fade.
+  chose. Both editors leave alone a control the reader already reached during the fade, and each moves
+  focus into its first field (or the error summary) when the opening completes.
   **Closing either editor returns focus to the control that opened it**, which Bootstrap's
   programmatic `Modal.show()` does not do; a row menu's Edit resolves to the menu's own toggle because
   Bootstrap has already closed that menu, and a successful save's refresh is left to the navigation

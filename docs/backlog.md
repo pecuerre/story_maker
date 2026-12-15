@@ -121,8 +121,6 @@ triaged into this list. The three loose notes left there were triaged on 2026-12
    separate and much later decision, and the chart needs a table equivalent for keyboard and screen
    readers.
 
-### Next Items
-
 57. **Manuscript import into Scene Elements.**
 
    Export exists in one direction only: printable HTML assembled from stored Elements. `Novelcrafter`
@@ -131,6 +129,8 @@ triaged into this list. The three loose notes left there were triaged on 2026-12
    paragraphs split into narration, and what happens to dialogue the importer cannot attribute. It
    also has to run as draft changes rather than direct writes, following the remember-then-apply path,
    and must never merge a second import into existing Scenes without an explicit author choice.
+
+### Next Items
 
 58. **Per-record change timeline.**
 
@@ -204,31 +204,6 @@ triaged into this list. The three loose notes left there were triaged on 2026-12
    **Slice 3 — implementation, as its own backlog item.** Written after slice 1, because the model,
    data, import/backup boundary, and interface all depend on that answer; do not start it from this
    item's wording alone.
-
-### UI and UX review — 2026-11-12
-
-This is a **source-based design review**, not a browser, accessibility, or user-testing audit.
-It examined the shell, navigation, Story overview, lists, Scene editor and board, analytics,
-drafts, and export views, alongside the design and navigation documents. The recommendations below
-are hypotheses to validate, except where the [browser baseline](delivery_history.md#2026-11-12)
-records a specific observation; they are not claims about user struggles. A later
-[rendered audit](delivery_history.md#2026-11-13) supplies measured evidence where it covers them.
-No UI changes are approved by recording them here. Each item is a separate decision for later.
-
-The existing direction is worth keeping: a calm, scope-aware Bootstrap workspace, theme tokens,
-visible keyboard/touch controls, meaningful empty states, and accessible alternatives for diagrams.
-The main opportunity is to make the next task easier to find and reduce competing controls without
-losing the information writers need. Priorities are suggested, not commitments; evaluate each item on
-its own alongside the browser baseline follow-ups.
-
-100. **Review the linked row names and row menus with a screen reader.**
-
-   The owner's reader check confirmed that writers click the record name, and accepted the dark-theme
-   link paint by eye. The surface has not been heard: confirm that a name link, the menu toggle, the
-   **Details** item, and the read-only name-only route are announced with distinct, useful names, and
-   that the taxonomy create/edit modal's focus, errors, and save order read correctly. This is the
-   focused follow-up to the broader accessibility validation in item 96; schedule it much later, after
-   the other UI/UX findings are triaged.
 
 ### Documentation and code review — 2026-12-03
 

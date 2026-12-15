@@ -291,6 +291,28 @@ class TaxonomyTreeTest < ApplicationSystemTestCase
     assert_equal tag.name, tag.reload.name
   end
 
+  test "opening the tree editor moves focus to its first field" do
+    user = users(:user_one)
+    universe = universes(:universe_one)
+    tag = character_tags(:character_tag_one)
+
+    sign_in_via_form(user)
+    visit universe_character_tags_path(universe_slug: universe.slug)
+    assert_stimulus_loaded
+
+    click_row_menu_action "li[data-node-id='#{tag.id}'] > .taxonomy-row", "Edit"
+    assert_selector ".modal.show input[data-taxonomy-field='name']:focus"
+    within ".modal.show" do
+      assert_field "Name", with: tag.name
+      click_button "Cancel"
+    end
+    assert_no_selector ".modal.show"
+
+    click_button "Add character tag"
+    assert_selector ".modal.show input[data-taxonomy-field='name']:focus"
+    assert_selector ".modal.show [data-taxonomy-tree-contrast]:empty", visible: :all
+  end
+
   test "closing the tree editor returns focus to the row's action control" do
     user = users(:user_one)
     universe = universes(:universe_one)

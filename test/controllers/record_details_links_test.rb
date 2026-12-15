@@ -19,6 +19,10 @@ class RecordDetailsLinksTest < ActionDispatch::IntegrationTest
     assert_select "li[data-node-id=?] .dropdown-menu a[href=?]", tag.id.to_s,
       universe_character_tag_path(universe_slug: @universe.slug, id: tag),
       text: "Details"
+    assert_select "li[data-node-id=?] .dropdown-menu a[aria-label=?]", tag.id.to_s,
+      I18n.t("shared.record_details_link.aria", name: tag.name)
+    assert_select "li[data-node-id=?] .dropdown-toggle[aria-label=?]", tag.id.to_s,
+      I18n.t("shared.row_actions.actions_for", name: tag.name)
     assert_select "li[data-node-id=?] .taxonomy-name-area .record-count", tag.id.to_s,
       text: "(1 character)"
   end

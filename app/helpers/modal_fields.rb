@@ -71,12 +71,14 @@ module ModalFields
       {
         name: "bgcolor",
         label_key: "modal_fields.background_color",
-        type: "color"
+        type: "color",
+        default: "#d3d3d3"
       },
       {
         name: "fgcolor",
         label_key: "modal_fields.foreground_color",
-        type: "color"
+        type: "color",
+        default: "#000000"
       },
       {
         name: "parent_id",

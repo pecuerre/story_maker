@@ -198,6 +198,19 @@ describe("taxonomy error rendering", () => {
     expect(modal.querySelector("#tag-name").getAttribute("aria-invalid")).toBe("true")
   })
 
+  test("a repeated rejection replaces field errors instead of stacking them", () => {
+    const { controller, modal } = editor()
+    const payload = { errors: { name: [ "can't be blank" ] } }
+
+    controller.renderFieldErrors(modal, payload)
+    controller.renderFieldErrors(modal, payload)
+
+    expect(modal.querySelectorAll(".invalid-feedback")).toHaveLength(1)
+    expect(modal.querySelectorAll("#tag-name-error")).toHaveLength(1)
+    expect(modal.querySelector("#tag-name").getAttribute("aria-describedby")).toBe("tag-name-error")
+    expect(modal.querySelectorAll("[data-taxonomy-tree-errors] li")).toHaveLength(1)
+  })
+
   test("a rejection with no usable error hash is announced, not rendered", () => {
     const { controller, host } = build({ elementHtml: '<div data-taxonomy-tree-status></div>' })
     const modal = document.createElement("div")
@@ -420,6 +433,26 @@ describe("taxonomy editor dialog", () => {
     expect(modal.querySelector("select[name='character_tag[parent_id]']").value).toBe("7")
   })
 
+  test("a create opens with the color defaults rather than an unreadable pair", () => {
+    fakeBootstrap()
+    const fields = [
+      ...createFields(),
+      { name: "bgcolor", label: "Background color", type: "color", default: "#d3d3d3" },
+      { name: "fgcolor", label: "Foreground color", type: "color", default: "#000000" }
+    ]
+    const { controller, host } = build({
+      elementHtml: '<button type="button" data-action="taxonomy-tree#add">Add</button>',
+      modalFields: fields
+    })
+
+    controller.add({ preventDefault() {}, currentTarget: host.querySelector("[data-action='taxonomy-tree#add']") })
+
+    const modal = controller.modalElement
+    expect(modal.querySelector("input[name='character_tag[bgcolor]']").value).toBe("#d3d3d3")
+    expect(modal.querySelector("input[name='character_tag[fgcolor]']").value).toBe("#000000")
+    expect(modal.querySelector("[data-taxonomy-tree-contrast]").textContent).toBe("")
+  })
+
   test("the editor dialog takes the class the page names", () => {
     const node = document.createElement("li")
     node.dataset.nodeId = "1"
@@ -541,7 +574,10 @@ describe("taxonomy editor opening focus", () => {
 
     const { controller, host } = build({
       elementHtml: nodeHtml,
-      modalFields: [ { name: "name", label: "Name", type: "text", required: true } ]
+      modalFields: [
+        { name: "name", label: "Name", type: "text", required: true },
+        { name: "parent_id", label: "Parent", type: "select", options: [ [ "", "No parent" ] ] }
+      ]
     })
     controller.edit({ preventDefault() {}, currentTarget: host.querySelector("[data-action='taxonomy-tree#edit']") })
     return { controller, activations }
@@ -559,6 +595,24 @@ describe("taxonomy editor opening focus", () => {
     // `show()` returns while the instance is still transitioning; a trap
     // claimed then would take focus into a dialog on its way out.
     expect(activations).toHaveLength(0)
+  })
+
+  test("an opened editor moves focus to its first field", () => {
+    const { controller } = openEditor()
+
+    controller.modalElement.dispatchEvent(new Event("shown.bs.modal"))
+
+    expect(document.activeElement).toBe(controller.modalElement.querySelector("input[data-taxonomy-field='name']"))
+  })
+
+  test("the reader's focus inside the opening editor is left alone", () => {
+    const { controller } = openEditor()
+    const select = controller.modalElement.querySelector("select")
+    select.focus()
+
+    controller.modalElement.dispatchEvent(new Event("shown.bs.modal"))
+
+    expect(document.activeElement).toBe(select)
   })
 })
 

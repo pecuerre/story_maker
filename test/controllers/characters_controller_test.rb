@@ -45,6 +45,10 @@ class CharactersControllerTest < ActionDispatch::IntegrationTest
     path = universe_character_path(universe_slug: @universe.slug, id: @character)
     assert_select ".entity-row a.entity-title-link[href=?]", path, text: @character.name
     assert_select ".entity-row a.entity-title-link[aria-label]", count: 0
+    assert_select ".entity-row #character_#{@character.id}-actions[aria-label=?]",
+      I18n.t("shared.row_actions.actions_for", name: @character.name)
+    assert_select ".entity-row .dropdown-menu[aria-labelledby=?]",
+      "character_#{@character.id}-actions"
     assert_select ".entity-row .dropdown-menu a[href=?][aria-label=?]", path,
       I18n.t("shared.record_details_link.aria", name: @character.name), text: "Details"
   end

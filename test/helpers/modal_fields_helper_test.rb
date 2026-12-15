@@ -183,6 +183,18 @@ class ModalFieldsHelperTest < ActionView::TestCase
     end
   end
 
+  test "a new tag opens at the same default colors the table stores" do
+    TAG_FIELDS_BY_TYPE.each_key do |type|
+      model = tag_model(type).new
+      fields = public_send(:"#{type}_tag_taxonomy_fields", [])
+
+      assert_equal model.bgcolor, fields.find { |field| field[:name] == "bgcolor" }[:default],
+        "#{type} editor's default background color"
+      assert_equal model.fgcolor, fields.find { |field| field[:name] == "fgcolor" }[:default],
+        "#{type} editor's default foreground color"
+    end
+  end
+
   test "the photo descriptor is one widget every photo-capable editor carries" do
     # `url: true` is what tells the tree to serialize the record's own photo URL
     # instead of reading a column, and it is the reason `photo_field` cannot be a

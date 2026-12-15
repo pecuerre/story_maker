@@ -29,6 +29,32 @@ are linked rather than repeated, so there is one place to keep them current.
 
 ### 2026-12-15
 
+- **[fixed]** **The taxonomy editor opened with focus still behind the dialog.**
+  - **The gap.** Backlog item 100's focused accessibility review found that the tree editor claimed
+    Bootstrap's focus trap on `show.bs.modal`, before the dialog was visible, and never moved focus
+    into the form on `shown.bs.modal`. Opening Add or Edit left focus on the row control behind the
+    backdrop; a rejection when repeated stacked duplicate `invalid-feedback` elements and repeated the
+    same `aria-describedby` id. The create dialog also opened with both color controls at `#000000`,
+    so its live contrast status immediately announced an unreadable 1:1 pair.
+  - **The change.** The tree editor now focuses its first field when opening finishes unless the
+    reader has already focused a control inside the dialog, restores focus to the error summary when
+    a rejection arrived during the opening, and clears prior field errors before rendering a new
+    rejection. `ModalFields#taxonomy_tag_fields` carries each tag table's default `#d3d3d3` and
+    `#000000` colors as descriptor defaults, so a create starts at the same pair the server would
+    store.
+  - **The review.** Chromium's accessibility tree confirmed distinct names for the list row's name
+    link, `Actions for <record>` toggle, `Details for <record>` item, and the read-only name-only
+    route on Characters and taxonomy rows; `test/controllers/characters_controller_test.rb` and
+    `test/controllers/record_details_links_test.rb` now pin the toggle and menu labels as well. The
+    modal's dialog role, title, required label, focused error summary, error-value retention, and
+    refresh focus were checked, with a real keyboard-focus browser case in
+    `test/system/taxonomy_tree_test.rb` and Bun cases in
+    `test/javascript/taxonomy_tree_controller_test.js`. Live screen-reader speech was not used; the
+    broader assistive-technology validation remains item 96.
+  - **Verification.** `bun run check:js` (325 tests), `test/helpers/modal_fields_helper_test.rb`,
+    and the new browser case pass; the owning `conventions.md` and `features/tags.md` text is
+    updated and item 100 is removed from the backlog.
+
 - **[added]** **Scene archive and custom status labels.**
   - **The decisions.** The owner chose a separate `archived` boolean rather than a fourth status, and
     chose custom Story-scoped labels to sit beside the fixed `draft`/`revised`/`final` vocabulary
